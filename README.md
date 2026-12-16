@@ -59,7 +59,8 @@ See the [Phase 1 UAT and Closure Report](docs/phase-1/UAT-REPORT.md) for the own
 - Initial Thai content pack: 6 categories and 72 prompts.
 - Result card displayed below the stopped wheel to protect text readability on iPhone.
 
-Specification: [docs/phase-2/PHASE-2-SPEC.md](docs/phase-2/PHASE-2-SPEC.md)
+Specification: [docs/phase-2/PHASE-2-SPEC.md](docs/phase-2/PHASE-2-SPEC.md)  
+Development log: [docs/phase-2/DEVELOPMENT-LOG.md](docs/phase-2/DEVELOPMENT-LOG.md)
 
 Working branch: `feature/phase-2-playable-wheel`
 
