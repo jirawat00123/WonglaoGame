@@ -145,7 +145,7 @@ type WheelGameState = {
 type WheelGameAction =
   | { type: "START"; prepared: PreparedSpin; reducedMotion: boolean }
   | { type: "REQUEST_NEXT"; prepared: PreparedSpin; reducedMotion: boolean }
-  | { type: "ANIMATION_END" };
+  | { type: "ANIMATION_END"; expectedPhase: WheelPhase };
 
 const initialWheelGameState: WheelGameState = {
   phase: "idle",
@@ -182,6 +182,7 @@ function wheelGameReducer(state: WheelGameState, action: WheelGameAction): Wheel
       };
     }
     case "ANIMATION_END": {
+      if (state.phase !== action.expectedPhase) return state;
       if (state.phase === "spinning") {
         return { ...state, phase: "flashing" };
       }
@@ -436,7 +437,10 @@ function WheelGameScreen() {
     const delay = fallbackDelay[game.phase];
     if (delay === undefined) return;
 
-    const timer = window.setTimeout(() => dispatch({ type: "ANIMATION_END" }), delay);
+    const timer = window.setTimeout(
+      () => dispatch({ type: "ANIMATION_END", expectedPhase: game.phase }),
+      delay,
+    );
     return () => window.clearTimeout(timer);
   }, [game.phase]);
 
@@ -482,25 +486,27 @@ function WheelGameScreen() {
 
   return (
     <section aria-labelledby="wheel-game-title" className="wheel-game">
-      <button
-        className="back-link wheel-back-button"
-        disabled={isAnimating}
-        onClick={() => {
-          window.location.hash = "#home";
-        }}
-        type="button"
-      >
-        <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
-          <path
-            d="M19 12H5m6 6-6-6 6-6"
-            stroke="currentColor"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="1.8"
-          />
-        </svg>
-        กลับหน้าหลัก
-      </button>
+      {game.phase !== "showCard" && (
+        <button
+          className="back-link wheel-back-button"
+          disabled={isAnimating}
+          onClick={() => {
+            window.location.hash = "#home";
+          }}
+          type="button"
+        >
+          <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
+            <path
+              d="M19 12H5m6 6-6-6 6-6"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="1.8"
+            />
+          </svg>
+          กลับหน้าหลัก
+        </button>
+      )}
 
       <header className="wheel-game-heading">
         <p className="eyebrow">GROUP · 3 คนขึ้นไป</p>
@@ -512,9 +518,15 @@ function WheelGameScreen() {
         className={`wheel-game-layout${game.phase === "zoomOut" ? " is-zooming-out" : ""}`}
       >
         <WheelFace
-          onFlashAnimationEnd={() => dispatch({ type: "ANIMATION_END" })}
-          onSpinTransitionEnd={() => dispatch({ type: "ANIMATION_END" })}
-          onStageTransitionEnd={() => dispatch({ type: "ANIMATION_END" })}
+          onFlashAnimationEnd={() =>
+            dispatch({ type: "ANIMATION_END", expectedPhase: "flashing" })
+          }
+          onSpinTransitionEnd={() =>
+            dispatch({ type: "ANIMATION_END", expectedPhase: "spinning" })
+          }
+          onStageTransitionEnd={() =>
+            dispatch({ type: "ANIMATION_END", expectedPhase: game.phase })
+          }
           phase={game.phase}
           rotation={game.rotation}
           winnerIndex={game.winnerIndex}
@@ -554,16 +566,18 @@ function WheelGameScreen() {
           ดูกติกา
         </button>
 
-        <button
-          className="text-button wheel-home-action"
-          disabled={isAnimating}
-          onClick={() => {
-            window.location.hash = "#home";
-          }}
-          type="button"
-        >
-          กลับหน้าหลัก
-        </button>
+        {game.phase === "showCard" && (
+          <button
+            className="text-button wheel-home-action"
+            disabled={isAnimating}
+            onClick={() => {
+              window.location.hash = "#home";
+            }}
+            type="button"
+          >
+            กลับหน้าหลัก
+          </button>
+        )}
       </div>
 
       <WheelRulesDialog open={rulesOpen} onClose={() => setRulesOpen(false)} />
