@@ -1,10 +1,4 @@
-export type WheelCategoryId =
-  | "questions"
-  | "dare"
-  | "guess"
-  | "vote"
-  | "challenge"
-  | "wildcard";
+export type WheelCategoryId = "questions" | "dare" | "guess" | "vote" | "challenge" | "wildcard";
 
 export type WheelCard = {
   id: string;
@@ -119,7 +113,10 @@ export const wheelCategories: WheelCategory[] = [
     label: "เซอร์ไพรส์",
     icon: "star",
     cards: [
-      { id: "w-01", prompt: "เลือกหัวข้อหนึ่งเรื่อง แล้วให้ทุกคนพูดคำตอบสั้น ๆ พร้อมกัน เช่น ทริปในฝันหรือของกินที่ขาดไม่ได้" },
+      {
+        id: "w-01",
+        prompt: "เลือกหัวข้อหนึ่งเรื่อง แล้วให้ทุกคนพูดคำตอบสั้น ๆ พร้อมกัน เช่น ทริปในฝันหรือของกินที่ขาดไม่ได้",
+      },
       { id: "w-02", prompt: "พัก 10 วินาที ทุกคนยืดเส้นตามสบาย แล้วกลับมาเล่นต่อ" },
       { id: "w-03", prompt: "ให้คนในวงเสนอชื่อเกมหนึ่งเกม แล้วโหวตเลือกเกมที่อยากเล่นรอบถัดไป" },
       { id: "w-04", prompt: "ทุกคนเล่าเรื่องดี ๆ หนึ่งอย่างที่เกิดขึ้นวันนี้" },
