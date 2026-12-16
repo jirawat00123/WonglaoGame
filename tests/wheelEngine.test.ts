@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { wheelCategories } from "../src/data/wheelContent";
-import { chooseWheelRound, getWheelTargetRotation, type DrawHistory } from "../src/game/wheelEngine";
+import {
+  chooseWheelRound,
+  type DrawHistory,
+  getWheelTargetRotation,
+} from "../src/game/wheelEngine";
 
 test("the card always belongs to the category selected by winnerIndex across 1,000 rounds", () => {
   let seed = 0x12345678;
@@ -40,7 +44,7 @@ test("the rotation formula centers each winning segment under the top pointer", 
     for (let winnerIndex = 0; winnerIndex < segmentCount; winnerIndex += 1) {
       const target = getWheelTargetRotation(currentRotation, winnerIndex, segmentCount);
       const winningSegmentCenter = -90 + winnerIndex * step;
-      const finalCenter = ((winningSegmentCenter + target) % 360 + 360) % 360;
+      const finalCenter = (((winningSegmentCenter + target) % 360) + 360) % 360;
       const pointerAngle = 270;
       const shortestDistance = Math.min(
         Math.abs(finalCenter - pointerAngle),
