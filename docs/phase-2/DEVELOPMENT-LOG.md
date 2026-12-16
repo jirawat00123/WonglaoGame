@@ -328,3 +328,7 @@ The follow-up prompt-fit dependency correction resolved the final Biome diagnost
 - Confirm the under-wheel instruction is readable before the first spin and after zoom-out.
 - Confirm the blank-area return hint is readable.
 - Verify next-spin, zoom-out, and Reduced Motion behavior remains intact.
+
+### Review correction — SVG rim CSS property
+
+During final diff review, the newly added upper-rim SVG path used the JSX-style property name `strokeWidth` in the stylesheet. CSS requires `stroke-width`; corrected the declaration so the amber arc receives its intended 4px stroke. The next CI run must validate the corrected branch head.

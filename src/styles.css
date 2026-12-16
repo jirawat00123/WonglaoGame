@@ -1274,7 +1274,7 @@ a:focus-visible {
 .wheel-rim-arc {
   fill: none;
   stroke: #f4bd6b;
-  strokeWidth: 4px;
+  stroke-width: 4px;
   stroke-linecap: round;
   opacity: 0.98;
   filter:
