@@ -19,19 +19,24 @@ function pickIndex(length: number, random: () => number): number {
 }
 
 /**
- * Pick a category first, then a card belonging to that category.
- * Cards are not repeated within a category until that category's pool is exhausted.
+ * The wheel component owns winnerIndex. This function only selects a card
+ * from the exact category at that index; it never selects another category.
  */
 export function chooseWheelRound(
+  winnerIndex: number,
   categories: WheelCategory[],
   drawHistory: DrawHistory = {},
   random: () => number = Math.random,
 ): WheelRound {
-  if (categories.length === 0) {
-    throw new Error("At least one wheel category is required.");
+  if (!Number.isInteger(winnerIndex) || winnerIndex < 0 || winnerIndex >= categories.length) {
+    throw new Error("Winner index must refer to an existing wheel category.");
   }
 
-  const category = categories[pickIndex(categories.length, random)];
+  const category = categories[winnerIndex];
+
+  if (!category) {
+    throw new Error("The winning category does not exist.");
+  }
 
   if (category.cards.length === 0) {
     throw new Error(`Category "${category.id}" does not contain any cards.`);
@@ -54,24 +59,28 @@ export function chooseWheelRound(
 }
 
 /**
- * Calculate a clockwise rotation that places the selected segment's center
- * under the fixed pointer at the top of the wheel.
+ * Place the center of the selected segment under the fixed pointer at -90deg.
+ * Segment geometry is centered at -90 + index * step, so the angular offset
+ * is exactly -winnerIndex * step.
  */
 export function getWheelTargetRotation(
   currentRotation: number,
-  winningIndex: number,
+  winnerIndex: number,
   segmentCount: number,
   fullTurns = 5,
 ): number {
-  if (segmentCount <= 0 || winningIndex < 0 || winningIndex >= segmentCount) {
+  if (
+    segmentCount <= 0 ||
+    !Number.isInteger(winnerIndex) ||
+    winnerIndex < 0 ||
+    winnerIndex >= segmentCount
+  ) {
     throw new Error("Winning index must refer to a valid wheel segment.");
   }
 
-  const segmentSize = 360 / segmentCount;
-  const segmentCenter = -90 + winningIndex * segmentSize + segmentSize / 2;
-  const currentNormalized = ((currentRotation % 360) + 360) % 360;
-  const targetNormalized = (((270 - segmentCenter) % 360) + 360) % 360;
-  const alignmentDelta = (targetNormalized - currentNormalized + 360) % 360;
+  const step = 360 / segmentCount;
+  const currentModulo = ((currentRotation % 360) + 360) % 360;
+  const alignmentDelta = (((-winnerIndex * step - currentModulo) % 360) + 360) % 360;
 
-  return currentRotation + Math.max(0, fullTurns) * 360 + alignmentDelta;
+  return currentRotation + 360 * Math.max(0, fullTurns) + alignmentDelta;
 }
