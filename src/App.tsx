@@ -39,11 +39,7 @@ function SiteHeader() {
   );
 }
 
-function WheelCategoryIcon({
-  category,
-}: {
-  category: WheelCategory;
-}) {
+function WheelCategoryIcon({ category }: { category: WheelCategory }) {
   return (
     <svg
       aria-label={`หมวด${category.label}`}
@@ -226,10 +222,7 @@ function WheelFace({
     <div
       className={`wheel-stage${isZoomed ? " is-zoomed" : ""}${isZoomingOut ? " is-zooming-out" : ""}`}
       onTransitionEnd={(event) => {
-        if (
-          event.target === event.currentTarget &&
-          event.propertyName === "transform"
-        ) {
+        if (event.target === event.currentTarget && event.propertyName === "transform") {
           onStageTransitionEnd();
         }
       }}
@@ -238,16 +231,14 @@ function WheelFace({
       <div
         className={`wheel-rotor${phase === "spinning" ? " is-spinning" : ""}`}
         onTransitionEnd={(event) => {
-          if (
-            event.target === event.currentTarget &&
-            event.propertyName === "transform"
-          ) {
+          if (event.target === event.currentTarget && event.propertyName === "transform") {
             onSpinTransitionEnd();
           }
         }}
         style={{ transform: `rotate(${rotation}deg)` }}
       >
         <svg className="wheel-face" viewBox="0 0 360 360">
+          <title>วงล้อสุ่มหมวดหมู่ มี 6 หมวดให้เลือก</title>
           <circle cx="180" cy="180" r="174" fill="#241c16" stroke="#d89b4a" strokeWidth="3" />
           {wheelCategories.map((category, index) => {
             const step = 360 / wheelCategories.length;
