@@ -11,13 +11,11 @@
   --color-bg: #28221d;
   --color-surface: #342b24;
   --color-surface-raised: #403328;
-  --color-surface-soft: #302720;
   --color-text: #f5ebdd;
   --color-muted: #c7b49d;
   --color-accent: #d89b4a;
   --color-accent-light: #f0c27d;
   --color-accent-ink: #2c2117;
-  --color-line: #594737;
 
   --space-1: 8px;
   --space-2: 16px;
@@ -26,10 +24,10 @@
   --space-5: 40px;
   --space-6: 48px;
 
-  --text-small: 13px;
+  --text-small: 12px;
   --text-body: 16px;
-  --text-heading: 26px;
-  --text-display: 40px;
+  --text-heading: 24px;
+  --text-display: 36px;
 }
 
 * {
@@ -114,7 +112,7 @@ a:focus-visible {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-1);
   width: fit-content;
 }
 
@@ -128,19 +126,19 @@ a:focus-visible {
 .brand-wordmark {
   display: flex;
   align-items: baseline;
-  gap: 5px;
+  gap: var(--space-1);
   line-height: 1;
 }
 
 .brand-wordmark strong {
-  font-size: 16px;
+  font-size: var(--text-body);
   font-weight: 800;
   letter-spacing: -0.04em;
 }
 
 .brand-wordmark span {
   color: var(--color-muted);
-  font-size: 10px;
+  font-size: var(--text-small);
   font-weight: 700;
   letter-spacing: 0.16em;
 }
@@ -153,7 +151,7 @@ a:focus-visible {
 
 .intro-section {
   max-width: 680px;
-  padding-top: clamp(40px, 8vw, 72px);
+  padding-top: var(--space-6);
   padding-bottom: var(--space-4);
 }
 
@@ -168,7 +166,7 @@ a:focus-visible {
 
 .intro-section h1 {
   margin: var(--space-1) 0 0;
-  font-size: clamp(34px, 7vw, var(--text-display));
+  font-size: var(--text-display);
   font-weight: 760;
   letter-spacing: -0.055em;
   line-height: 1.22;
@@ -193,9 +191,9 @@ a:focus-visible {
   grid-template-rows: 1fr auto;
   align-items: center;
   gap: var(--space-2) var(--space-3);
-  min-height: 282px;
+  min-height: 280px;
   overflow: hidden;
-  padding: clamp(24px, 4vw, 40px);
+  padding: var(--space-4);
   border: 1px solid rgb(216 155 74 / 30%);
   border-radius: 24px;
   background:
@@ -211,8 +209,8 @@ a:focus-visible {
 }
 
 .featured-copy h2 {
-  margin: 8px 0 0;
-  font-size: clamp(28px, 4vw, 36px);
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-heading);
   font-weight: 760;
   letter-spacing: -0.045em;
   line-height: 1.2;
@@ -220,7 +218,7 @@ a:focus-visible {
 
 .featured-description {
   max-width: 340px;
-  margin: 12px 0 0;
+  margin: var(--space-2) 0 0;
   color: var(--color-muted);
   line-height: 1.7;
 }
@@ -248,16 +246,16 @@ a:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: var(--space-1);
   grid-column: 1 / -1;
   width: min(100%, 320px);
   min-height: 56px;
-  padding: 12px 20px;
+  padding: var(--space-1) var(--space-2);
   border: 1px solid #e7b66f;
   border-radius: 14px;
   background: var(--color-accent);
   color: var(--color-accent-ink);
-  font-size: 16px;
+  font-size: var(--text-body);
   font-weight: 800;
   transition:
     transform 140ms ease,
@@ -282,16 +280,16 @@ a:focus-visible {
 
 .feature-index {
   position: absolute;
-  top: 22px;
-  right: 24px;
+  top: var(--space-2);
+  right: var(--space-3);
   color: rgb(245 235 221 / 24%);
-  font-size: 12px;
+  font-size: var(--text-small);
   font-weight: 800;
   letter-spacing: 0.12em;
 }
 
 .upcoming-section {
-  padding-top: clamp(48px, 8vw, 72px);
+  padding-top: var(--space-6);
 }
 
 .section-heading {
@@ -303,7 +301,7 @@ a:focus-visible {
 }
 
 .section-heading h2 {
-  margin: 5px 0 0;
+  margin: var(--space-1) 0 0;
   font-size: var(--text-heading);
   font-weight: 740;
   letter-spacing: -0.04em;
@@ -311,7 +309,7 @@ a:focus-visible {
 }
 
 .section-count {
-  padding-bottom: 3px;
+  padding-bottom: 0;
   color: var(--color-muted);
   font-size: var(--text-small);
   white-space: nowrap;
@@ -322,7 +320,7 @@ a:focus-visible {
   gap: var(--space-2);
   overflow-x: auto;
   overscroll-behavior-x: contain;
-  padding: 2px 2px 14px;
+  padding: 2px 2px var(--space-1);
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
 }
@@ -333,11 +331,11 @@ a:focus-visible {
 
 .upcoming-card {
   display: flex;
-  flex: 0 0 218px;
+  flex: 0 0 216px;
   flex-direction: column;
   justify-content: space-between;
-  min-height: 172px;
-  padding: 18px;
+  min-height: 176px;
+  padding: var(--space-2);
   border: 1px solid rgb(199 180 157 / 15%);
   border-radius: 16px 16px 16px 6px;
   background: rgb(52 43 36 / 74%);
@@ -345,8 +343,8 @@ a:focus-visible {
 }
 
 .upcoming-card-wide {
-  flex-basis: 250px;
-  min-height: 188px;
+  flex-basis: 248px;
+  min-height: 184px;
   background: rgb(64 51 40 / 84%);
 }
 
@@ -354,25 +352,25 @@ a:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: var(--space-1);
 }
 
 .game-number {
   color: rgb(240 194 125 / 68%);
-  font-size: 12px;
+  font-size: var(--text-small);
   font-weight: 800;
   letter-spacing: 0.08em;
 }
 
 .game-status {
   color: var(--color-accent-light);
-  font-size: 12px;
+  font-size: var(--text-small);
   font-weight: 650;
 }
 
 .upcoming-card h3 {
-  margin: 18px 0 4px;
-  font-size: 19px;
+  margin: var(--space-2) 0 var(--space-1);
+  font-size: var(--text-body);
   font-weight: 720;
   letter-spacing: -0.025em;
   line-height: 1.35;
@@ -381,28 +379,28 @@ a:focus-visible {
 .upcoming-card p {
   margin: 0;
   color: var(--color-muted);
-  font-size: 14px;
+  font-size: var(--text-small);
   line-height: 1.55;
 }
 
 .rail-hint {
-  margin: 2px 2px 0;
+  margin: var(--space-1) 2px 0;
   color: rgb(199 180 157 / 68%);
-  font-size: 12px;
+  font-size: var(--text-small);
 }
 
 .site-footer {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-top: clamp(48px, 8vw, 80px);
-  padding: var(--space-3) 0 8px;
+  gap: var(--space-1);
+  margin-top: var(--space-6);
+  padding: var(--space-3) 0 var(--space-1);
   border-top: 1px solid rgb(199 180 157 / 16%);
 }
 
 .site-footer .brand-mark {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   opacity: 0.72;
 }
 
@@ -420,10 +418,10 @@ a:focus-visible {
 .back-link {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 44px;
+  gap: var(--space-1);
+  min-height: 48px;
   color: var(--color-muted);
-  font-size: 14px;
+  font-size: var(--text-small);
 }
 
 .back-link svg {
@@ -437,19 +435,19 @@ a:focus-visible {
   align-items: center;
   width: min(100%, 520px);
   margin: 0 auto;
-  padding: clamp(24px, 7vw, 56px) 0;
+  padding: var(--space-4) 0;
   text-align: center;
 }
 
 .preview-art {
-  width: min(52vw, 260px);
+  width: min(52vw, 256px);
   margin-bottom: var(--space-3);
   transform: rotate(-8deg);
 }
 
 .preview-content h1 {
   margin: var(--space-1) 0 0;
-  font-size: clamp(28px, 6vw, 36px);
+  font-size: var(--text-heading);
   font-weight: 760;
   letter-spacing: -0.05em;
   line-height: 1.25;
@@ -466,12 +464,13 @@ a:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 190px;
+  min-width: 192px;
   min-height: 52px;
-  padding: 12px 20px;
+  padding: var(--space-1) var(--space-2);
   border: 1px solid rgb(216 155 74 / 56%);
   border-radius: 14px;
   color: var(--color-accent-light);
+  font-size: var(--text-body);
   font-weight: 700;
   transition:
     background-color 140ms ease,
@@ -491,18 +490,14 @@ a:focus-visible {
     width: min(100% - 64px, 1080px);
   }
 
-  .site-header {
-    padding-bottom: var(--space-3);
-  }
-
   .intro-section {
-    padding-top: 64px;
+    padding-top: var(--space-6);
   }
 
   .featured-game {
     min-height: 320px;
     grid-template-columns: minmax(0, 1fr) minmax(210px, 300px);
-    padding: 40px 48px;
+    padding: var(--space-5) var(--space-6);
   }
 
   .featured-art {
@@ -510,15 +505,15 @@ a:focus-visible {
   }
 
   .primary-button {
-    width: 260px;
+    width: 256px;
   }
 
   .upcoming-card {
-    flex-basis: 230px;
+    flex-basis: 232px;
   }
 
   .upcoming-card-wide {
-    flex-basis: 270px;
+    flex-basis: 272px;
   }
 }
 
@@ -527,40 +522,31 @@ a:focus-visible {
     width: min(100% - 32px, 440px);
   }
 
-  .header-note {
-    font-size: 12px;
-  }
-
   .intro-section {
-    padding-top: 40px;
+    padding-top: var(--space-5);
     padding-bottom: var(--space-3);
   }
 
-  .intro-section h1 {
-    font-size: 34px;
-  }
-
   .featured-game {
-    min-height: 300px;
-    grid-template-columns: minmax(0, 1fr) 116px;
-    gap: 16px 8px;
-    padding: 22px 20px 24px;
+    min-height: 296px;
+    grid-template-columns: minmax(0, 1fr) 112px;
+    gap: var(--space-2) var(--space-1);
+    padding: var(--space-3) var(--space-2);
     border-radius: 20px;
   }
 
   .featured-copy h2 {
-    font-size: 28px;
+    font-size: var(--text-heading);
   }
 
   .featured-description {
-    max-width: 230px;
-    font-size: 14px;
+    max-width: 232px;
   }
 
   .featured-art {
-    width: 132px;
+    width: 128px;
     max-width: none;
-    margin-right: -18px;
+    margin-right: -16px;
   }
 
   .primary-button {
@@ -568,36 +554,28 @@ a:focus-visible {
   }
 
   .feature-index {
-    top: 18px;
-    right: 18px;
+    top: var(--space-2);
+    right: var(--space-2);
   }
 
   .section-heading {
     align-items: start;
     flex-direction: column;
-    gap: 6px;
-  }
-
-  .section-heading h2 {
-    font-size: 24px;
-  }
-
-  .section-count {
-    padding: 0;
+    gap: var(--space-1);
   }
 
   .upcoming-card {
-    flex-basis: 206px;
+    flex-basis: 208px;
     min-height: 168px;
   }
 
   .upcoming-card-wide {
     flex-basis: 232px;
-    min-height: 180px;
+    min-height: 176px;
   }
 
   .site-footer {
-    margin-top: 48px;
+    margin-top: var(--space-6);
   }
 }
 
