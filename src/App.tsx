@@ -132,7 +132,7 @@ function HomeScreen() {
           <span className="section-count">ทยอยมาในวงนี้</span>
         </div>
 
-        <div className="game-rail" aria-label="เกมที่กำลังพัฒนา">
+        <div className="game-rail">
           {upcomingGames.map((game, index) => (
             <article
               className={index === 0 ? "upcoming-card upcoming-card-wide" : "upcoming-card"}
