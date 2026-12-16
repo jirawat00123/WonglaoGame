@@ -1,6 +1,7 @@
 import type { DrawHistory, WheelRound } from "./wheelEngine";
 
-export type WheelPhase = "idle" | "spinning" | "flashing" | "zoomIn" | "resultZoomed" | "zoomOut" | "resultReady";
+export type WheelPhase =
+  "idle" | "spinning" | "flashing" | "zoomIn" | "resultZoomed" | "zoomOut" | "resultReady";
 
 export type PreparedSpin = {
   winnerIndex: number;

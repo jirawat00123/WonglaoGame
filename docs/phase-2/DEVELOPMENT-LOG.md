@@ -180,7 +180,7 @@ Automated tests, Biome checks, production build, and GitHub Actions must pass on
 **Resolution:**
 - Applied the exact import and formatter changes requested by Biome.
 - Converted the brand navigation control to a native button, retaining its disabled state during wheel animations.
-- Added a focusable, labelled wheel region and an Escape-key route for keyboard zoom-out, while preserving center-hub click behaviour.
+- Added an Escape-key route for keyboard zoom-out without inserting the non-interactive wheel section into the tab order.
 - Kept the center-hub hit target at the same dimensions as the visible center circle.
 - Clipped horizontal spill from the enlarged wheel on narrow mobile viewports without changing the center-hub alignment.
 

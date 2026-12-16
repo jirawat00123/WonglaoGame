@@ -469,7 +469,8 @@ function WheelGameScreen({
   }
 
   function handleSpin() {
-    const canStart = game.phase === "idle" || game.phase === "resultReady" || game.phase === "resultZoomed";
+    const canStart =
+      game.phase === "idle" || game.phase === "resultReady" || game.phase === "resultZoomed";
     if (!canStart) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -484,7 +485,8 @@ function WheelGameScreen({
     }
   }
 
-  const canSpin = game.phase === "idle" || game.phase === "resultReady" || game.phase === "resultZoomed";
+  const canSpin =
+    game.phase === "idle" || game.phase === "resultReady" || game.phase === "resultZoomed";
 
   const centerLabel = game.phase === "idle" ? "แตะกลางวงล้อเพื่อสุ่ม" : "แตะกลางวงล้อเพื่อสุ่มรอบใหม่";
 
@@ -513,11 +515,8 @@ function WheelGameScreen({
       className="wheel-game"
       onClick={handleSurfaceClick}
       onKeyDown={(event) => {
-        if (event.key === "Escape" && event.target === event.currentTarget) {
-          handleSurfaceClick();
-        }
+        if (event.key === "Escape") handleSurfaceClick();
       }}
-      tabIndex={0}
     >
       <header className="wheel-game-heading">
         <p className="eyebrow">GROUP · 3 คนขึ้นไป</p>
