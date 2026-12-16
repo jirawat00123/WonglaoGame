@@ -1277,9 +1277,7 @@ a:focus-visible {
   stroke-width: 4px;
   stroke-linecap: round;
   opacity: 0.98;
-  filter:
-    drop-shadow(0 0 4px rgb(255 195 105 / 92%))
-    drop-shadow(0 0 11px rgb(230 151 57 / 66%));
+  filter: drop-shadow(0 0 4px rgb(255 195 105 / 92%)) drop-shadow(0 0 11px rgb(230 151 57 / 66%));
   pointer-events: none;
 }
 

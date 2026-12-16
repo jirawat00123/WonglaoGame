@@ -344,3 +344,9 @@ During final diff review, the newly added upper-rim SVG path used the JSX-style 
 - Corrected the upper rim line to use the valid CSS `stroke-width` property in the follow-up commit `5f5fe9b`.
 
 A new complete CI run is required on the resulting branch HEAD.
+
+### Second CI refinement — formatter-only cleanup
+
+**CI Run 49764744874:** Unit Tests 10/10 passed. Biome confirmed imports, deterministic prompt segment keys, and CSS property validity were corrected. The only remaining failures were its preferred single-line formatting for the SVG rim path and the chained drop-shadow declaration.
+
+**Correction:** Applied those exact formatter layouts. No functional behavior or card content changed. The next workflow run is the required final automated gate.

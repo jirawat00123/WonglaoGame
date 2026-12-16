@@ -236,10 +236,7 @@ function WheelFace({
                 d={wheelSegmentPath(winnerIndex, wheelCategories.length)}
                 fill="url(#wheel-winning-light)"
               />
-              <path
-                className="wheel-rim-arc"
-                d="M 7 180 A 173 173 0 0 1 353 180"
-              />
+              <path className="wheel-rim-arc" d="M 7 180 A 173 173 0 0 1 353 180" />
             </>
           )}
           <circle cx="180" cy="180" r="31" fill="#2b2119" stroke="#e6bd80" strokeWidth="3" />
