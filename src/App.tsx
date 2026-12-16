@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { wheelCategories, type WheelCategory } from "./data/wheelContent";
 import { chooseWheelRound, getWheelTargetRotation, type DrawHistory, type WheelRound } from "./game/wheelEngine";
 
@@ -149,9 +149,11 @@ function WheelFace({
             return (
               <g
                 aria-label={category.label}
+                role="group"
                 className={`wheel-segment${isWinner ? " is-winner" : ""}${isWinner && isFlashing ? " is-flashing" : ""}`}
                 key={category.id}
               >
+                <title>{`หมวด ${category.label}`}</title>
                 <path
                   d={wheelSegmentPath(index, wheelCategories.length)}
                   fill={wheelColors[index]}
@@ -271,7 +273,7 @@ function WheelRulesDialog({
   dialogRef,
   onClose,
 }: {
-  dialogRef: React.RefObject<HTMLDialogElement | null>;
+  dialogRef: RefObject<HTMLDialogElement | null>;
   onClose: () => void;
 }) {
   return (
@@ -369,13 +371,11 @@ function WheelGameScreen() {
   const showResult =
     round !== null &&
     (phase === "showing-result" || phase === "zooming-out" || phase === "result");
-  const isResolving = phase !== "ready" && phase !== "result";
+  const isResolving = phase === "spinning" || phase === "winner-flash" || phase === "zooming-in";
   const statusText: Partial<Record<RoundPhase, string>> = {
     spinning: "วงล้อกำลังหมุน...",
     "winner-flash": "ได้หมวดแล้ว!",
     "zooming-in": "กำลังเปิดผลลัพธ์...",
-    "showing-result": "การ์ดของรอบนี้",
-    "zooming-out": "ผลลัพธ์ของคุณ",
   };
 
   return (
