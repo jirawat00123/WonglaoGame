@@ -3,8 +3,8 @@ import { upcomingGames } from "./data/gameCatalog";
 import { type WheelCategory, wheelCategories } from "./data/wheelContent";
 import {
   chooseWheelRound,
-  getWheelTargetRotation,
   type DrawHistory,
+  getWheelTargetRotation,
   type WheelRound,
 } from "./game/wheelEngine";
 
@@ -370,7 +370,8 @@ function WheelGameScreen() {
     }
   }
 
-  const showResult = round !== null && (phase === "showing-result" || phase === "zooming-out" || phase === "result");
+  const showResult =
+    round !== null && (phase === "showing-result" || phase === "zooming-out" || phase === "result");
   const isResolving = phase === "spinning" || phase === "winner-flash" || phase === "zooming-in";
   const statusText: Partial<Record<RoundPhase, string>> = {
     spinning: "วงล้อกำลังหมุน...",
