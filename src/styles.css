@@ -78,7 +78,8 @@ a:focus-visible {
   min-height: 100svh;
   overflow: hidden;
   isolation: isolate;
-  background: radial-gradient(ellipse at 90% 10%, rgb(122 82 43 / 12%), transparent 34%), var(--color-bg);
+  background:
+    radial-gradient(ellipse at 90% 10%, rgb(122 82 43 / 12%), transparent 34%), var(--color-bg);
 }
 
 .grain-layer {
