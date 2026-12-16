@@ -4,6 +4,7 @@ import { type WheelCategory, wheelCategories } from "./data/wheelContent";
 import { chooseWheelRound, type DrawHistory, getWheelTargetRotation } from "./game/wheelEngine";
 import { initialWheelGameState, type WheelPhase, wheelGameReducer } from "./game/wheelInteraction";
 import { getWheelResultPresentation } from "./game/wheelResultPresentation";
+import { splitPromptTextForWrapping } from "./game/resultText";
 
 type Screen = "home" | "wheel-game";
 function getScreenFromHash(): Screen {
@@ -186,9 +187,9 @@ function WheelFace({
               id="wheel-winning-light"
               r="166"
             >
-              <stop offset="0%" stopColor="#ffe4b8" stopOpacity=".42" />
-              <stop offset="38%" stopColor="#eab05d" stopOpacity=".22" />
-              <stop offset="100%" stopColor="#d89b4a" stopOpacity=".04" />
+              <stop offset="0%" stopColor="#fff1d2" stopOpacity=".88" />
+              <stop offset="38%" stopColor="#ffd27d" stopOpacity=".68" />
+              <stop offset="100%" stopColor="#d88d3c" stopOpacity=".34" />
             </radialGradient>
           </defs>
           <circle cx="180" cy="180" r="174" fill="#241c16" stroke="#d89b4a" strokeWidth="3" />
@@ -229,11 +230,17 @@ function WheelFace({
             );
           })}
           {showSpotlight && (
-            <path
-              className="wheel-spotlight-wedge"
-              d={wheelSegmentPath(winnerIndex, wheelCategories.length)}
-              fill="url(#wheel-winning-light)"
-            />
+            <>
+              <path
+                className="wheel-spotlight-wedge"
+                d={wheelSegmentPath(winnerIndex, wheelCategories.length)}
+                fill="url(#wheel-winning-light)"
+              />
+              <path
+                className="wheel-rim-arc"
+                d="M 7 180 A 173 173 0 0 1 353 180"
+              />
+            </>
           )}
           <circle cx="180" cy="180" r="31" fill="#2b2119" stroke="#e6bd80" strokeWidth="3" />
           <circle cx="180" cy="180" r="7" fill="#f0c27d" />
@@ -630,7 +637,14 @@ function WheelGameScreen({
               ref={resultPromptRef}
               style={isImmersive ? { fontSize: `${resultFontSize}px` } : undefined}
             >
-              {resultPresentation.action}
+              {splitPromptTextForWrapping(resultPresentation.action).map((part, index) => (
+                <span
+                  className={part.keepTogether ? "result-prompt-nowrap" : undefined}
+                  key={`${index}-${part.text}`}
+                >
+                  {part.text}
+                </span>
+              ))}
             </p>
             {isImmersive && <p className="result-hint">แตะที่ว่างเพื่อกลับ</p>}
           </section>

@@ -778,14 +778,15 @@ a:focus-visible {
 }
 
 .wheel-instruction {
-  min-height: 24px;
+  min-height: 28px;
   margin: 0;
   padding-inline: 8px;
-  color: var(--color-muted);
-  font-size: var(--text-small);
-  font-weight: 650;
-  line-height: 1.5;
+  color: #e7c78e;
+  font-size: 16px;
+  font-weight: 750;
+  line-height: 1.45;
   text-align: center;
+  text-shadow: 0 1px 5px rgb(0 0 0 / 72%);
 }
 
 .wheel-instruction.is-status {
@@ -1147,11 +1148,11 @@ a:focus-visible {
 
 .result-hint {
   margin: 16px 0 0;
-  color: var(--color-muted);
-  font-size: 14px;
-  font-weight: 600;
+  color: #e7d6c1;
+  font-size: 16px;
+  font-weight: 750;
   line-height: 1.4;
-  text-shadow: 0 1px 5px rgb(0 0 0 / 85%);
+  text-shadow: 0 1px 6px rgb(0 0 0 / 92%);
 }
 
 .wheel-game.is-immersive .wheel-result-card.is-immersive {
@@ -1159,7 +1160,7 @@ a:focus-visible {
   z-index: 15;
   top: clamp(120px, 21svh, 192px);
   left: 50%;
-  width: min(calc(100vw - 32px), 760px);
+  width: min(calc(100vw - 48px), 760px);
   margin: 0;
   padding: clamp(16px, 4vw, 32px);
   transform: translateX(-50%) translateY(0);
@@ -1237,6 +1238,86 @@ a:focus-visible {
 
   .wheel-stage.is-zoomed .wheel-segment,
   .wheel-spotlight-wedge,
+  .wheel-game.is-immersive .wheel-result-card.is-immersive {
+    transition: none;
+  }
+}
+
+/* Phase 2 UAT correction — immersive reveal alignment and legibility */
+.wheel-game-layout.is-immersive .wheel-stage {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 4;
+  margin: 0;
+  transform: translate(-50%, -50%) scale(1);
+  transform-origin: center;
+  transition: transform 520ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.wheel-game-layout.is-immersive .wheel-stage.is-zoomed {
+  transform: translate(
+      -50%,
+      calc(-50% + 50dvh - max(88px, calc(env(safe-area-inset-bottom) + 72px)))
+    )
+    scale(2.35);
+}
+
+.wheel-game-layout.is-immersive .wheel-stage.is-zooming-out {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.wheel-stage.is-zoomed .wheel-spotlight-wedge {
+  filter: drop-shadow(0 0 9px rgb(255 194 104 / 70%));
+}
+
+.wheel-rim-arc {
+  fill: none;
+  stroke: #f4bd6b;
+  strokeWidth: 4px;
+  stroke-linecap: round;
+  opacity: 0.98;
+  filter:
+    drop-shadow(0 0 4px rgb(255 195 105 / 92%))
+    drop-shadow(0 0 11px rgb(230 151 57 / 66%));
+  pointer-events: none;
+}
+
+.wheel-center-content {
+  gap: 3px;
+}
+
+.wheel-center-content .brand-mark {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+}
+
+.wheel-game.is-immersive .wheel-center-content > span {
+  font-size: 9px;
+  font-weight: 850;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  text-shadow:
+    0 1px 3px rgb(0 0 0 / 100%),
+    0 0 5px rgb(0 0 0 / 92%);
+}
+
+.result-prompt-nowrap {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wheel-game-layout.is-immersive .wheel-stage,
+  .wheel-game-layout.is-immersive .wheel-stage.is-zoomed,
+  .wheel-game-layout.is-immersive .wheel-stage.is-zooming-out {
+    transition: none;
+  }
+
+  .wheel-stage.is-zoomed .wheel-segment,
+  .wheel-stage.is-zoomed .wheel-spotlight-wedge,
+  .wheel-rim-arc,
   .wheel-game.is-immersive .wheel-result-card.is-immersive {
     transition: none;
   }

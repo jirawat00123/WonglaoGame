@@ -274,3 +274,57 @@ Run 60 confirmed the unit tests and accessibility rules passed. Biome identified
 - TypeScript and Vite production build: passed.
 
 The follow-up prompt-fit dependency correction resolved the final Biome diagnostic. Automated verification is green. This does not replace the required manual visual and interaction UAT at 390px and on a physical iPhone.
+
+
+### Owner UAT report — immersive-result layout and readability defects (2026-12-16)
+
+**Reported defects**
+
+1. A numeric sequence such as `1-2-3` wrapped at hyphens, displaying as `1-` / `2-3`.
+2. The bottom-center logo and **หมุนอีกครั้ง** label were too small and visually crowded.
+3. The winning light wedge was too faint, and the amber wheel-rim arc was missing.
+4. The result frame sat too close to the left and right screen edges (approximately 8px).
+5. **แตะที่ว่างเพื่อกลับ** was too small and low-contrast.
+6. The enlarged wheel was left of the viewport center.
+7. The helper line beneath the wheel was not sufficiently visible.
+8. The wheel's result composition appeared too high, leaving excess empty space below the hub.
+
+**Root causes identified from the current implementation**
+
+1. The main prompt used normal browser line-breaking with `overflow-wrap: anywhere`; hyphens were valid line-break opportunities, so the `1-2-3` group could split.
+2. The center mark was only 17px and its label only 6px before the parent scale transform. The combination did not establish a clear visual hierarchy inside the enlarged hub.
+3. The radial spotlight gradient used stop opacities of 0.42, 0.22, and 0.04. No separate highlighted rim-arc path existed in the selected-result state.
+4. The result frame width was `100vw - 32px`, providing only 16px of nominal side clearance.
+5. The helper line used 14px text in the muted theme color.
+6. The immersive layout changed to `display: block` while the zoomed stage set `margin: 0`, overriding the centering supplied by the normal wheel layout. The old zoom rule moved only on the Y axis and did not anchor the wheel to the viewport's horizontal center.
+7. The existing under-wheel helper retained the 12px muted style, which was not strong enough on a mobile result screen and could be mistaken for missing copy.
+8. The old `90svh - 392px` offset was a fixed viewport formula tied to one assumed layout height. It did not explicitly place the hub relative to the bottom safe area.
+
+**Corrections implemented in this pass**
+
+- Added a render-only prompt splitter that wraps digit sequences joined by hyphens in a no-break inline span. Its concatenated text is identical to the original prompt; `wheelContent.ts` is unchanged.
+- Increased the hub mark to 26px, the label to 9px before wheel scaling, and the spacing between them. The same single center button remains the only game control and retains its minimum 52px target.
+- Increased spotlight gradient opacity to 0.88 / 0.68 / 0.34, added a restrained glow, and drew a bright amber upper-rim arc only in the immersive winner state. The full-wheel/idle SVG remains unchanged.
+- Increased result-frame side gutters from 16px to 24px.
+- Increased the return hint to 16px and a brighter cream tone.
+- Anchored the immersive wheel stage to `left: 50%; top: 50%` and centered it with a two-axis translate. The zoomed transform then moves the wheel hub to a bottom offset that respects the iOS safe-area inset.
+- Increased the original under-wheel helper to 16px, heavier weight, and higher contrast while preserving its wording.
+- Kept reveal and zoom-out motion on transform/opacity; Reduced Motion uses the same final geometry without transitions.
+
+**Regression checks added**
+
+- Confirm numeric hyphenated sequences remain together and the concatenated output exactly equals the original prompt.
+- Confirm ordinary text and ordinary spaced hyphens are unchanged.
+- Keep the existing test asserting all 72 prompt values render verbatim.
+- Re-check the original wheel data SHA before handoff to confirm it was not changed.
+
+**Required follow-up UAT**
+
+- iPhone 390px: inspect `c-03` / `1-2-3` and all six longest category prompts.
+- Confirm the frame has at least 24px clearance on each side.
+- Confirm hub label/mark are distinct, readable, and do not collide.
+- Confirm the wedge is clearly visible and the amber upper-rim arc is present.
+- Confirm the wheel center and hub sit on the horizontal viewport center and near the bottom safe area.
+- Confirm the under-wheel instruction is readable before the first spin and after zoom-out.
+- Confirm the blank-area return hint is readable.
+- Verify next-spin, zoom-out, and Reduced Motion behavior remains intact.

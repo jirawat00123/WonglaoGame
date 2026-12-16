@@ -286,3 +286,58 @@ This section supersedes the previous result-layout and Reduced Motion presentati
 - Verify the logo returns to Home on a physical iPhone. Test the optional standalone-only edge gesture separately; do not treat Safari's native edge-back gesture as the app's navigation path.
 - Verify the reduced-motion preference shows the final result immediately without animated transitions.
 - Confirm full-wheel view, segment icons, card data, and randomization behavior are unchanged.
+
+
+---
+
+## 14. Owner UAT corrective revision — immersive composition polish — 2026-12-16
+
+This revision addresses the owner's eight reported display defects without changing the approved Group game behavior.
+
+### 14.1 Prompt wrapping
+
+- Digit sequences connected by hyphens, such as `1-2-3`, must remain on a single line.
+- Thai prose around these groups must still wrap naturally.
+- Rendering must preserve the exact original prompt text. Do not rewrite the card or replace punctuation in the stored data.
+
+### 14.2 Center hub
+
+- The same center control remains the only spin/reroll action.
+- Increase the relative size and spacing of the existing brand mark and **หมุนอีกครั้ง** label so they are visually distinct within the hub.
+- Retain a hit target of at least 52px and do not add another button.
+
+### 14.3 Winner light and wheel rim
+
+- Increase the winning wedge's amber/cream light intensity so it is unmistakable against the dimmed wheel.
+- Render a visible amber arc along the upper wheel rim during the immersive winner state.
+- Do not add the arc or spotlight to the initial full-wheel/idle state.
+
+### 14.4 Frame and helper text
+
+- Maintain at least 24px nominal left/right clearance for the result frame on a 390px viewport.
+- Increase **แตะที่ว่างเพื่อกลับ** to 16px with a brighter cream tone and clear contrast.
+- Increase the existing under-wheel instruction to 16px and a stronger amber/cream contrast, without changing its wording.
+
+### 14.5 Wheel placement
+
+- Center the enlarged wheel on the viewport's horizontal axis; do not rely on an auto margin after switching the layout to block.
+- Anchor the hub near the bottom of the viewport using a bottom offset that respects `safe-area-inset-bottom`.
+- Keep the zoom/zoom-out effect on transform only. The zoom-out target must return to the normal centered wheel composition.
+
+### 14.6 Protected behavior
+
+- Keep Group only.
+- Keep the category/card randomization algorithm, wheel category order, icons, card data, the initial full-wheel appearance, navigation, and single-center-control interaction unchanged.
+- Reduced Motion must use the same final geometry without animated transforms or opacity transitions.
+
+### 14.7 Acceptance checks
+
+- [ ] `1-2-3` stays together while the surrounding Thai sentence can wrap naturally.
+- [ ] The center mark and **หมุนอีกครั้ง** label are legible and do not overlap.
+- [ ] The winning wedge is clearly visible and the upper amber rim arc is present only after a winner is selected.
+- [ ] Result frame has at least 24px horizontal gutter on 390px viewport.
+- [ ] The blank-area return hint is 16px and high contrast.
+- [ ] The wheel center and hub align with the viewport centerline and bottom safe area.
+- [ ] Under-wheel instruction is clearly readable in the idle and zoomed-out wheel views.
+- [ ] The original 72 prompts, card selection, and full-wheel/idle view are unchanged.
+- [ ] Reduced Motion, reroll, and zoom-out interaction tests pass.

@@ -8,6 +8,7 @@ import {
 } from "../src/game/wheelEngine";
 import { initialWheelGameState, wheelGameReducer } from "../src/game/wheelInteraction";
 import { getWheelResultPresentation } from "../src/game/wheelResultPresentation";
+import { splitPromptTextForWrapping } from "../src/game/resultText";
 
 test("the card always belongs to the category selected by winnerIndex across 1,000 rounds", () => {
   let seed = 0x12345678;
@@ -188,4 +189,23 @@ test("result presentation only renders explicitly supplied condition and action 
     condition: "ผู้เล่นที่เลือกอยู่ทางซ้าย",
     action: "ยกมือขึ้นหนึ่งครั้ง",
   });
+});
+
+
+test("prompt wrapping keeps numeric hyphen sequences together without changing text", () => {
+  const prompt = "นับเลข 1-2-3 แล้วพูดคำตอบ";
+  const parts = splitPromptTextForWrapping(prompt);
+
+  assert.equal(parts.map((part) => part.text).join(""), prompt);
+  assert.deepEqual(
+    parts.filter((part) => part.keepTogether).map((part) => part.text),
+    ["1-2-3"],
+  );
+});
+
+test("prompt wrapping leaves ordinary hyphens and non-numeric text unchanged", () => {
+  const prompt = "คำถามทั่วไป - คำตอบ";
+  const parts = splitPromptTextForWrapping(prompt);
+
+  assert.deepEqual(parts, [{ text: prompt, keepTogether: false }]);
 });
