@@ -10,9 +10,10 @@
     "dev": "vite --host 0.0.0.0",
     "build": "tsc -p tsconfig.app.json && vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "lint": "biome lint src vite.config.ts",
-    "format": "biome format --write src vite.config.ts",
-    "check": "biome ci src vite.config.ts"
+    "lint": "biome lint src tests vite.config.ts",
+    "format": "biome format --write src tests vite.config.ts",
+    "check": "biome ci src tests vite.config.ts",
+    "test": "tsx --test tests/wheelEngine.test.ts"
   },
   "dependencies": {
     "react": "19.3.1",
@@ -24,6 +25,7 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
     "typescript": "6.0.3",
-    "vite": "8.4.2"
+    "vite": "8.4.2",
+    "tsx": "4.21.0"
   }
 }
