@@ -48,53 +48,69 @@ function SiteHeader() {
   );
 }
 
-function WheelCategoryIcon({ icon }: { icon: WheelCategory["icon"] }) {
-  switch (icon) {
-    case "question":
-      return (
-        <>
-          <circle cx="14" cy="14" r="10.5" />
-          <path d="M10.8 10.5a3.35 3.35 0 1 1 5.65 2.42c-1.25 1.14-2.45 1.62-2.45 3.55" />
-          <path d="M14 19.2h.01" />
-        </>
-      );
-    case "spark":
-      return (
-        <>
-          <path d="m15.2 1.8-10 13h7l-1.2 9.4 9.8-13h-7l1.4-9.4Z" />
-          <path d="m4 4 1 2M22 19l1 2" />
-        </>
-      );
-    case "eye":
-      return (
-        <>
-          <path d="M2 14s4.2-7 12-7 12 7 12 7-4.2 7-12 7S2 14 2 14Z" />
-          <circle cx="14" cy="14" r="3.5" />
-        </>
-      );
-    case "vote":
-      return (
-        <>
-          <circle cx="9" cy="8" r="3" />
-          <circle cx="19" cy="8" r="3" />
-          <path d="M2.8 21v-2.2A5.2 5.2 0 0 1 8 13.6h2a5.2 5.2 0 0 1 5.2 5.2V21" />
-          <path d="M16 14h1.5a4.8 4.8 0 0 1 4.7 4.8V21" />
-        </>
-      );
-    case "target":
-      return (
-        <>
-          <circle cx="14" cy="14" r="10.5" />
-          <circle cx="14" cy="14" r="5.5" />
-          <circle cx="14" cy="14" r="1.3" />
-          <path d="m16 12 6-6M18 6h4v4" />
-        </>
-      );
-    case "star":
-      return (
-        <path d="m14 2.4 3.5 7.1 7.8 1.1-5.65 5.5 1.35 7.75L14 20.2l-7 3.65 1.35-7.75L2.7 10.6l7.8-1.1L14 2.4Z" />
-      );
-  }
+function WheelCategoryIcon({
+  category,
+}: {
+  category: WheelCategory;
+}) {
+  return (
+    <svg
+      aria-label={`หมวด${category.label}`}
+      className="wheel-category-icon"
+      height="32"
+      role="img"
+      viewBox="0 0 32 32"
+      width="32"
+    >
+      <title>{`หมวด${category.label}`}</title>
+      <g
+        fill="none"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="2.1"
+      >
+        {category.icon === "question" && (
+          <>
+            <circle cx="16" cy="16" r="12" />
+            <path d="M12.4 12.5a3.8 3.8 0 1 1 6.4 2.75c-1.4 1.2-2.8 1.85-2.8 4.1" />
+            <path d="M16 23.2h.01" />
+          </>
+        )}
+        {category.icon === "spark" && (
+          <>
+            <path d="m18 2.5-11.5 15h8.2L13.5 29 25 13.8h-8.2L18 2.5Z" />
+            <path d="m4 5 1.2 2.2M26.5 22l1.2 2.2" />
+          </>
+        )}
+        {category.icon === "eye" && (
+          <>
+            <path d="M2.5 16s4.7-8 13.5-8 13.5 8 13.5 8-4.7 8-13.5 8-13.5-8-13.5-8Z" />
+            <circle cx="16" cy="16" r="4" />
+          </>
+        )}
+        {category.icon === "vote" && (
+          <>
+            <circle cx="11" cy="10" r="3.5" />
+            <circle cx="22" cy="10" r="3.5" />
+            <path d="M3.5 27v-2.5a6 6 0 0 1 6-6h3a6 6 0 0 1 6 6V27" />
+            <path d="M19 19h1.5a6 6 0 0 1 6 6V27" />
+          </>
+        )}
+        {category.icon === "target" && (
+          <>
+            <circle cx="16" cy="16" r="12" />
+            <circle cx="16" cy="16" r="6" />
+            <circle cx="16" cy="16" r="1.5" />
+            <path d="m18.5 13.5 8-8M22 5.5h4.5V10" />
+          </>
+        )}
+        {category.icon === "star" && (
+          <path d="m16 2.5 4.1 8.2 9 1.3-6.55 6.4 1.55 9-8.1-4.25-8.1 4.25 1.55-9L2.9 12l9-1.3L16 2.5Z" />
+        )}
+      </g>
+    </svg>
+  );
 }
 
 const wheelColors = ["#705238", "#9b7042", "#594332", "#b17a3e", "#806044", "#684a32"];
@@ -108,57 +124,156 @@ function polarPoint(angle: number, radius: number) {
 }
 
 function wheelSegmentPath(index: number, segmentCount: number) {
-  const segmentSize = 360 / segmentCount;
-  const startAngle = -90 + index * segmentSize;
-  const endAngle = startAngle + segmentSize;
+  const step = 360 / segmentCount;
+  const startAngle = -90 - step / 2 + index * step;
+  const endAngle = startAngle + step;
   const start = polarPoint(startAngle, 166);
   const end = polarPoint(endAngle, 166);
 
   return `M 180 180 L ${start.x} ${start.y} A 166 166 0 0 1 ${end.x} ${end.y} Z`;
 }
 
+type WheelPhase = "idle" | "spinning" | "flashing" | "zoomIn" | "showCard" | "zoomOut";
+
+type PreparedSpin = {
+  winnerIndex: number;
+  result: WheelRound;
+  rotation: number;
+  drawHistory: DrawHistory;
+};
+
+type WheelGameState = PreparedSpin & {
+  phase: WheelPhase;
+  pendingSpin: PreparedSpin | null;
+};
+
+type WheelGameAction =
+  | { type: "START"; prepared: PreparedSpin; reducedMotion: boolean }
+  | { type: "REQUEST_NEXT"; prepared: PreparedSpin; reducedMotion: boolean }
+  | { type: "ANIMATION_END" };
+
+const initialWheelGameState: WheelGameState = {
+  phase: "idle",
+  winnerIndex: -1,
+  result: null as unknown as WheelRound,
+  rotation: 0,
+  drawHistory: {},
+  pendingSpin: null,
+};
+
+function wheelGameReducer(state: WheelGameState, action: WheelGameAction): WheelGameState {
+  switch (action.type) {
+    case "START": {
+      if (state.phase !== "idle") return state;
+      return {
+        ...action.prepared,
+        phase: action.reducedMotion ? "showCard" : "spinning",
+        pendingSpin: null,
+      };
+    }
+    case "REQUEST_NEXT": {
+      if (state.phase !== "showCard") return state;
+      if (action.reducedMotion) {
+        return {
+          ...action.prepared,
+          phase: "showCard",
+          pendingSpin: null,
+        };
+      }
+      return {
+        ...state,
+        phase: "zoomOut",
+        pendingSpin: action.prepared,
+      };
+    }
+    case "ANIMATION_END": {
+      if (state.phase === "spinning") {
+        return { ...state, phase: "flashing" };
+      }
+      if (state.phase === "flashing") {
+        return { ...state, phase: "zoomIn" };
+      }
+      if (state.phase === "zoomIn") {
+        return { ...state, phase: "showCard" };
+      }
+      if (state.phase === "zoomOut" && state.pendingSpin) {
+        return {
+          ...state.pendingSpin,
+          phase: "spinning",
+          pendingSpin: null,
+        };
+      }
+      return state;
+    }
+  }
+}
+
 function WheelFace({
   rotation,
   phase,
-  winnerId,
+  winnerIndex,
   onSpinTransitionEnd,
+  onStageTransitionEnd,
+  onFlashAnimationEnd,
 }: {
   rotation: number;
-  phase: RoundPhase;
-  winnerId: WheelCategory["id"] | null;
-  onSpinTransitionEnd: (propertyName: string) => void;
+  phase: WheelPhase;
+  winnerIndex: number;
+  onSpinTransitionEnd: () => void;
+  onStageTransitionEnd: () => void;
+  onFlashAnimationEnd: () => void;
 }) {
-  const isZooming = phase === "zooming-in" || phase === "showing-result";
-  const isFlashing = phase === "winner-flash";
+  const isZoomed = phase === "zoomIn" || phase === "showCard";
+  const isZoomingOut = phase === "zoomOut";
 
   return (
-    <div className={`wheel-stage${isZooming ? " is-zooming" : ""}`}>
+    <div
+      className={`wheel-stage${isZoomed ? " is-zoomed" : ""}${isZoomingOut ? " is-zooming-out" : ""}`}
+      onTransitionEnd={(event) => {
+        if (
+          event.target === event.currentTarget &&
+          event.propertyName === "transform"
+        ) {
+          onStageTransitionEnd();
+        }
+      }}
+    >
       <div aria-hidden="true" className="wheel-pointer" />
       <div
-        className="wheel-rotor"
-        onTransitionEnd={(event) => onSpinTransitionEnd(event.propertyName)}
+        className={`wheel-rotor${phase === "spinning" ? " is-spinning" : ""}`}
+        onTransitionEnd={(event) => {
+          if (
+            event.target === event.currentTarget &&
+            event.propertyName === "transform"
+          ) {
+            onSpinTransitionEnd();
+          }
+        }}
         style={{ transform: `rotate(${rotation}deg)` }}
       >
-        <svg
-          aria-label={`วงล้อสุ่ม 6 หมวดหมู่: ${wheelCategories.map((category) => category.label).join(", ")}`}
-          className="wheel-face"
-          role="img"
-          viewBox="0 0 360 360"
-        >
+        <svg className="wheel-face" viewBox="0 0 360 360">
           <circle cx="180" cy="180" r="174" fill="#241c16" stroke="#d89b4a" strokeWidth="3" />
           {wheelCategories.map((category, index) => {
-            const segmentSize = 360 / wheelCategories.length;
-            const centerAngle = -90 + index * segmentSize + segmentSize / 2;
-            const iconPosition = polarPoint(centerAngle, 105);
-            const isWinner = winnerId === category.id && phase !== "spinning";
+            const step = 360 / wheelCategories.length;
+            const centerAngle = -90 + index * step;
+            const iconPosition = polarPoint(centerAngle, 108);
+            const isWinner = winnerIndex === index && phase !== "spinning";
 
             return (
               <g
-                aria-label={category.label}
-                className={`wheel-segment${isWinner ? " is-winner" : ""}${isWinner && isFlashing ? " is-flashing" : ""}`}
+                aria-label={`หมวด${category.label}`}
+                className={`wheel-segment${isWinner ? " is-winner" : ""}${isWinner && phase === "flashing" ? " is-flashing" : ""}`}
                 key={category.id}
+                onAnimationEnd={(event) => {
+                  if (
+                    event.target === event.currentTarget &&
+                    event.animationName === "wheel-winner-flash"
+                  ) {
+                    onFlashAnimationEnd();
+                  }
+                }}
               >
-                <title>{`หมวด ${category.label}`}</title>
+                <title>{`หมวด${category.label}`}</title>
                 <path
                   d={wheelSegmentPath(index, wheelCategories.length)}
                   fill={wheelColors[index]}
@@ -167,10 +282,9 @@ function WheelFace({
                   strokeWidth="2"
                 />
                 <g
-                  className="wheel-segment-icon"
-                  transform={`translate(${iconPosition.x - 14} ${iconPosition.y - 14}) rotate(${-rotation} 14 14)`}
+                  transform={`translate(${iconPosition.x - 16} ${iconPosition.y - 16}) rotate(${centerAngle + 90} 16 16)`}
                 >
-                  <WheelCategoryIcon icon={category.icon} />
+                  <WheelCategoryIcon category={category} />
                 </g>
               </g>
             );
