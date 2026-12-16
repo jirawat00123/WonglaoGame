@@ -166,3 +166,22 @@ Automated tests, Biome checks, production build, and GitHub Actions must pass on
 - Base: `feature/phase-2-playable-wheel` at `b5f3041e4144ed00b593a777d38ca61f06a1b59e`.
 - Working branch: `feature/phase-2-wheel-center-control`.
 - `main` was not modified and no merge or PR was created.
+
+
+### CI correction — Biome lint and formatter feedback
+
+**Initial result:** Run 58 passed dependency installation and all 6 unit tests, then failed at Biome. The production build was skipped by the workflow after the failed check.
+
+**Findings from the CI log:**
+- Import order and line formatting did not match the repository's Biome 2.6.11 configuration.
+- The brand navigation element had become an anchor with conditional cancellation; the accessibility rule requires a button for this action.
+- The wheel surface used a click handler without a keyboard counterpart.
+
+**Resolution:**
+- Applied the exact import and formatter changes requested by Biome.
+- Converted the brand navigation control to a native button, retaining its disabled state during wheel animations.
+- Added a focusable, labelled wheel region and an Escape-key route for keyboard zoom-out, while preserving center-hub click behaviour.
+- Kept the center-hub hit target at the same dimensions as the visible center circle.
+- Clipped horizontal spill from the enlarged wheel on narrow mobile viewports without changing the center-hub alignment.
+
+**Verification:** A fresh CI run is required after this correction. Do not begin owner device UAT until Unit Tests, Biome, and production build all pass.

@@ -1,13 +1,6 @@
 import type { DrawHistory, WheelRound } from "./wheelEngine";
 
-export type WheelPhase =
-  | "idle"
-  | "spinning"
-  | "flashing"
-  | "zoomIn"
-  | "resultZoomed"
-  | "zoomOut"
-  | "resultReady";
+export type WheelPhase = "idle" | "spinning" | "flashing" | "zoomIn" | "resultZoomed" | "zoomOut" | "resultReady";
 
 export type PreparedSpin = {
   winnerIndex: number;
@@ -44,16 +37,11 @@ export const initialWheelGameState: WheelGameState = {
  * A spin from the zoomed result state keeps the wheel enlarged and starts
  * immediately; tapping elsewhere requests zoom-out without clearing the card.
  */
-export function wheelGameReducer(
-  state: WheelGameState,
-  action: WheelGameAction,
-): WheelGameState {
+export function wheelGameReducer(state: WheelGameState, action: WheelGameAction): WheelGameState {
   switch (action.type) {
     case "SPIN": {
       const canStart =
-        state.phase === "idle" ||
-        state.phase === "resultZoomed" ||
-        state.phase === "resultReady";
+        state.phase === "idle" || state.phase === "resultZoomed" || state.phase === "resultReady";
       if (!canStart) return state;
 
       return {

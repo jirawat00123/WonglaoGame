@@ -1,16 +1,8 @@
 import { useEffect, useReducer, useRef, useState } from "react";
 import { upcomingGames } from "./data/gameCatalog";
 import { type WheelCategory, wheelCategories } from "./data/wheelContent";
-import {
-  chooseWheelRound,
-  type DrawHistory,
-  getWheelTargetRotation,
-} from "./game/wheelEngine";
-import {
-  initialWheelGameState,
-  wheelGameReducer,
-  type WheelPhase,
-} from "./game/wheelInteraction";
+import { chooseWheelRound, type DrawHistory, getWheelTargetRotation } from "./game/wheelEngine";
+import { initialWheelGameState, type WheelPhase, wheelGameReducer } from "./game/wheelInteraction";
 
 type Screen = "home" | "wheel-game";
 function getScreenFromHash(): Screen {
@@ -37,22 +29,21 @@ function SiteHeader({
 }) {
   return (
     <header className="site-header">
-      <a
-        aria-disabled={navigationDisabled}
+      <button
         aria-label="WonglaoGame กลับหน้าหลัก"
-        className={`brand${navigationDisabled ? " is-disabled" : ""}`}
-        href="#home"
-        onClick={(event) => {
-          if (navigationDisabled) event.preventDefault();
+        className="brand"
+        disabled={navigationDisabled}
+        onClick={() => {
+          window.location.hash = "#home";
         }}
-        tabIndex={navigationDisabled ? -1 : 0}
+        type="button"
       >
         <BrandMark />
         <span className="brand-wordmark">
           <strong>Wonglao</strong>
           <span>GAME</span>
         </span>
-      </a>
+      </button>
       {screen === "home" && <p className="header-note">ส่งมือถือวนกันไป</p>}
     </header>
   );
@@ -295,11 +286,7 @@ function HomeScreen() {
             />
           </svg>
         </a>
-        <button
-          className="home-rules-link"
-          onClick={() => setRulesOpen(true)}
-          type="button"
-        >
+        <button className="home-rules-link" onClick={() => setRulesOpen(true)} type="button">
           ดูกติกาก่อนเล่น
         </button>
         <span aria-hidden="true" className="feature-index">
@@ -428,9 +415,8 @@ function WheelGameScreen({
       }
 
       const touch = event.touches.item(0);
-      touchStart = touch && touch.clientX <= edgeStart
-        ? { x: touch.clientX, y: touch.clientY }
-        : null;
+      touchStart =
+        touch && touch.clientX <= edgeStart ? { x: touch.clientX, y: touch.clientY } : null;
     };
 
     const handleTouchEnd = (event: TouchEvent) => {
@@ -449,10 +435,7 @@ function WheelGameScreen({
       const verticalDistance = Math.abs(touch.clientY - touchStart.y);
       touchStart = null;
 
-      if (
-        horizontalDistance >= minimumSwipe &&
-        verticalDistance <= maximumVerticalDrift
-      ) {
+      if (horizontalDistance >= minimumSwipe && verticalDistance <= maximumVerticalDrift) {
         window.location.hash = "#home";
       }
     };
@@ -486,10 +469,7 @@ function WheelGameScreen({
   }
 
   function handleSpin() {
-    const canStart =
-      game.phase === "idle" ||
-      game.phase === "resultReady" ||
-      game.phase === "resultZoomed";
+    const canStart = game.phase === "idle" || game.phase === "resultReady" || game.phase === "resultZoomed";
     if (!canStart) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -504,15 +484,9 @@ function WheelGameScreen({
     }
   }
 
-  const canSpin =
-    game.phase === "idle" ||
-    game.phase === "resultReady" ||
-    game.phase === "resultZoomed";
+  const canSpin = game.phase === "idle" || game.phase === "resultReady" || game.phase === "resultZoomed";
 
-  const centerLabel =
-    game.phase === "idle"
-      ? "แตะกลางวงล้อเพื่อสุ่ม"
-      : "แตะกลางวงล้อเพื่อสุ่มรอบใหม่";
+  const centerLabel = game.phase === "idle" ? "แตะกลางวงล้อเพื่อสุ่ม" : "แตะกลางวงล้อเพื่อสุ่มรอบใหม่";
 
   const statusText: Partial<Record<WheelPhase, string>> = {
     spinning: "วงล้อกำลังหมุน...",
@@ -531,12 +505,20 @@ function WheelGameScreen({
 
   const showResult =
     game.result !== null &&
-    (game.phase === "resultZoomed" ||
-      game.phase === "resultReady" ||
-      game.phase === "zoomOut");
+    (game.phase === "resultZoomed" || game.phase === "resultReady" || game.phase === "zoomOut");
 
   return (
-    <section aria-labelledby="wheel-game-title" className="wheel-game" onClick={handleSurfaceClick}>
+    <section
+      aria-labelledby="wheel-game-title"
+      className="wheel-game"
+      onClick={handleSurfaceClick}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && event.target === event.currentTarget) {
+          handleSurfaceClick();
+        }
+      }}
+      tabIndex={0}
+    >
       <header className="wheel-game-heading">
         <p className="eyebrow">GROUP · 3 คนขึ้นไป</p>
         <h1 id="wheel-game-title">วงล้อสุ่มหมวดหมู่</h1>
@@ -565,10 +547,7 @@ function WheelGameScreen({
           winnerIndex={game.winnerIndex}
         />
 
-        <p
-          aria-live="polite"
-          className={`wheel-instruction${isAnimating ? " is-status" : ""}`}
-        >
+        <p aria-live="polite" className={`wheel-instruction${isAnimating ? " is-status" : ""}`}>
           {instructionText}
         </p>
 

@@ -6,10 +6,7 @@ import {
   type DrawHistory,
   getWheelTargetRotation,
 } from "../src/game/wheelEngine";
-import {
-  initialWheelGameState,
-  wheelGameReducer,
-} from "../src/game/wheelInteraction";
+import { initialWheelGameState, wheelGameReducer } from "../src/game/wheelInteraction";
 
 test("the card always belongs to the category selected by winnerIndex across 1,000 rounds", () => {
   let seed = 0x12345678;
@@ -64,18 +61,12 @@ test("the rotation formula centers each winning segment under the top pointer", 
   }
 });
 
-
 function createPreparedSpin(
   winnerIndex: number,
   currentRotation = 0,
   drawHistory: DrawHistory = {},
 ) {
-  const result = chooseWheelRound(
-    winnerIndex,
-    wheelCategories,
-    drawHistory,
-    () => 0,
-  );
+  const result = chooseWheelRound(winnerIndex, wheelCategories, drawHistory, () => 0);
 
   return {
     winnerIndex,
@@ -117,11 +108,7 @@ test("wheel interaction: tapping elsewhere zooms out while keeping the result ca
 
 test("wheel interaction: center hub starts the next spin immediately while still zoomed", () => {
   const zoomed = advanceToZoomedResult();
-  const nextPrepared = createPreparedSpin(
-    2,
-    zoomed.rotation,
-    zoomed.drawHistory,
-  );
+  const nextPrepared = createPreparedSpin(2, zoomed.rotation, zoomed.drawHistory);
 
   const nextSpin = wheelGameReducer(zoomed, {
     type: "SPIN",

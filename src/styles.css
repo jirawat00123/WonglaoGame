@@ -125,9 +125,14 @@ a:focus-visible {
   align-items: center;
   gap: var(--space-1);
   width: fit-content;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
 }
 
-.brand.is-disabled {
+.brand:disabled {
   cursor: default;
   opacity: 0.68;
 }
@@ -531,6 +536,12 @@ a:focus-visible {
   padding-top: var(--space-2);
   touch-action: pan-y;
   overscroll-behavior-x: contain;
+  overflow-x: clip;
+}
+
+.wheel-game:focus-visible {
+  outline: 2px solid rgb(240 194 125 / 45%);
+  outline-offset: 4px;
 }
 
 .wheel-game-heading {
