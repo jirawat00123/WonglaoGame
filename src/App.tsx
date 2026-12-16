@@ -581,7 +581,7 @@ export default function App() {
   return (
     <div className="app-frame">
       <div aria-hidden="true" className="grain-layer" />
-      <div className="page-shell">
+      <div className={`page-shell${screen === "wheel-game" ? " page-shell-wheel" : ""}`}>
         <SiteHeader />
         <main>{screen === "home" ? <HomeScreen /> : <WheelGameScreen />}</main>
         {screen === "home" && <SiteFooter />}
