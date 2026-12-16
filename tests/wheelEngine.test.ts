@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { wheelCategories } from "../src/data/wheelContent";
+import { type WheelCard, wheelCategories } from "../src/data/wheelContent";
 import {
   chooseWheelRound,
   type DrawHistory,
   getWheelTargetRotation,
 } from "../src/game/wheelEngine";
 import { initialWheelGameState, wheelGameReducer } from "../src/game/wheelInteraction";
+import { getWheelResultPresentation } from "../src/game/wheelResultPresentation";
 
 test("the card always belongs to the category selected by winnerIndex across 1,000 rounds", () => {
   let seed = 0x12345678;
@@ -157,7 +158,35 @@ test("wheel interaction: reduced motion skips spin, flash, and zoom", () => {
   });
 
   assert.equal(result.phase, "resultReady");
-  assert.equal(result.isZoomed, false);
+  assert.equal(result.isZoomed, true);
   assert.equal(result.winnerIndex, 4);
   assert.ok(result.result);
+
+  const zoomingOut = wheelGameReducer(result, { type: "ZOOM_OUT" });
+  assert.equal(zoomingOut.phase, "zoomOut");
+  assert.equal(zoomingOut.isZoomed, false);
+  assert.equal(zoomingOut.result?.card.id, result.result?.card.id);
+});
+
+
+test("result presentation preserves every existing prompt without inventing a condition", () => {
+  for (const category of wheelCategories) {
+    for (const card of category.cards) {
+      assert.deepEqual(getWheelResultPresentation(card), { action: card.prompt });
+    }
+  }
+});
+
+test("result presentation only renders explicitly supplied condition and action layers", () => {
+  const structuredCard = {
+    id: "sample-layered-card",
+    prompt: "legacy fallback prompt",
+    condition: "ผู้เล่นที่เลือกอยู่ทางซ้าย",
+    action: "ยกมือขึ้นหนึ่งครั้ง",
+  } as WheelCard;
+
+  assert.deepEqual(getWheelResultPresentation(structuredCard), {
+    condition: "ผู้เล่นที่เลือกอยู่ทางซ้าย",
+    action: "ยกมือขึ้นหนึ่งครั้ง",
+  });
 });

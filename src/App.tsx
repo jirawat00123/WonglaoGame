@@ -2,6 +2,7 @@ import { useEffect, useReducer, useRef, useState } from "react";
 import { upcomingGames } from "./data/gameCatalog";
 import { type WheelCategory, wheelCategories } from "./data/wheelContent";
 import { chooseWheelRound, type DrawHistory, getWheelTargetRotation } from "./game/wheelEngine";
+import { getWheelResultPresentation } from "./game/wheelResultPresentation";
 import { initialWheelGameState, type WheelPhase, wheelGameReducer } from "./game/wheelInteraction";
 
 type Screen = "home" | "wheel-game";
@@ -154,6 +155,7 @@ function WheelFace({
   onFlashAnimationEnd: () => void;
 }) {
   const isZoomingOut = phase === "zoomOut";
+  const showSpotlight = isZoomed && phase !== "spinning" && phase !== "flashing";
 
   return (
     <div
@@ -176,6 +178,19 @@ function WheelFace({
       >
         <svg className="wheel-face" viewBox="0 0 360 360">
           <title>วงล้อสุ่มหมวดหมู่ มี 6 หมวดให้เลือก</title>
+          <defs>
+            <radialGradient
+              cx="180"
+              cy="180"
+              gradientUnits="userSpaceOnUse"
+              id="wheel-winning-light"
+              r="166"
+            >
+              <stop offset="0%" stopColor="#ffe4b8" stopOpacity=".42" />
+              <stop offset="38%" stopColor="#eab05d" stopOpacity=".22" />
+              <stop offset="100%" stopColor="#d89b4a" stopOpacity=".04" />
+            </radialGradient>
+          </defs>
           <circle cx="180" cy="180" r="174" fill="#241c16" stroke="#d89b4a" strokeWidth="3" />
           {wheelCategories.map((category, index) => {
             const step = 360 / wheelCategories.length;
@@ -213,6 +228,13 @@ function WheelFace({
               </g>
             );
           })}
+          {showSpotlight && (
+            <path
+              className="wheel-spotlight-wedge"
+              d={wheelSegmentPath(winnerIndex, wheelCategories.length)}
+              fill="url(#wheel-winning-light)"
+            />
+          )}
           <circle cx="180" cy="180" r="31" fill="#2b2119" stroke="#e6bd80" strokeWidth="3" />
           <circle cx="180" cy="180" r="7" fill="#f0c27d" />
           <circle cx="180" cy="180" r="22" fill="none" stroke="#e6bd80" strokeOpacity=".45" />
@@ -227,7 +249,14 @@ function WheelFace({
           onSpin();
         }}
         type="button"
-      />
+      >
+        {isZoomed && (
+          <span aria-hidden="true" className="wheel-center-content">
+            <BrandMark />
+            <span>หมุนอีกครั้ง</span>
+          </span>
+        )}
+      </button>
     </div>
   );
 }
@@ -367,12 +396,18 @@ function WheelGameScreen({
   onAnimatingChange: (isAnimating: boolean) => void;
 }) {
   const [game, dispatch] = useReducer(wheelGameReducer, initialWheelGameState);
+  const resultPromptRef = useRef<HTMLParagraphElement>(null);
+  const [resultFontSize, setResultFontSize] = useState(80);
 
   const isAnimating =
     game.phase === "spinning" ||
     game.phase === "flashing" ||
     game.phase === "zoomIn" ||
     game.phase === "zoomOut";
+  const isImmersive = game.isZoomed || game.phase === "zoomOut";
+  const resultPresentation = game.result
+    ? getWheelResultPresentation(game.result.card)
+    : null;
 
   useEffect(() => {
     onAnimatingChange(isAnimating);
@@ -384,6 +419,28 @@ function WheelGameScreen({
     },
     [onAnimatingChange],
   );
+
+  useEffect(() => {
+    const prompt = resultPromptRef.current;
+    if (!prompt || !resultPresentation) return;
+
+    const fitPrompt = () => {
+      const maxPromptHeight = Math.max(144, window.innerHeight * 0.34);
+      let nextFontSize = 80;
+      prompt.style.fontSize = `${nextFontSize}px`;
+
+      while (nextFontSize > 32 && prompt.scrollHeight > maxPromptHeight) {
+        nextFontSize = Math.max(32, nextFontSize - 2);
+        prompt.style.fontSize = `${nextFontSize}px`;
+      }
+
+      setResultFontSize(previous => (previous === nextFontSize ? previous : nextFontSize));
+    };
+
+    fitPrompt();
+    window.addEventListener("resize", fitPrompt);
+    return () => window.removeEventListener("resize", fitPrompt);
+  }, [game.result?.card.id, isImmersive, resultPresentation?.action, resultPresentation?.condition]);
 
   useEffect(() => {
     const fallbackDelay: Partial<Record<WheelPhase, number>> = {
@@ -403,9 +460,16 @@ function WheelGameScreen({
   }, [game.phase]);
 
   useEffect(() => {
-    const edgeStart = 24;
-    const minimumSwipe = 72;
-    const maximumVerticalDrift = 64;
+    const isStandaloneApp =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      (navigator as Navigator & { standalone?: boolean }).standalone === true;
+
+    // Keep the edge gesture as a secondary PWA-only fallback; Safari owns its browser-edge Back gesture.
+    if (!isStandaloneApp) return;
+
+    const edgeStart = 16;
+    const minimumSwipe = 96;
+    const maximumVerticalDrift = 48;
     let touchStart: { x: number; y: number } | null = null;
 
     const handleTouchStart = (event: TouchEvent) => {
@@ -480,7 +544,7 @@ function WheelGameScreen({
 
   function handleSurfaceClick() {
     if (isAnimating) return;
-    if (game.phase === "resultZoomed" && game.isZoomed) {
+    if ((game.phase === "resultZoomed" || game.phase === "resultReady") && game.isZoomed) {
       dispatch({ type: "ZOOM_OUT" });
     }
   }
@@ -488,7 +552,7 @@ function WheelGameScreen({
   const canSpin =
     game.phase === "idle" || game.phase === "resultReady" || game.phase === "resultZoomed";
 
-  const centerLabel = game.phase === "idle" ? "แตะกลางวงล้อเพื่อสุ่ม" : "แตะกลางวงล้อเพื่อสุ่มรอบใหม่";
+  const centerLabel = game.phase === "idle" ? "แตะกลางวงล้อเพื่อสุ่ม" : "หมุนอีกครั้ง";
 
   const statusText: Partial<Record<WheelPhase, string>> = {
     spinning: "วงล้อกำลังหมุน...",
@@ -505,14 +569,19 @@ function WheelGameScreen({
         ? "แตะกลางวงล้อเพื่อสุ่มต่อ · แตะที่อื่นเพื่อซูมออก"
         : "แตะกลางวงล้อเพื่อสุ่มต่อ";
 
-  const showResult =
+  const renderResult =
     game.result !== null &&
-    (game.phase === "resultZoomed" || game.phase === "resultReady" || game.phase === "zoomOut");
+    (game.phase === "zoomIn" ||
+      game.phase === "resultZoomed" ||
+      game.phase === "zoomOut" ||
+      game.phase === "resultReady");
+  const showResult =
+    game.result !== null && (game.phase === "resultZoomed" || game.phase === "resultReady");
 
   return (
     <section
       aria-labelledby="wheel-game-title"
-      className="wheel-game"
+      className={`wheel-game${isImmersive ? " is-immersive" : ""}`}
       onClick={handleSurfaceClick}
       onKeyDown={(event) => {
         if (event.key === "Escape") handleSurfaceClick();
@@ -524,7 +593,7 @@ function WheelGameScreen({
         <p>หมุนหนึ่งครั้ง แล้วรับการ์ดจากหมวดที่ได้</p>
       </header>
 
-      <div className="wheel-game-layout">
+      <div className={`wheel-game-layout${isImmersive ? " is-immersive" : ""}${game.phase === "zoomOut" ? " is-zooming-out" : ""}`}>
         <WheelFace
           canSpin={canSpin}
           centerLabel={centerLabel}
@@ -546,11 +615,23 @@ function WheelGameScreen({
           {instructionText}
         </p>
 
-        {showResult && game.result && (
-          <section aria-live="polite" className="wheel-result-card">
+        {renderResult && game.result && resultPresentation && (
+          <section
+            aria-live="polite"
+            className={`wheel-result-card${isImmersive ? " is-immersive" : ""}${showResult ? " is-visible" : " is-hidden"}`}
+          >
             <p className="result-category">{game.result.category.label}</p>
-            <h2>การ์ดของรอบนี้</h2>
-            <p className="result-prompt">{game.result.card.prompt}</p>
+            {resultPresentation.condition && (
+              <p className="result-condition">{resultPresentation.condition}</p>
+            )}
+            <p
+              className="result-prompt"
+              ref={resultPromptRef}
+              style={isImmersive ? { fontSize: `${resultFontSize}px` } : undefined}
+            >
+              {resultPresentation.action}
+            </p>
+            {isImmersive && <p className="result-hint">แตะที่ว่างเพื่อกลับ</p>}
           </section>
         )}
       </div>

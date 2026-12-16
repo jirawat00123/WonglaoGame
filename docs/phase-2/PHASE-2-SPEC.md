@@ -230,3 +230,59 @@ This section records the owner-approved interaction changes made after the first
 - [ ] The wheel header displays only the Wonglao logo/wordmark.
 - [ ] Rules are reachable from Home only.
 - [ ] Reduced-motion mode skips spin, flash, and zoom while preserving the correct random result.
+
+---
+
+## 13. Owner-approved immersive result presentation — 2026-12-16
+
+This section supersedes the previous result-layout and Reduced Motion presentation details where they conflict with this revision. The approved randomization engine, six Group categories, 72 existing card prompts, full-wheel view, wheel icons, and navigation model remain unchanged.
+
+### 13.1 Scope and protected behavior
+
+- Group only (3 or more people). Duo remains deferred and no Duo content is to be created.
+- Do not change the randomization method: choose the winning category first, then choose a card from that exact category.
+- Do not change the full-wheel composition, segment icons, category order, or the initial pre-spin helper text.
+- Do not add a new game button. The center hub remains the only game control.
+- Do not rewrite, restructure, or add data to the existing 72 cards.
+
+### 13.2 Immersive winner composition
+
+- After the winning segment flashes, move into a full-screen result composition.
+- The enlarged wheel is positioned with its center hub at the bottom-center of the viewport. The upper portion of the wheel rim remains visible as an amber arc.
+- The selected segment is emphasized as a broad light wedge extending from the center hub toward the upper rim. Other segments are dimmed into the background.
+- The result frame sits above the light wedge, centered in the upper-middle area. Use a dark background at approximately 90% opacity, an amber border, and a restrained text shadow for high contrast.
+- Keep the brand logo/wordmark in the existing header. There are no Back or Rules controls inside the wheel screen.
+
+### 13.3 Result text hierarchy and card-data preservation
+
+- Display the category name first in medium-sized bold amber text.
+- Display a condition/detail line only when the card explicitly provides one. If absent, omit the line and its spacing completely.
+- Display the main action/prompt in bold cream text as the largest text on the screen.
+- Dynamically reduce the main text from a maximum of 80px to a minimum of 32px as required by the available space. Text may wrap naturally; never use ellipses, clipping, or hidden overflow to conceal content.
+- Show the muted helper line **แตะที่ว่างเพื่อกลับ** below the result text.
+- The current 72-card data model provides only `id` and `prompt`; none of the current entries has a separate condition/action field. Therefore, all 72 existing prompts are displayed verbatim as the main text. No condition or command is to be inferred, generated, or split from punctuation. The renderer may display separate layers only if the data explicitly supplies them later; this revision does not change the existing card data.
+
+### 13.4 Center hub and navigation
+
+- Keep the center hub at the bottom-center position as the enlarged wheel moves.
+- In the immersive result state, show the existing Wonglao mark and **หมุนอีกครั้ง** label inside the center hub.
+- The center hub must remain one tappable control with a hit area of at least 52px and must not overlap the result frame.
+- Tapping the center hub starts the next spin immediately. Tapping the empty background outside the hub zooms back to the full-wheel view while retaining the selected result in the normal result layout.
+- Tapping the existing brand logo is the primary route back to Home. The left-edge swipe is only a secondary fallback and is enabled only in standalone display mode to avoid competing with iOS Safari's native edge-back gesture.
+
+### 13.5 Motion and Reduced Motion
+
+- Normal reveal order: winning segment flash → wheel transform/zoom → result-frame opacity fade-in.
+- Keep animation limited to transform and opacity for the reveal composition; wheel rotation remains its existing transform transition and the winning flash remains an opacity cue.
+- Respect `prefers-reduced-motion: reduce`: skip rotation/flash/zoom transitions and present the immersive result composition immediately in its static final state. The result and center-hub interactions remain available.
+- The frame must remain above the spotlight wedge throughout the reveal.
+
+### 13.6 Required UAT
+
+- At 390px viewport width, test the longest existing prompt in each of the six categories. Confirm the entire prompt is readable, with a font size no smaller than 32px, natural wrapping, and no ellipsis, clipping, or hidden text.
+- Confirm a card without a condition does not leave an empty condition row.
+- Confirm the center hub is at least 52px, remains tappable at the bottom-center, and does not collide with the result frame.
+- Confirm tapping the hub rerolls without first zooming out; tapping empty space zooms out and preserves the current result.
+- Verify the logo returns to Home on a physical iPhone. Test the optional standalone-only edge gesture separately; do not treat Safari's native edge-back gesture as the app's navigation path.
+- Verify the reduced-motion preference shows the final result immediately without animated transitions.
+- Confirm full-wheel view, segment icons, card data, and randomization behavior are unchanged.

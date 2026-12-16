@@ -1025,3 +1025,219 @@ a:focus-visible {
     animation: none;
   }
 }
+
+/* Phase 2 — immersive winner reveal */
+.site-header {
+  position: relative;
+  z-index: 20;
+}
+
+.wheel-game.is-immersive {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: calc(max(24px, env(safe-area-inset-top)) + 72px) 16px 0;
+  overflow: hidden;
+  background: var(--color-bg);
+  touch-action: manipulation;
+}
+
+.wheel-game.is-immersive .wheel-game-heading {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wheel-game-layout.is-immersive {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: visible;
+  padding: 0;
+}
+
+.wheel-game.is-immersive .wheel-instruction {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wheel-stage {
+  transition: transform 520ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.wheel-stage.is-zoomed {
+  z-index: 4;
+  margin: 0;
+  transform: translateY(calc(90svh - 392px - max(24px, env(safe-area-inset-top)))) scale(2.35);
+}
+
+.wheel-stage.is-zooming-out {
+  z-index: 2;
+  margin: 0;
+  transform: translateY(0) scale(1);
+}
+
+.wheel-stage.is-zoomed .wheel-segment {
+  transition: opacity 240ms ease;
+}
+
+.wheel-stage.is-zoomed .wheel-segment:not(.is-winner) {
+  opacity: 0.14;
+}
+
+.wheel-stage.is-zoomed .wheel-face > circle:first-of-type {
+  stroke: #e6a953;
+  stroke-width: 5px;
+}
+
+.wheel-spotlight-wedge {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms ease;
+}
+
+.wheel-stage.is-zoomed .wheel-spotlight-wedge {
+  opacity: 1;
+}
+
+.wheel-center-control {
+  min-width: 52px;
+  min-height: 52px;
+}
+
+.wheel-center-content {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  color: var(--color-text);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.wheel-center-content .brand-mark {
+  width: 17px;
+  height: 17px;
+  color: var(--color-accent-light);
+}
+
+.wheel-center-content > span {
+  font-size: 6px;
+  font-weight: 800;
+  line-height: 1;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 90%);
+}
+
+.result-condition {
+  margin: 16px 0 0;
+  color: var(--color-text);
+  font-size: clamp(24px, 6vw, 34px);
+  font-weight: 720;
+  line-height: 1.25;
+  text-shadow: 0 2px 8px rgb(0 0 0 / 90%);
+  overflow-wrap: anywhere;
+}
+
+.result-hint {
+  margin: 16px 0 0;
+  color: var(--color-muted);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-shadow: 0 1px 5px rgb(0 0 0 / 85%);
+}
+
+.wheel-game.is-immersive .wheel-result-card.is-immersive {
+  position: fixed;
+  z-index: 15;
+  top: clamp(120px, 21svh, 192px);
+  left: 50%;
+  width: min(calc(100vw - 32px), 760px);
+  margin: 0;
+  padding: clamp(16px, 4vw, 32px);
+  transform: translateX(-50%) translateY(0);
+  border: 2px solid rgb(230 169 83 / 88%);
+  border-radius: 22px;
+  background: rgb(40 34 29 / 92%);
+  box-shadow: 0 18px 48px rgb(0 0 0 / 58%);
+  text-align: center;
+  overflow: visible;
+  transition:
+    opacity 220ms ease,
+    transform 220ms ease;
+}
+
+.wheel-game.is-immersive .wheel-result-card.is-hidden {
+  opacity: 0;
+  transform: translateX(-50%) translateY(14px);
+}
+
+.wheel-game.is-immersive .wheel-result-card.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.wheel-game-layout.is-zooming-out .wheel-result-card.is-immersive {
+  opacity: 0;
+  transform: translateX(-50%) translateY(14px);
+}
+
+.wheel-game.is-immersive .result-category {
+  color: var(--color-accent-light);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.3;
+  text-shadow: 0 2px 8px rgb(0 0 0 / 90%);
+}
+
+.wheel-game.is-immersive .result-condition {
+  font-size: clamp(26px, 6.4vw, 36px);
+}
+
+.wheel-game.is-immersive .result-prompt {
+  max-width: 100%;
+  margin: 16px 0 0;
+  color: var(--color-text);
+  font-size: 80px;
+  font-weight: 850;
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+  text-align: center;
+  text-shadow: 0 2px 9px rgb(0 0 0 / 92%);
+  text-wrap: balance;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 520px) {
+  .wheel-game.is-immersive .wheel-result-card.is-immersive {
+    border-radius: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wheel-stage.is-zoomed {
+    margin: 0;
+    transform: translateY(calc(90svh - 392px - max(24px, env(safe-area-inset-top)))) scale(2.35);
+    transition: none;
+  }
+
+  .wheel-stage.is-zooming-out {
+    margin: 0;
+    transform: translateY(0) scale(1);
+    transition: none;
+  }
+
+  .wheel-stage.is-zoomed .wheel-segment,
+  .wheel-spotlight-wedge,
+  .wheel-game.is-immersive .wheel-result-card.is-immersive {
+    transition: none;
+  }
+}

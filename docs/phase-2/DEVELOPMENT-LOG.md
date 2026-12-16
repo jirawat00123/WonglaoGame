@@ -190,3 +190,49 @@ Automated tests, Biome checks, production build, and GitHub Actions must pass on
 ### Final Biome formatting cleanup
 
 Run 60 confirmed the unit tests and accessibility rules passed. Biome identified only two remaining JSX callback line wraps in `src/App.tsx`; both callbacks were rewritten to the exact formatter output. A new workflow run is required to confirm the complete CI pipeline.
+
+
+### Owner-approved immersive result reveal — 2026-12-16
+
+**Approved decisions**
+
+- The new presentation is Group-only. Duo remains out of scope and no Duo cards are to be added.
+- The existing full-wheel view, icons, category selection, card randomization, and 72 prompts are protected.
+- Result typography uses an adaptive size from 80px down to 32px. It may wrap naturally but must never be truncated, clipped, or hidden.
+- The existing center hub remains the only game control. In the result state it carries the Wonglao mark and **หมุนอีกครั้ง**, with a minimum 52px hit area.
+- The brand logo is the primary Home navigation. The left-edge gesture is a secondary fallback only in standalone display mode because iOS Safari uses the same screen edge for its native Back gesture.
+
+**Findings before implementation**
+
+1. The former result layout placed a small card below the wheel. That layout did not satisfy the newly approved full-screen reveal where the winning wedge, result frame, and bottom-center hub form one composition.
+2. The live content file contains 6 categories × 12 cards. Every card currently has only `id` and `prompt`; there are no explicit condition/action fields. Splitting Thai sentences at punctuation or guessing semantic roles would silently rewrite the deck and could change the meaning.
+3. The previous Reduced Motion state showed a normal-scale result. The new approved presentation asks for the result screen directly; therefore the final immersive composition is now shown statically without spin/flash/zoom transitions when Reduced Motion is enabled.
+
+**Implementation**
+
+- Added a presentation adapter that returns the original prompt unchanged when no explicit condition/action values exist. It emits the condition line only when the source card explicitly provides a non-empty condition.
+- Added the amber radial spotlight over the winning sector and dimmed the non-winning sectors only in the immersive state. The full-wheel/idle view is unchanged.
+- Moved the zoomed wheel's visual center to the bottom-center of the viewport and retained the visible rim as an upper amber arc.
+- Positioned the result frame above the light wedge with a dark approximately 92%-opaque surface, amber border, text shadow, and a dedicated muted helper line.
+- Added a measured font-fit pass that starts at 80px and reduces in 2px steps to 32px based on the prompt's rendered height. Text remains naturally wrappable and overflow stays visible.
+- Added the Wonglao mark and **หมุนอีกครั้ง** label inside the existing center-hub button. The center hit area has a 52px minimum.
+- Enabled zoom-out from the static Reduced Motion result state and kept the selected result through the transition.
+- Restricted the optional edge swipe to standalone display mode, leaving standard Safari navigation to iOS.
+
+**Regression protection**
+
+- Added tests proving every existing card's presentation action is byte-for-byte the original prompt and no condition line is created.
+- Added a test for explicit condition/action fields without requiring changes to the current 72-card data.
+- Extended the Reduced Motion reducer test to verify the immediate immersive result remains zoom-out capable.
+- `src/data/wheelContent.ts` is not part of this change.
+
+**Required owner device UAT**
+
+- 390px viewport: longest prompt in each of the six categories, 32px minimum, no clipped/hidden/ellipsized text.
+- Center hub hit target and spacing from the result frame.
+- First spin, flash, zoom, frame fade-in, next spin directly from the hub, and blank-area zoom-out while preserving the result.
+- Logo-to-Home navigation on a physical iPhone; optional swipe only in standalone mode.
+- Reduced Motion: static immersive result with no animated reveal.
+- Full-wheel view/icons and random selection remain unchanged.
+
+**Verification:** automated tests, Biome, production build, and GitHub Actions are to be checked on this feature branch. Physical iPhone Safari UAT remains an owner-device check and is not inferred from CI.
