@@ -5,8 +5,12 @@ import {
   chooseWheelRound,
   type DrawHistory,
   getWheelTargetRotation,
-  type WheelRound,
 } from "./game/wheelEngine";
+import {
+  initialWheelGameState,
+  wheelGameReducer,
+  type WheelPhase,
+} from "./game/wheelInteraction";
 
 type Screen = "home" | "wheel-game";
 function getScreenFromHash(): Screen {
@@ -24,17 +28,32 @@ function BrandMark() {
   );
 }
 
-function SiteHeader() {
+function SiteHeader({
+  screen,
+  navigationDisabled,
+}: {
+  screen: Screen;
+  navigationDisabled: boolean;
+}) {
   return (
     <header className="site-header">
-      <a aria-label="WonglaoGame หน้าหลัก" className="brand" href="#home">
+      <a
+        aria-disabled={navigationDisabled}
+        aria-label="WonglaoGame กลับหน้าหลัก"
+        className={`brand${navigationDisabled ? " is-disabled" : ""}`}
+        href="#home"
+        onClick={(event) => {
+          if (navigationDisabled) event.preventDefault();
+        }}
+        tabIndex={navigationDisabled ? -1 : 0}
+      >
         <BrandMark />
         <span className="brand-wordmark">
           <strong>Wonglao</strong>
           <span>GAME</span>
         </span>
       </a>
-      <p className="header-note">ส่งมือถือวนกันไป</p>
+      {screen === "home" && <p className="header-note">ส่งมือถือวนกันไป</p>}
     </header>
   );
 }
@@ -120,90 +139,14 @@ function wheelSegmentPath(index: number, segmentCount: number) {
   return `M 180 180 L ${start.x} ${start.y} A 166 166 0 0 1 ${end.x} ${end.y} Z`;
 }
 
-type WheelPhase = "idle" | "spinning" | "flashing" | "zoomIn" | "showCard" | "zoomOut";
-
-type PreparedSpin = {
-  winnerIndex: number;
-  result: WheelRound;
-  rotation: number;
-  drawHistory: DrawHistory;
-};
-
-type WheelGameState = {
-  phase: WheelPhase;
-  winnerIndex: number;
-  result: WheelRound | null;
-  rotation: number;
-  drawHistory: DrawHistory;
-  pendingSpin: PreparedSpin | null;
-};
-
-type WheelGameAction =
-  | { type: "START"; prepared: PreparedSpin; reducedMotion: boolean }
-  | { type: "REQUEST_NEXT"; prepared: PreparedSpin; reducedMotion: boolean }
-  | { type: "ANIMATION_END"; expectedPhase: WheelPhase };
-
-const initialWheelGameState: WheelGameState = {
-  phase: "idle",
-  winnerIndex: -1,
-  result: null,
-  rotation: 0,
-  drawHistory: {},
-  pendingSpin: null,
-};
-
-function wheelGameReducer(state: WheelGameState, action: WheelGameAction): WheelGameState {
-  switch (action.type) {
-    case "START": {
-      if (state.phase !== "idle") return state;
-      return {
-        ...action.prepared,
-        phase: action.reducedMotion ? "showCard" : "spinning",
-        pendingSpin: null,
-      };
-    }
-    case "REQUEST_NEXT": {
-      if (state.phase !== "showCard") return state;
-      if (action.reducedMotion) {
-        return {
-          ...action.prepared,
-          phase: "showCard",
-          pendingSpin: null,
-        };
-      }
-      return {
-        ...state,
-        phase: "zoomOut",
-        pendingSpin: action.prepared,
-      };
-    }
-    case "ANIMATION_END": {
-      if (state.phase !== action.expectedPhase) return state;
-      if (state.phase === "spinning") {
-        return { ...state, phase: "flashing" };
-      }
-      if (state.phase === "flashing") {
-        return { ...state, phase: "zoomIn" };
-      }
-      if (state.phase === "zoomIn") {
-        return { ...state, phase: "showCard" };
-      }
-      if (state.phase === "zoomOut" && state.pendingSpin) {
-        return {
-          ...state.pendingSpin,
-          phase: "spinning",
-          pendingSpin: null,
-        };
-      }
-      return state;
-    }
-  }
-}
-
 function WheelFace({
   rotation,
   phase,
   winnerIndex,
+  isZoomed,
+  canSpin,
+  centerLabel,
+  onSpin,
   onSpinTransitionEnd,
   onStageTransitionEnd,
   onFlashAnimationEnd,
@@ -211,11 +154,14 @@ function WheelFace({
   rotation: number;
   phase: WheelPhase;
   winnerIndex: number;
+  isZoomed: boolean;
+  canSpin: boolean;
+  centerLabel: string;
+  onSpin: () => void;
   onSpinTransitionEnd: () => void;
   onStageTransitionEnd: () => void;
   onFlashAnimationEnd: () => void;
 }) {
-  const isZoomed = phase === "zoomIn" || phase === "showCard";
   const isZoomingOut = phase === "zoomOut";
 
   return (
@@ -281,6 +227,16 @@ function WheelFace({
           <circle cx="180" cy="180" r="22" fill="none" stroke="#e6bd80" strokeOpacity=".45" />
         </svg>
       </div>
+      <button
+        aria-label={centerLabel}
+        className="wheel-center-control"
+        disabled={!canSpin}
+        onClick={(event) => {
+          event.stopPropagation();
+          onSpin();
+        }}
+        type="button"
+      />
     </div>
   );
 }
@@ -295,6 +251,8 @@ function SiteFooter() {
 }
 
 function HomeScreen() {
+  const [rulesOpen, setRulesOpen] = useState(false);
+
   return (
     <>
       <section aria-labelledby="home-title" className="intro-section">
@@ -337,6 +295,13 @@ function HomeScreen() {
             />
           </svg>
         </a>
+        <button
+          className="home-rules-link"
+          onClick={() => setRulesOpen(true)}
+          type="button"
+        >
+          ดูกติกาก่อนเล่น
+        </button>
         <span aria-hidden="true" className="feature-index">
           01
         </span>
@@ -368,6 +333,7 @@ function HomeScreen() {
         </div>
         <p className="rail-hint">ปัดดูเกมอื่น ๆ ได้</p>
       </section>
+      <WheelRulesDialog open={rulesOpen} onClose={() => setRulesOpen(false)} />
     </>
   );
 }
@@ -395,10 +361,10 @@ function WheelRulesDialog({ open, onClose }: { open: boolean; onClose: () => voi
         <h2 id="wheel-rules-title">กติกาวงล้อสุ่ม</h2>
         <ol>
           <li>เล่นเป็นกลุ่มตั้งแต่ 3 คนขึ้นไป</li>
-          <li>ส่งมือถือให้คนที่พร้อมอ่านการ์ด แล้วกดหมุนวงล้อ</li>
+          <li>ส่งมือถือให้คนที่พร้อมอ่านการ์ด แล้วแตะวงกลมตรงกลางวงล้อเพื่อสุ่ม</li>
           <li>ทำตามการ์ดหรือชวนทุกคนในวงเล่นตามข้อความ</li>
           <li>เล่นแบบสมัครใจ ข้ามการ์ดที่ไม่สะดวกได้</li>
-          <li>เมื่อพร้อมแล้ว กดหมุนอีกครั้งเพื่อสุ่มรอบใหม่</li>
+          <li>เมื่อพร้อมแล้ว แตะวงกลมตรงกลางวงล้อเพื่อสุ่มรอบใหม่</li>
         </ol>
         <button className="primary-button rules-close-button" onClick={onClose} type="button">
           เข้าใจแล้ว
@@ -408,9 +374,29 @@ function WheelRulesDialog({ open, onClose }: { open: boolean; onClose: () => voi
   );
 }
 
-function WheelGameScreen() {
+function WheelGameScreen({
+  onAnimatingChange,
+}: {
+  onAnimatingChange: (isAnimating: boolean) => void;
+}) {
   const [game, dispatch] = useReducer(wheelGameReducer, initialWheelGameState);
-  const [rulesOpen, setRulesOpen] = useState(false);
+
+  const isAnimating =
+    game.phase === "spinning" ||
+    game.phase === "flashing" ||
+    game.phase === "zoomIn" ||
+    game.phase === "zoomOut";
+
+  useEffect(() => {
+    onAnimatingChange(isAnimating);
+  }, [isAnimating, onAnimatingChange]);
+
+  useEffect(
+    () => () => {
+      onAnimatingChange(false);
+    },
+    [onAnimatingChange],
+  );
 
   useEffect(() => {
     const fallbackDelay: Partial<Record<WheelPhase, number>> = {
@@ -429,7 +415,64 @@ function WheelGameScreen() {
     return () => window.clearTimeout(timer);
   }, [game.phase]);
 
-  function prepareSpin(currentRotation: number, currentHistory: DrawHistory): PreparedSpin {
+  useEffect(() => {
+    const edgeStart = 24;
+    const minimumSwipe = 72;
+    const maximumVerticalDrift = 64;
+    let touchStart: { x: number; y: number } | null = null;
+
+    const handleTouchStart = (event: TouchEvent) => {
+      if (isAnimating || event.touches.length !== 1) {
+        touchStart = null;
+        return;
+      }
+
+      const touch = event.touches.item(0);
+      touchStart = touch && touch.clientX <= edgeStart
+        ? { x: touch.clientX, y: touch.clientY }
+        : null;
+    };
+
+    const handleTouchEnd = (event: TouchEvent) => {
+      if (!touchStart || isAnimating) {
+        touchStart = null;
+        return;
+      }
+
+      const touch = event.changedTouches.item(0);
+      if (!touch) {
+        touchStart = null;
+        return;
+      }
+
+      const horizontalDistance = touch.clientX - touchStart.x;
+      const verticalDistance = Math.abs(touch.clientY - touchStart.y);
+      touchStart = null;
+
+      if (
+        horizontalDistance >= minimumSwipe &&
+        verticalDistance <= maximumVerticalDrift
+      ) {
+        window.location.hash = "#home";
+      }
+    };
+
+    const handleTouchCancel = () => {
+      touchStart = null;
+    };
+
+    window.addEventListener("touchstart", handleTouchStart, { passive: true });
+    window.addEventListener("touchend", handleTouchEnd, { passive: true });
+    window.addEventListener("touchcancel", handleTouchCancel, { passive: true });
+
+    return () => {
+      window.removeEventListener("touchstart", handleTouchStart);
+      window.removeEventListener("touchend", handleTouchEnd);
+      window.removeEventListener("touchcancel", handleTouchCancel);
+    };
+  }, [isAnimating]);
+
+  function prepareSpin(currentRotation: number, currentHistory: DrawHistory) {
     const winnerIndex = Math.floor(Math.random() * wheelCategories.length);
     const result = chooseWheelRound(winnerIndex, wheelCategories, currentHistory);
     const rotation = getWheelTargetRotation(currentRotation, winnerIndex, wheelCategories.length);
@@ -443,75 +486,93 @@ function WheelGameScreen() {
   }
 
   function handleSpin() {
+    const canStart =
+      game.phase === "idle" ||
+      game.phase === "resultReady" ||
+      game.phase === "resultZoomed";
+    if (!canStart) return;
+
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const prepared = prepareSpin(game.rotation, game.drawHistory);
+    dispatch({ type: "SPIN", prepared, reducedMotion });
+  }
 
-    if (game.phase === "idle") {
-      dispatch({ type: "START", prepared, reducedMotion });
-      return;
-    }
-
-    if (game.phase === "showCard") {
-      dispatch({ type: "REQUEST_NEXT", prepared, reducedMotion });
+  function handleSurfaceClick() {
+    if (isAnimating) return;
+    if (game.phase === "resultZoomed" && game.isZoomed) {
+      dispatch({ type: "ZOOM_OUT" });
     }
   }
 
-  const isAnimating =
-    game.phase === "spinning" ||
-    game.phase === "flashing" ||
-    game.phase === "zoomIn" ||
-    game.phase === "zoomOut";
+  const canSpin =
+    game.phase === "idle" ||
+    game.phase === "resultReady" ||
+    game.phase === "resultZoomed";
+
+  const centerLabel =
+    game.phase === "idle"
+      ? "แตะกลางวงล้อเพื่อสุ่ม"
+      : "แตะกลางวงล้อเพื่อสุ่มรอบใหม่";
 
   const statusText: Partial<Record<WheelPhase, string>> = {
     spinning: "วงล้อกำลังหมุน...",
-    flashing: "ได้หมวดแล้ว!",
-    zoomIn: "กำลังเปิดผลลัพธ์...",
-    zoomOut: "เตรียมหมุนรอบใหม่...",
+    flashing: "ช่องที่ได้กำลังกะพริบ...",
+    zoomIn: "กำลังซูมเข้าช่องที่ได้...",
+    zoomOut: "กำลังซูมออก...",
   };
 
-  return (
-    <section aria-labelledby="wheel-game-title" className="wheel-game">
-      {game.phase !== "showCard" && (
-        <button
-          className="back-link wheel-back-button"
-          disabled={isAnimating}
-          onClick={() => {
-            window.location.hash = "#home";
-          }}
-          type="button"
-        >
-          <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
-            <path
-              d="M19 12H5m6 6-6-6 6-6"
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="1.8"
-            />
-          </svg>
-          กลับหน้าหลัก
-        </button>
-      )}
+  const instructionText = isAnimating
+    ? statusText[game.phase]
+    : game.phase === "idle"
+      ? "แตะกลางวงล้อเพื่อสุ่ม"
+      : game.phase === "resultZoomed"
+        ? "แตะกลางวงล้อเพื่อสุ่มต่อ · แตะที่อื่นเพื่อซูมออก"
+        : "แตะกลางวงล้อเพื่อสุ่มต่อ";
 
+  const showResult =
+    game.result !== null &&
+    (game.phase === "resultZoomed" ||
+      game.phase === "resultReady" ||
+      game.phase === "zoomOut");
+
+  return (
+    <section aria-labelledby="wheel-game-title" className="wheel-game" onClick={handleSurfaceClick}>
       <header className="wheel-game-heading">
         <p className="eyebrow">GROUP · 3 คนขึ้นไป</p>
         <h1 id="wheel-game-title">วงล้อสุ่มหมวดหมู่</h1>
         <p>หมุนหนึ่งครั้ง แล้วรับการ์ดจากหมวดที่ได้</p>
       </header>
 
-      <div className={`wheel-game-layout${game.phase === "zoomOut" ? " is-zooming-out" : ""}`}>
+      <div className="wheel-game-layout">
         <WheelFace
-          onFlashAnimationEnd={() => dispatch({ type: "ANIMATION_END", expectedPhase: "flashing" })}
-          onSpinTransitionEnd={() => dispatch({ type: "ANIMATION_END", expectedPhase: "spinning" })}
-          onStageTransitionEnd={() =>
-            dispatch({ type: "ANIMATION_END", expectedPhase: game.phase })
+          canSpin={canSpin}
+          centerLabel={centerLabel}
+          isZoomed={game.isZoomed}
+          onFlashAnimationEnd={() =>
+            dispatch({ type: "ANIMATION_END", expectedPhase: "flashing" })
           }
+          onSpin={handleSpin}
+          onSpinTransitionEnd={() =>
+            dispatch({ type: "ANIMATION_END", expectedPhase: "spinning" })
+          }
+          onStageTransitionEnd={() => {
+            if (game.phase === "zoomIn" || game.phase === "zoomOut") {
+              dispatch({ type: "ANIMATION_END", expectedPhase: game.phase });
+            }
+          }}
           phase={game.phase}
           rotation={game.rotation}
           winnerIndex={game.winnerIndex}
         />
 
-        {game.result && (game.phase === "showCard" || game.phase === "zoomOut") && (
+        <p
+          aria-live="polite"
+          className={`wheel-instruction${isAnimating ? " is-status" : ""}`}
+        >
+          {instructionText}
+        </p>
+
+        {showResult && game.result && (
           <section aria-live="polite" className="wheel-result-card">
             <p className="result-category">{game.result.category.label}</p>
             <h2>การ์ดของรอบนี้</h2>
@@ -519,57 +580,13 @@ function WheelGameScreen() {
           </section>
         )}
       </div>
-
-      <div className="wheel-controls">
-        <button
-          className="primary-button wheel-main-action"
-          disabled={isAnimating}
-          onClick={handleSpin}
-          type="button"
-        >
-          {game.phase === "idle"
-            ? "หมุนวัดดวง"
-            : game.phase === "showCard"
-              ? "หมุนอีกครั้ง"
-              : "กำลังหมุน..."}
-        </button>
-
-        {isAnimating && (
-          <p aria-live="polite" className="wheel-status">
-            {statusText[game.phase]}
-          </p>
-        )}
-
-        <button
-          className="secondary-button wheel-rules-action"
-          disabled={isAnimating}
-          onClick={() => setRulesOpen(true)}
-          type="button"
-        >
-          ดูกติกา
-        </button>
-
-        {game.phase === "showCard" && (
-          <button
-            className="text-button wheel-home-action"
-            disabled={isAnimating}
-            onClick={() => {
-              window.location.hash = "#home";
-            }}
-            type="button"
-          >
-            กลับหน้าหลัก
-          </button>
-        )}
-      </div>
-
-      <WheelRulesDialog open={rulesOpen} onClose={() => setRulesOpen(false)} />
     </section>
   );
 }
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>(getScreenFromHash);
+  const [wheelAnimating, setWheelAnimating] = useState(false);
 
   useEffect(() => {
     const syncScreen = () => setScreen(getScreenFromHash());
@@ -582,8 +599,17 @@ export default function App() {
     <div className="app-frame">
       <div aria-hidden="true" className="grain-layer" />
       <div className={`page-shell${screen === "wheel-game" ? " page-shell-wheel" : ""}`}>
-        <SiteHeader />
-        <main>{screen === "home" ? <HomeScreen /> : <WheelGameScreen />}</main>
+        <SiteHeader
+          navigationDisabled={screen === "wheel-game" && wheelAnimating}
+          screen={screen}
+        />
+        <main>
+          {screen === "home" ? (
+            <HomeScreen />
+          ) : (
+            <WheelGameScreen onAnimatingChange={setWheelAnimating} />
+          )}
+        </main>
         {screen === "home" && <SiteFooter />}
       </div>
     </div>

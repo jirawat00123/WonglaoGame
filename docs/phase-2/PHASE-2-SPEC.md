@@ -177,3 +177,56 @@ All implementation must follow [Project-wide UX/UI Standards](../design/UX-UI-ST
 - Do not modify `main`.
 - Do not merge Phase 2 into `main` without separate explicit owner approval.
 - Keep Phase 1 scope intact; Phase 1 is already formally closed.
+
+
+---
+
+## 12. Owner-approved UAT interaction revision — 2026-12-16
+
+This section records the owner-approved interaction changes made after the first iPhone Safari UAT. Where this revision differs from Sections 2, 3, 6, and 10, this revision takes precedence for the Phase 2 wheel screen.
+
+### 12.1 One game control: the center hub
+
+- Remove the separate **หมุนวัดดวง**, **หมุนอีกครั้ง**, **ดูกติกา**, and **กลับหน้าหลัก** controls from the wheel screen.
+- The exact visible center circle of the wheel is the only game input. Do not enlarge its hit area beyond the visible center circle.
+- Before play, show the short helper copy **แตะกลางวงล้อเพื่อสุ่ม** below the wheel.
+- The center hub gives a subtle breathing/pulse cue while it can accept a spin.
+- When the result is displayed, the center hub remains visible and tappable even while the wheel is zoomed.
+
+### 12.2 Spin and result flow
+
+- First spin: center hub tap → wheel spins → winning segment flashes → wheel zooms toward the winning segment → result card appears automatically below the wheel.
+- When the wheel is already zoomed on a result, tapping the center hub starts the next spin immediately. Do not require a separate zoom-out step first.
+- A spin started from the zoomed result state keeps the enlarged wheel and center hub available throughout that spin. After the next winner flash, reveal the new result without forcing an extra zoom-out/re-zoom cycle.
+- Tapping anywhere else on the wheel screen while the result is zoomed triggers zoom-out. This includes the wheel segments, helper copy, and result card; the center hub is the sole exception.
+- After zoom-out, keep the current result card visible below the normal-size wheel until the next center-hub tap begins a new round.
+- During spinning, flashing, zoom-in, and zoom-out, ignore all screen taps. Do not queue repeated spins or allow a tap to cancel an animation.
+
+### 12.3 Navigation and rules
+
+- Keep the Wonglao brand logo/wordmark in the wheel header; hide the secondary header tagline on the wheel screen.
+- Tapping the brand logo returns to the home screen, except while an animation is active, when all taps are ignored.
+- Remove the in-wheel Back control. A left-edge swipe returns to the home screen only when no wheel animation is active.
+- Rules are available from the home screen before entering the wheel. Do not expose a rules control inside the wheel screen.
+- The home screen retains the rules dialog and its close action.
+
+### 12.4 Reduced motion
+
+- With `prefers-reduced-motion: reduce`, skip wheel rotation, winner flash, and zoom animation.
+- Select the winning category and its matching card using the same game engine, then show the result immediately at normal wheel scale.
+- Keep the center hub as the only game input for starting the next round.
+
+### 12.5 Acceptance criteria for the revised interaction
+
+- [ ] No separate spin, spin-again, rules, or back buttons appear on the wheel screen.
+- [ ] Only the visible center hub starts a round.
+- [ ] Center hub hit area matches the visible center circle and remains available while zoomed.
+- [ ] The center hub starts the next spin immediately from the zoomed result state.
+- [ ] The winning segment flashes before the initial zoom-in.
+- [ ] The result card appears automatically after the initial zoom-in and remains below the wheel.
+- [ ] Tapping anywhere except the center hub while zoomed starts zoom-out and keeps the card.
+- [ ] All taps are ignored during spin, flash, zoom-in, and zoom-out.
+- [ ] Brand logo returns home; left-edge swipe returns home only outside animation.
+- [ ] The wheel header displays only the Wonglao logo/wordmark.
+- [ ] Rules are reachable from Home only.
+- [ ] Reduced-motion mode skips spin, flash, and zoom while preserving the correct random result.

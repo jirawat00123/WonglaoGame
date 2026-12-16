@@ -6,6 +6,10 @@ import {
   type DrawHistory,
   getWheelTargetRotation,
 } from "../src/game/wheelEngine";
+import {
+  initialWheelGameState,
+  wheelGameReducer,
+} from "../src/game/wheelInteraction";
 
 test("the card always belongs to the category selected by winnerIndex across 1,000 rounds", () => {
   let seed = 0x12345678;
@@ -58,4 +62,115 @@ test("the rotation formula centers each winning segment under the top pointer", 
       assert.ok(target > currentRotation, "the wheel always completes the requested forward turns");
     }
   }
+});
+
+
+function createPreparedSpin(
+  winnerIndex: number,
+  currentRotation = 0,
+  drawHistory: DrawHistory = {},
+) {
+  const result = chooseWheelRound(
+    winnerIndex,
+    wheelCategories,
+    drawHistory,
+    () => 0,
+  );
+
+  return {
+    winnerIndex,
+    result,
+    rotation: getWheelTargetRotation(currentRotation, winnerIndex, wheelCategories.length),
+    drawHistory: result.nextDrawHistory,
+  };
+}
+
+function advanceToZoomedResult(state = initialWheelGameState) {
+  let next = wheelGameReducer(state, {
+    type: "SPIN",
+    prepared: createPreparedSpin(0, state.rotation, state.drawHistory),
+    reducedMotion: false,
+  });
+  next = wheelGameReducer(next, { type: "ANIMATION_END", expectedPhase: "spinning" });
+  next = wheelGameReducer(next, { type: "ANIMATION_END", expectedPhase: "flashing" });
+  next = wheelGameReducer(next, { type: "ANIMATION_END", expectedPhase: "zoomIn" });
+  return next;
+}
+
+test("wheel interaction: tapping elsewhere zooms out while keeping the result card", () => {
+  const zoomed = advanceToZoomedResult();
+  assert.equal(zoomed.phase, "resultZoomed");
+  assert.equal(zoomed.isZoomed, true);
+
+  const zoomingOut = wheelGameReducer(zoomed, { type: "ZOOM_OUT" });
+  assert.equal(zoomingOut.phase, "zoomOut");
+  assert.equal(zoomingOut.isZoomed, false);
+  assert.equal(zoomingOut.result?.card.id, zoomed.result?.card.id);
+
+  const resultReady = wheelGameReducer(zoomingOut, {
+    type: "ANIMATION_END",
+    expectedPhase: "zoomOut",
+  });
+  assert.equal(resultReady.phase, "resultReady");
+  assert.equal(resultReady.result?.card.id, zoomed.result?.card.id);
+});
+
+test("wheel interaction: center hub starts the next spin immediately while still zoomed", () => {
+  const zoomed = advanceToZoomedResult();
+  const nextPrepared = createPreparedSpin(
+    2,
+    zoomed.rotation,
+    zoomed.drawHistory,
+  );
+
+  const nextSpin = wheelGameReducer(zoomed, {
+    type: "SPIN",
+    prepared: nextPrepared,
+    reducedMotion: false,
+  });
+  assert.equal(nextSpin.phase, "spinning");
+  assert.equal(nextSpin.isZoomed, true);
+  assert.equal(nextSpin.winnerIndex, 2);
+
+  const flashing = wheelGameReducer(nextSpin, {
+    type: "ANIMATION_END",
+    expectedPhase: "spinning",
+  });
+  const nextResult = wheelGameReducer(flashing, {
+    type: "ANIMATION_END",
+    expectedPhase: "flashing",
+  });
+  assert.equal(nextResult.phase, "resultZoomed");
+  assert.equal(nextResult.isZoomed, true);
+  assert.equal(nextResult.result?.category.id, wheelCategories[2]?.id);
+});
+
+test("wheel interaction: repeated inputs are ignored during animation", () => {
+  const spinning = wheelGameReducer(initialWheelGameState, {
+    type: "SPIN",
+    prepared: createPreparedSpin(1),
+    reducedMotion: false,
+  });
+  const repeatedSpin = wheelGameReducer(spinning, {
+    type: "SPIN",
+    prepared: createPreparedSpin(3, spinning.rotation, spinning.drawHistory),
+    reducedMotion: false,
+  });
+  const prematureZoomOut = wheelGameReducer(spinning, { type: "ZOOM_OUT" });
+
+  assert.strictEqual(repeatedSpin, spinning);
+  assert.strictEqual(prematureZoomOut, spinning);
+});
+
+test("wheel interaction: reduced motion skips spin, flash, and zoom", () => {
+  const result = wheelGameReducer(initialWheelGameState, {
+    type: "SPIN",
+    prepared: createPreparedSpin(4),
+    reducedMotion: true,
+  });
+
+  assert.equal(result.phase, "resultReady");
+  assert.equal(result.isZoomed, false);
+  assert.equal(result.winnerIndex, 4);
+  assert.ok(result.result);
 });

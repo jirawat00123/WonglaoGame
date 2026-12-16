@@ -110,3 +110,59 @@ GitHub Actions run 54: https://github.com/jirawat00123/WonglaoGame/actions/runs/
 
 - The approved Phase 2 spec is **Group only (3+ people)**. Duo remains deferred, so there is no Duo deck or second-mode longest prompt to test in this phase. The longest prompt in the current 72-card Group pack is 95 Thai characters; the result card is content-driven and wraps instead of clipping.
 - CI verifies tests, lint/format, TypeScript, and the production build. It does not emulate physical iPhone Safari rendering or touch behavior. Owner UAT at 390px iPhone Safari and desktop is still required before Phase 2 can be marked passed or closed.
+
+
+## 2026-12-16 — Owner UAT interaction correction: center-hub-only wheel
+
+### UAT report
+
+Owner tested the wheel on iPhone Safari at 390px and reported that the interaction was not accepted because the screen exposed separate controls that should not exist:
+
+1. The large amber **หมุนวัดดวง** button.
+2. The **ดูกติกา** button.
+3. The upper **กลับหน้าหลัก** arrow.
+4. The **หมุนอีกครั้ง** button after a result.
+
+The owner specified that the wheel itself must be the sole game controller: tap the center circle to spin; the winner flashes and the view zooms toward that slot; after the result, tap the center circle to spin again, or tap elsewhere to zoom out.
+
+### Root causes identified in the previous implementation
+
+1. **Game actions were separated from the wheel.** The React screen rendered a primary spin button and a second Spin Again action in a bottom controls region. The wheel center was only decorative SVG circles and had no interaction handler.
+2. **The existing second-round state machine forced an unwanted zoom-out.** `REQUEST_NEXT` changed the phase to `zoomOut` and held the next spin in `pendingSpin`; the next rotation was applied only after zoom-out completed. This prevented the owner from starting another spin directly from the center hub while zoomed.
+3. **The zoom was too subtle and did not retain the center control as an explicit interaction target.** The stage only scaled to 1.045 and the hub was not independently clickable.
+4. **Rules were mounted inside the wheel screen.** The Rules button and dialog lived alongside the wheel controls instead of being accessible before entering the game from Home.
+5. **Navigation used an in-page Back arrow/button.** This contradicted the requested wheel-only control surface and did not provide the requested brand-logo or left-edge gesture navigation.
+6. **The secondary header tagline remained visible on the wheel screen.** The owner requested only the Wonglao brand logo/wordmark there.
+
+### Resolution implemented
+
+1. Extracted the wheel interaction reducer into `src/game/wheelInteraction.ts` so the interaction transitions can be unit-tested separately from the visual component.
+2. Removed the spin, Spin Again, Rules, and Back controls from the wheel screen. Added a center overlay button whose dimensions match the visible SVG hub (17.22% of the wheel stage, corresponding to the 62/360 viewBox circle); its hit area scales with the wheel and remains centered during zoom.
+3. Made the center hub the only game input. A tap starts a spin from the idle state and from either result state.
+4. Reworked next-round behavior so a center-hub tap while zoomed starts spinning immediately and preserves the zoomed composition. After the next flash, the new card is revealed without requiring an extra zoom-out/zoom-in cycle.
+5. Made taps outside the center hub on a zoomed result request zoom-out. The result card remains rendered through the zoom-out and in the normal-size result state until the next spin begins.
+6. Ignored wheel-surface input during spinning, flashing, zoom-in, and zoom-out. Inputs are not queued and cannot cancel the animation.
+7. Added the small **แตะกลางวงล้อเพื่อสุ่ม** helper below the wheel and a subtle center-hub breathing cue while the hub is available.
+8. Moved rules access to the Home screen before game entry. Updated rule copy to instruct players to tap the center circle.
+9. Removed the wheel-screen Back arrow and bottom actions. The brand logo/wordmark returns home; a left-edge horizontal swipe returns home only when no animation is active. The logo is also disabled during wheel animation so the all-taps-blocked rule is consistent.
+10. Hid the secondary header tagline on the wheel screen while retaining the Wonglao brand logo/wordmark.
+11. Updated Reduced Motion so the random category and matching card still resolve immediately with no wheel spin, flash, or zoom. The result uses the normal wheel scale.
+
+### Automated coverage added
+
+- Added reducer coverage for tapping elsewhere to zoom out while keeping the result card.
+- Added reducer coverage for immediate next spin from the zoomed result state.
+- Added coverage that duplicate spin/zoom actions are ignored during animation.
+- Added coverage that Reduced Motion skips all three motion stages but still returns a valid result.
+- Existing 1,000-round category/card consistency and wheel-target alignment tests remain unchanged.
+- `src/data/wheelContent.ts` was not changed; the approved six Group categories and 72 cards remain intact.
+
+### Verification status
+
+Automated tests, Biome checks, production build, and GitHub Actions must pass on the new feature branch before the owner begins the next device UAT. Real iPhone Safari 390px validation is still required; a passing build is not evidence of physical-device UAT.
+
+### Change control
+
+- Base: `feature/phase-2-playable-wheel` at `b5f3041e4144ed00b593a777d38ca61f06a1b59e`.
+- Working branch: `feature/phase-2-wheel-center-control`.
+- `main` was not modified and no merge or PR was created.

@@ -127,6 +127,11 @@ a:focus-visible {
   width: fit-content;
 }
 
+.brand.is-disabled {
+  cursor: default;
+  opacity: 0.68;
+}
+
 .brand-mark {
   width: 36px;
   height: 36px;
@@ -287,6 +292,26 @@ a:focus-visible {
 .primary-button:active {
   transform: scale(0.96);
   box-shadow: 0 2px 0 #8e602f;
+}
+
+.home-rules-link {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 40px;
+  align-items: center;
+  margin-top: 8px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--color-muted);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.home-rules-link:active {
+  transform: scale(0.98);
 }
 
 .feature-index {
@@ -504,21 +529,8 @@ a:focus-visible {
   flex-direction: column;
   margin-inline: auto;
   padding-top: var(--space-2);
-}
-
-.wheel-back-button {
-  align-self: flex-start;
-  justify-content: flex-start;
-  border: 0;
-  background: transparent;
-  font: inherit;
-  cursor: pointer;
-}
-
-.wheel-back-button:disabled,
-.wheel-controls button:disabled {
-  cursor: not-allowed;
-  opacity: 0.58;
+  touch-action: pan-y;
+  overscroll-behavior-x: contain;
 }
 
 .wheel-game-heading {
@@ -542,6 +554,7 @@ a:focus-visible {
 }
 
 .wheel-game-layout {
+  position: relative;
   display: flex;
   width: 100%;
   min-width: 0;
@@ -549,6 +562,7 @@ a:focus-visible {
   flex-direction: column;
   align-items: center;
   gap: var(--space-2);
+  overflow: visible;
   padding: var(--space-1) 0;
 }
 
@@ -560,16 +574,21 @@ a:focus-visible {
   margin: 0 auto;
   transform: scale(1);
   transform-origin: center;
-  transition: transform 420ms cubic-bezier(0.2, 0.75, 0.25, 1);
+  transition:
+    transform 420ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    margin 420ms cubic-bezier(0.2, 0.75, 0.25, 1);
   will-change: transform;
 }
 
 .wheel-stage.is-zoomed {
-  z-index: 2;
-  transform: scale(1.045);
+  z-index: 4;
+  margin-block: 48px;
+  transform: scale(1.28);
 }
 
 .wheel-stage.is-zooming-out {
+  z-index: 2;
+  margin-block: 0;
   transform: scale(1);
 }
 
@@ -585,6 +604,62 @@ a:focus-visible {
   border-right: 15px solid transparent;
   border-left: 15px solid transparent;
   filter: drop-shadow(0 3px 3px rgb(0 0 0 / 38%));
+}
+
+.wheel-center-control {
+  position: absolute;
+  z-index: 5;
+  top: 50%;
+  left: 50%;
+  width: 17.22%;
+  aspect-ratio: 1;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.wheel-center-control::before {
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: rgb(240 194 125 / 8%);
+  box-shadow: 0 0 0 0 rgb(240 194 125 / 30%);
+  content: "";
+  pointer-events: none;
+  animation: wheel-center-breathe 1.9s ease-in-out infinite;
+}
+
+.wheel-center-control:disabled {
+  cursor: default;
+}
+
+.wheel-center-control:disabled::before {
+  animation: none;
+  opacity: 0;
+}
+
+.wheel-center-control:active {
+  transform: translate(-50%, -50%) scale(0.97);
+}
+
+.wheel-center-control:focus-visible {
+  outline: 2px solid var(--color-accent-light);
+  outline-offset: 2px;
+}
+
+@keyframes wheel-center-breathe {
+  0%,
+  100% {
+    opacity: 0.18;
+    transform: scale(0.82);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
 }
 
 .wheel-rotor {
@@ -691,46 +766,19 @@ a:focus-visible {
   overflow-wrap: anywhere;
 }
 
-.wheel-controls {
-  display: flex;
-  width: 100%;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--space-1);
-  margin: auto auto 0;
-  padding: var(--space-2) 0 max(var(--space-2), env(safe-area-inset-bottom));
-}
-
-.wheel-main-action {
-  width: 100%;
-  min-height: 58px;
-  font-size: 18px;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.wheel-main-action:disabled {
-  box-shadow: none;
-}
-
-.wheel-status {
-  min-height: 28px;
+.wheel-instruction {
+  min-height: 24px;
   margin: 0;
-  color: var(--color-accent-light);
-  font-size: var(--text-body);
-  font-weight: 700;
+  padding-inline: 8px;
+  color: var(--color-muted);
+  font-size: var(--text-small);
+  font-weight: 650;
+  line-height: 1.5;
   text-align: center;
 }
 
-.wheel-rules-action {
-  width: 100%;
-  min-height: 52px;
-  cursor: pointer;
-}
-
-.wheel-home-action {
-  width: 100%;
-  min-height: 48px;
+.wheel-instruction.is-status {
+  color: var(--color-accent-light);
 }
 
 .rules-dialog {
@@ -828,6 +876,10 @@ a:focus-visible {
 
   .wheel-stage {
     width: min(100%, 420px);
+  }
+
+  .wheel-stage.is-zoomed {
+    margin-block: 56px;
   }
 
   .wheel-game-layout {
@@ -954,6 +1006,11 @@ a:focus-visible {
 
   .wheel-stage.is-zoomed,
   .wheel-stage.is-zooming-out {
+    margin-block: 0;
     transform: none;
+  }
+
+  .wheel-center-control::before {
+    animation: none;
   }
 }
