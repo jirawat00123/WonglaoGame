@@ -332,3 +332,15 @@ The follow-up prompt-fit dependency correction resolved the final Biome diagnost
 ### Review correction — SVG rim CSS property
 
 During final diff review, the newly added upper-rim SVG path used the JSX-style property name `strokeWidth` in the stylesheet. CSS requires `stroke-width`; corrected the declaration so the amber arc receives its intended 4px stroke. The next CI run must validate the corrected branch head.
+
+### CI review — immersive UAT polish pass
+
+**CI Run 49764323378:** all 10 unit tests passed, including the new prompt wrapping tests. Biome found import ordering, index-derived React keys, JSX/CSS formatting, and the SVG stroke declaration from the original UAT commit.
+
+**Corrections made**
+- Reordered the new helper imports to Biome's alphabetical order.
+- Added deterministic segment keys derived from text offsets in the original prompt rather than using the array index.
+- Applied the formatter's JSX and CSS layout.
+- Corrected the upper rim line to use the valid CSS `stroke-width` property in the follow-up commit `5f5fe9b`.
+
+A new complete CI run is required on the resulting branch HEAD.

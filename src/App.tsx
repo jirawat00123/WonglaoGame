@@ -1,10 +1,10 @@
 import { useEffect, useReducer, useRef, useState } from "react";
 import { upcomingGames } from "./data/gameCatalog";
 import { type WheelCategory, wheelCategories } from "./data/wheelContent";
+import { splitPromptTextForWrapping } from "./game/resultText";
 import { chooseWheelRound, type DrawHistory, getWheelTargetRotation } from "./game/wheelEngine";
 import { initialWheelGameState, type WheelPhase, wheelGameReducer } from "./game/wheelInteraction";
 import { getWheelResultPresentation } from "./game/wheelResultPresentation";
-import { splitPromptTextForWrapping } from "./game/resultText";
 
 type Screen = "home" | "wheel-game";
 function getScreenFromHash(): Screen {
@@ -637,10 +637,10 @@ function WheelGameScreen({
               ref={resultPromptRef}
               style={isImmersive ? { fontSize: `${resultFontSize}px` } : undefined}
             >
-              {splitPromptTextForWrapping(resultPresentation.action).map((part, index) => (
+              {splitPromptTextForWrapping(resultPresentation.action).map((part) => (
                 <span
                   className={part.keepTogether ? "result-prompt-nowrap" : undefined}
-                  key={`${index}-${part.text}`}
+                  key={part.key}
                 >
                   {part.text}
                 </span>

@@ -1,4 +1,5 @@
 export type PromptTextPart = {
+  key: string;
   text: string;
   keepTogether: boolean;
 };
@@ -17,16 +18,16 @@ export function splitPromptTextForWrapping(prompt: string): PromptTextPart[] {
     const sequence = match[0];
 
     if (start > cursor) {
-      parts.push({ text: prompt.slice(cursor, start), keepTogether: false });
+      parts.push({ key: `text-${cursor}`, text: prompt.slice(cursor, start), keepTogether: false });
     }
 
-    parts.push({ text: sequence, keepTogether: true });
+    parts.push({ key: `sequence-${start}`, text: sequence, keepTogether: true });
     cursor = start + sequence.length;
   }
 
   if (cursor < prompt.length) {
-    parts.push({ text: prompt.slice(cursor), keepTogether: false });
+    parts.push({ key: `text-${cursor}`, text: prompt.slice(cursor), keepTogether: false });
   }
 
-  return parts.length > 0 ? parts : [{ text: prompt, keepTogether: false }];
+  return parts.length > 0 ? parts : [{ key: "text-0", text: prompt, keepTogether: false }];
 }

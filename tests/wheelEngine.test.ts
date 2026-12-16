@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { type WheelCard, wheelCategories } from "../src/data/wheelContent";
+import { splitPromptTextForWrapping } from "../src/game/resultText";
 import {
   chooseWheelRound,
   type DrawHistory,
@@ -8,7 +9,6 @@ import {
 } from "../src/game/wheelEngine";
 import { initialWheelGameState, wheelGameReducer } from "../src/game/wheelInteraction";
 import { getWheelResultPresentation } from "../src/game/wheelResultPresentation";
-import { splitPromptTextForWrapping } from "../src/game/resultText";
 
 test("the card always belongs to the category selected by winnerIndex across 1,000 rounds", () => {
   let seed = 0x12345678;
@@ -191,7 +191,6 @@ test("result presentation only renders explicitly supplied condition and action 
   });
 });
 
-
 test("prompt wrapping keeps numeric hyphen sequences together without changing text", () => {
   const prompt = "นับเลข 1-2-3 แล้วพูดคำตอบ";
   const parts = splitPromptTextForWrapping(prompt);
@@ -207,5 +206,5 @@ test("prompt wrapping leaves ordinary hyphens and non-numeric text unchanged", (
   const prompt = "คำถามทั่วไป - คำตอบ";
   const parts = splitPromptTextForWrapping(prompt);
 
-  assert.deepEqual(parts, [{ text: prompt, keepTogether: false }]);
+  assert.deepEqual(parts, [{ key: "text-0", text: prompt, keepTogether: false }]);
 });
