@@ -941,6 +941,7 @@ a:focus-visible {
   .secondary-button,
   .wheel-stage,
   .wheel-segment path:first-child,
+  .wheel-segment.is-flashing,
   .wheel-result-card {
     transition: none;
     animation: none;
