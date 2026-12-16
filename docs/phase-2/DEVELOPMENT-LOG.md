@@ -255,3 +255,11 @@ Run 60 confirmed the unit tests and accessibility rules passed. Biome identified
 - The production build was skipped by the workflow because Biome failed; a fresh full run is required after this correction.
 
 **Status:** pending a new CI run. No device UAT is authorized until unit tests, Biome, and production build all pass.
+
+### Second CI correction — prompt-fit dependencies
+
+**CI Run 49761417915:** All 8 unit tests passed. Biome import ordering, formatting, and CSS specificity checks were clean after the first correction. One remaining exhaustive-dependency diagnostic identified the optional condition value as an unused dependency of the prompt-fit effect.
+
+**Correction:** Removed that unrelated dependency. The prompt-fit effect only depends on the action text it measures; the condition line does not change the prompt element being measured. A fresh run is required to verify Biome and continue to the production build.
+
+**Status:** pending CI confirmation.

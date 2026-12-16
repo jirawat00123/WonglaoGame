@@ -407,7 +407,6 @@ function WheelGameScreen({
   const isImmersive = game.isZoomed || game.phase === "zoomOut";
   const resultPresentation = game.result ? getWheelResultPresentation(game.result.card) : null;
   const resultAction = resultPresentation?.action;
-  const resultCondition = resultPresentation?.condition;
 
   useEffect(() => {
     onAnimatingChange(isAnimating);
@@ -440,7 +439,7 @@ function WheelGameScreen({
     fitPrompt();
     window.addEventListener("resize", fitPrompt);
     return () => window.removeEventListener("resize", fitPrompt);
-  }, [resultAction, resultCondition]);
+  }, [resultAction]);
 
   useEffect(() => {
     const fallbackDelay: Partial<Record<WheelPhase, number>> = {
