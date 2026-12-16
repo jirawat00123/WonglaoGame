@@ -1,0 +1,25 @@
+:root {
+  /* 60 — พื้นหลังชาร์โคลอมน้ำตาลไม้ */
+  --bg: #141210;
+  --bg-deep: #0f0d0b;
+  /* 30 — พื้นผิวการ์ด */
+  --surface: #221d19;
+  --surface-2: #2b241f;
+  --line: rgba(255, 235, 200, 0.08);
+  --line-strong: rgba(255, 235, 200, 0.16);
+  /* ตัวอักษร */
+  --ink: #f3e9d6;
+  --ink-dim: #b3a58f;
+  --ink-faint: #7d7263;
+  /* 10 — สีอำพันเบียร์/วิสกี้ */
+  --amber: #e59a24;
+  --amber-deep: #b87510;
+  --on-amber: #1a1208;
+
+  --font: 'Anuphan', 'IBM Plex Sans Thai', system-ui, sans-serif;
+  --fs-body: 1.125rem;
+  --fs-lead: 1.375rem;
+  --radius-card: 22px;
+  --radius-btn: 16px;
+  --tap: 52px;
+}

@@ -1,0 +1,32 @@
+.page {
+  position: relative; display: flex; flex-direction: column;
+  min-height: 100dvh; padding: calc(env(safe-area-inset-top) + 16px) 20px 0;
+}
+@media (min-width: 480px) { .page { min-height: calc(100dvh - 32px); } }
+.top { display: flex; align-items: center; gap: 12px; }
+.back {
+  min-height: 44px; padding: 0 14px; border-radius: 14px;
+  background: var(--surface); border: 1px solid var(--line-strong);
+  font-weight: 600; transition: transform 90ms ease-out;
+}
+.back:active { transform: scale(0.96); }
+.back:disabled { opacity: 0.4; }
+.title { margin: 0; font-size: 1.5rem; font-weight: 700; }
+
+.stage { position: relative; flex: 1; display: grid; place-items: center; padding: 28px 0 8px; }
+.disc { position: relative; width: min(100%, 340px); }
+.wheel { display: block; width: 100%; height: auto; filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.55)); will-change: transform; }
+/* เข็มชี้ด้านบน */
+.pin {
+  position: absolute; top: -14px; left: 50%; z-index: 2;
+  width: 0; height: 0; transform: translateX(-50%);
+  border-left: 16px solid transparent; border-right: 16px solid transparent;
+  border-top: 38px solid var(--amber);
+  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.6));
+}
+
+.dock {
+  position: sticky; bottom: 0; margin: 0 -20px; padding: 32px 20px calc(env(safe-area-inset-bottom) + 20px);
+  background: linear-gradient(to top, var(--bg) 55%, transparent);
+}
+.dock button:disabled { opacity: 0.6; }
