@@ -28,11 +28,8 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Run Biome lint
-        run: npm run lint
-
-      - name: Check formatting
-        run: npx biome format src vite.config.ts
+      - name: Run Biome checks
+        run: npm run check
 
       - name: Build application
         run: npm run build
