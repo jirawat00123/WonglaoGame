@@ -9,15 +9,6 @@ import {
 } from "./game/wheelEngine";
 
 type Screen = "home" | "wheel-game";
-type RoundPhase =
-  | "ready"
-  | "spinning"
-  | "winner-flash"
-  | "zooming-in"
-  | "showing-result"
-  | "zooming-out"
-  | "result";
-
 function getScreenFromHash(): Screen {
   return window.location.hash === "#wheel" ? "wheel-game" : "home";
 }
@@ -142,8 +133,12 @@ type PreparedSpin = {
   drawHistory: DrawHistory;
 };
 
-type WheelGameState = PreparedSpin & {
+type WheelGameState = {
   phase: WheelPhase;
+  winnerIndex: number;
+  result: WheelRound | null;
+  rotation: number;
+  drawHistory: DrawHistory;
   pendingSpin: PreparedSpin | null;
 };
 
