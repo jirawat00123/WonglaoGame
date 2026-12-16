@@ -372,13 +372,7 @@ function HomeScreen() {
   );
 }
 
-function WheelRulesDialog({
-  open,
-  onClose,
-}: {
-  open: boolean;
-  onClose: () => void;
-}) {
+function WheelRulesDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -505,16 +499,10 @@ function WheelGameScreen() {
         <p>หมุนหนึ่งครั้ง แล้วรับการ์ดจากหมวดที่ได้</p>
       </header>
 
-      <div
-        className={`wheel-game-layout${game.phase === "zoomOut" ? " is-zooming-out" : ""}`}
-      >
+      <div className={`wheel-game-layout${game.phase === "zoomOut" ? " is-zooming-out" : ""}`}>
         <WheelFace
-          onFlashAnimationEnd={() =>
-            dispatch({ type: "ANIMATION_END", expectedPhase: "flashing" })
-          }
-          onSpinTransitionEnd={() =>
-            dispatch({ type: "ANIMATION_END", expectedPhase: "spinning" })
-          }
+          onFlashAnimationEnd={() => dispatch({ type: "ANIMATION_END", expectedPhase: "flashing" })}
+          onSpinTransitionEnd={() => dispatch({ type: "ANIMATION_END", expectedPhase: "spinning" })}
           onStageTransitionEnd={() =>
             dispatch({ type: "ANIMATION_END", expectedPhase: game.phase })
           }
@@ -539,7 +527,11 @@ function WheelGameScreen() {
           onClick={handleSpin}
           type="button"
         >
-          {game.phase === "idle" ? "หมุนวัดดวง" : game.phase === "showCard" ? "หมุนอีกครั้ง" : "กำลังหมุน..."}
+          {game.phase === "idle"
+            ? "หมุนวัดดวง"
+            : game.phase === "showCard"
+              ? "หมุนอีกครั้ง"
+              : "กำลังหมุน..."}
         </button>
 
         {isAnimating && (
