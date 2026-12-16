@@ -1,12 +1,15 @@
-# Phase 1 — UAT Report
+# Phase 1 — UAT and Closure Report
 
 > Project: WonglaoGame  
 > Phase: 1 — Project Foundation & Responsive App Shell  
 > UAT result: **PASS — all tested items passed**  
+> Formal phase status: **CLOSED — approved by project owner**  
 > Test date: 2026-12-16  
+> Formal closure approval: 2026-12-16 14:13 (Asia/Bangkok)  
 > Test device/browser: iPhone 17 Pro Max / Safari (reported by project owner)  
 > Branch: `feature/phase-1-project-foundation`  
-> Tested build commit: `5147889473e144525373ad0ac08cd1c987a622e7`
+> Tested build commit: `5147889473e144525373ad0ac08cd1c987a622e7`  
+> Closure documentation commit: recorded in Git history after owner approval
 
 ## 1. Owner UAT result
 
@@ -28,9 +31,9 @@ The following UAT checklist is recorded as passed based on the owner's result:
 
 ## 2. Automated quality checks
 
-GitHub Actions workflow: [Quality Checks](https://github.com/jirawat00123/WonglaoGame/actions/runs/49740387554)
+GitHub Actions workflow: [Quality Checks](https://github.com/jirawat00123/WonglaoGame/actions/runs/49741403196)
 
-Final run result for commit `5147889473e144525373ad0ac08cd1c987a622e7`:
+Final run result for closure-preceding commit `0185870ef1f7a3f67c5978198fc16d84f1b6708d`:
 
 | Check | Result |
 |---|---|
@@ -53,6 +56,7 @@ Earlier failed runs during initial setup were investigated and fixed before the 
 - Responsive breakpoints and safe-area support
 - Reduced-motion support
 - Biome code checks and GitHub Actions quality workflow
+- Project-wide UX/UI standards documented in [UX-UI-STANDARDS.md](../design/UX-UI-STANDARDS.md)
 
 ## 4. Explicitly out of scope for Phase 1
 
@@ -66,20 +70,20 @@ The following features have not been claimed as delivered by this UAT:
 
 These remain for their designated later phases.
 
-## 5. Phase status
+## 5. Formal Phase 1 closure
 
 **Phase 1 UAT: PASSED.**
 
-**Formal Phase 1 closure: Pending project-owner's explicit closure approval.**
+**Formal Phase 1 closure: APPROVED by the project owner on 2026-12-16 at 14:13 (Asia/Bangkok).**
 
-No merge to `main` and no release tag have been created as part of this UAT record. The completed work remains on `feature/phase-1-project-foundation` until the project owner authorizes the next repository action.
+Phase 1 is now formally closed. This approval records acceptance and closure of the phase scope; it does **not** authorize merging the branch into `main`. The completed work remains on `feature/phase-1-project-foundation`. No pull request has been opened and no merge to `main` has been performed.
 
-## 6. Project workspace
+The project-wide UX/UI standards in [UX-UI-STANDARDS.md](../design/UX-UI-STANDARDS.md) remain mandatory for all future phases and pull requests.
+
+## 6. Project workspace and repository state
 
 - Local working folder: `C:\Users\MMK001\WonglaoGame`
 - GitHub repository: https://github.com/jirawat00123/WonglaoGame
 - Phase 1 branch: `feature/phase-1-project-foundation`
-
-## 7. Project-wide UX/UI standard
-
-All future phases and pull requests must follow [WonglaoGame UX/UI Standards](../design/UX-UI-STANDARDS.md), including Content & Context First, Anti-AI UI, Strict Design System, Texture & Micro-interactions, Intentional Restraint, Human-Centric Copywriting, Laws of UX, UI Principles, and Nielsen Norman Group's 10 Usability Heuristics.
+- Branch state at approval: 18 commits ahead of `main`, 0 commits behind
+- `main`: unchanged
