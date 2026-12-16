@@ -950,7 +950,8 @@ a:focus-visible {
     transition: none;
   }
 
-  .wheel-stage.is-zooming {
+  .wheel-stage.is-zoomed,
+  .wheel-stage.is-zooming-out {
     transform: none;
   }
 }
