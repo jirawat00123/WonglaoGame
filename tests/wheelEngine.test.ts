@@ -168,7 +168,6 @@ test("wheel interaction: reduced motion skips spin, flash, and zoom", () => {
   assert.equal(zoomingOut.result?.card.id, result.result?.card.id);
 });
 
-
 test("result presentation preserves every existing prompt without inventing a condition", () => {
   for (const category of wheelCategories) {
     for (const card of category.cards) {

@@ -2,8 +2,8 @@ import { useEffect, useReducer, useRef, useState } from "react";
 import { upcomingGames } from "./data/gameCatalog";
 import { type WheelCategory, wheelCategories } from "./data/wheelContent";
 import { chooseWheelRound, type DrawHistory, getWheelTargetRotation } from "./game/wheelEngine";
-import { getWheelResultPresentation } from "./game/wheelResultPresentation";
 import { initialWheelGameState, type WheelPhase, wheelGameReducer } from "./game/wheelInteraction";
+import { getWheelResultPresentation } from "./game/wheelResultPresentation";
 
 type Screen = "home" | "wheel-game";
 function getScreenFromHash(): Screen {
@@ -405,9 +405,9 @@ function WheelGameScreen({
     game.phase === "zoomIn" ||
     game.phase === "zoomOut";
   const isImmersive = game.isZoomed || game.phase === "zoomOut";
-  const resultPresentation = game.result
-    ? getWheelResultPresentation(game.result.card)
-    : null;
+  const resultPresentation = game.result ? getWheelResultPresentation(game.result.card) : null;
+  const resultAction = resultPresentation?.action;
+  const resultCondition = resultPresentation?.condition;
 
   useEffect(() => {
     onAnimatingChange(isAnimating);
@@ -422,7 +422,7 @@ function WheelGameScreen({
 
   useEffect(() => {
     const prompt = resultPromptRef.current;
-    if (!prompt || !resultPresentation) return;
+    if (!prompt || !resultAction) return;
 
     const fitPrompt = () => {
       const maxPromptHeight = Math.max(144, window.innerHeight * 0.34);
@@ -434,13 +434,13 @@ function WheelGameScreen({
         prompt.style.fontSize = `${nextFontSize}px`;
       }
 
-      setResultFontSize(previous => (previous === nextFontSize ? previous : nextFontSize));
+      setResultFontSize((previous) => (previous === nextFontSize ? previous : nextFontSize));
     };
 
     fitPrompt();
     window.addEventListener("resize", fitPrompt);
     return () => window.removeEventListener("resize", fitPrompt);
-  }, [game.result?.card.id, isImmersive, resultPresentation?.action, resultPresentation?.condition]);
+  }, [resultAction, resultCondition]);
 
   useEffect(() => {
     const fallbackDelay: Partial<Record<WheelPhase, number>> = {
@@ -593,7 +593,9 @@ function WheelGameScreen({
         <p>หมุนหนึ่งครั้ง แล้วรับการ์ดจากหมวดที่ได้</p>
       </header>
 
-      <div className={`wheel-game-layout${isImmersive ? " is-immersive" : ""}${game.phase === "zoomOut" ? " is-zooming-out" : ""}`}>
+      <div
+        className={`wheel-game-layout${isImmersive ? " is-immersive" : ""}${game.phase === "zoomOut" ? " is-zooming-out" : ""}`}
+      >
         <WheelFace
           canSpin={canSpin}
           centerLabel={centerLabel}

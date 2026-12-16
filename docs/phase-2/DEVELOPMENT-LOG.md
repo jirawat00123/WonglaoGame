@@ -236,3 +236,22 @@ Run 60 confirmed the unit tests and accessibility rules passed. Biome identified
 - Full-wheel view/icons and random selection remain unchanged.
 
 **Verification:** automated tests, Biome, production build, and GitHub Actions are to be checked on this feature branch. Physical iPhone Safari UAT remains an owner-device check and is not inferred from CI.
+
+### CI correction — first immersive-result commit
+
+**CI Run 49761053613:** All 8 unit tests passed, including category/card correctness, wheel alignment, interaction-state regression checks, Reduced Motion, and preservation of all 72 original prompts. Biome stopped the pipeline before the production build.
+
+**Root causes**
+1. The newly added result-presentation import was out of Biome's required import order.
+2. The prompt-fit effect captured the full result-presentation object while declaring only nested properties in its dependency list. Biome correctly flagged both the missing broad dependency and unnecessary narrow dependencies.
+3. A few JSX/TypeScript lines did not match the repository formatter output.
+4. Two added CSS selectors had lower specificity than existing rules, producing descending-specificity warnings.
+
+**Correction**
+- Reordered imports.
+- Reduced the effect's captures to the explicit result action and optional condition values only.
+- Applied exact formatter line wraps and callback parentheses.
+- Scoped immersive hub selectors to the immersive wheel, preventing specificity warnings without changing the pre-spin wheel hub.
+- The production build was skipped by the workflow because Biome failed; a fresh full run is required after this correction.
+
+**Status:** pending a new CI run. No device UAT is authorized until unit tests, Biome, and production build all pass.

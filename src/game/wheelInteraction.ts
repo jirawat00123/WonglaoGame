@@ -52,7 +52,9 @@ export function wheelGameReducer(state: WheelGameState, action: WheelGameAction)
       };
     }
     case "ZOOM_OUT": {
-      if ((state.phase !== "resultZoomed" && state.phase !== "resultReady") || !state.isZoomed) return state;
+      if ((state.phase !== "resultZoomed" && state.phase !== "resultReady") || !state.isZoomed) {
+        return state;
+      }
       return { ...state, phase: "zoomOut", isZoomed: false };
     }
     case "ANIMATION_END": {

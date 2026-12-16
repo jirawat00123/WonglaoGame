@@ -1104,7 +1104,7 @@ a:focus-visible {
   opacity: 1;
 }
 
-.wheel-center-control {
+.wheel-game.is-immersive .wheel-center-control {
   min-width: 52px;
   min-height: 52px;
 }
@@ -1128,7 +1128,7 @@ a:focus-visible {
   color: var(--color-accent-light);
 }
 
-.wheel-center-content > span {
+.wheel-game.is-immersive .wheel-center-content > span {
   font-size: 6px;
   font-weight: 800;
   line-height: 1;
