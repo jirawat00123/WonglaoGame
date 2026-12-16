@@ -108,6 +108,10 @@ a:focus-visible {
   padding-bottom: max(24px, env(safe-area-inset-bottom));
 }
 
+.page-shell-wheel {
+  width: min(100% - 32px, 430px);
+}
+
 .site-header {
   display: flex;
   align-items: center;
