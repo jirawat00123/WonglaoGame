@@ -69,15 +69,13 @@ a {
 
 
 button:active,
-.text-button:active,
-.back-link:active {
+.text-button:active {
   transform: scale(0.96);
 }
 
 button:disabled {
   cursor: not-allowed;
 }
-
 button:focus-visible,
 a:focus-visible {
   outline: 3px solid var(--color-accent-light);
