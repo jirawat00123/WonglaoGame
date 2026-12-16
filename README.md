@@ -32,6 +32,7 @@ npm run dev
 - `npm run lint` — ตรวจ lint
 - `npm run format` — จัดรูปแบบโค้ด
 - `npm run check` — ตรวจ lint และ formatting โดยไม่แก้ไฟล์
+- `npm test` — รันทดสอบ unit test ของระบบสุ่มและการคำนวณตำแหน่งวงล้อ
 
 ## Phase 1 scope
 
@@ -58,6 +59,7 @@ See the [Phase 1 UAT and Closure Report](docs/phase-1/UAT-REPORT.md) for the own
 - Winner flash, zoom-in, result reveal, and zoom-out sequence.
 - Initial Thai content pack: 6 categories and 72 prompts.
 - Result card displayed below the stopped wheel to protect text readability on iPhone.
+- Wheel phase state machine, Reduced Motion behavior, and 1,000-round category/card consistency test.
 
 Specification: [docs/phase-2/PHASE-2-SPEC.md](docs/phase-2/PHASE-2-SPEC.md)  
 Development log: [docs/phase-2/DEVELOPMENT-LOG.md](docs/phase-2/DEVELOPMENT-LOG.md)
