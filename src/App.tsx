@@ -9,22 +9,10 @@ function getScreenFromHash(): Screen {
 
 function BrandMark() {
   return (
-    <svg
-      aria-hidden="true"
-      className="brand-mark"
-      fill="none"
-      viewBox="0 0 48 48"
-    >
+    <svg aria-hidden="true" className="brand-mark" fill="none" viewBox="0 0 48 48">
       <circle cx="24" cy="24" r="21" stroke="currentColor" strokeWidth="1.5" />
-      <path
-        d="M24 4.5A19.5 19.5 0 0 1 42.2 17L24 24V4.5Z"
-        fill="currentColor"
-      />
-      <path
-        d="M24 24 42.2 17a19.5 19.5 0 0 1-5.7 21.5L24 24Z"
-        fill="currentColor"
-        opacity=".72"
-      />
+      <path d="M24 4.5A19.5 19.5 0 0 1 42.2 17L24 24V4.5Z" fill="currentColor" />
+      <path d="M24 24 42.2 17a19.5 19.5 0 0 1-5.7 21.5L24 24Z" fill="currentColor" opacity=".72" />
       <circle cx="24" cy="24" r="4.2" fill="#28221d" />
     </svg>
   );
@@ -39,14 +27,7 @@ function WheelIllustration() {
       viewBox="0 0 280 280"
     >
       <circle cx="140" cy="144" r="125" fill="#211b17" opacity=".3" />
-      <circle
-        cx="140"
-        cy="140"
-        r="116"
-        fill="#342b24"
-        stroke="#80603d"
-        strokeWidth="2"
-      />
+      <circle cx="140" cy="140" r="116" fill="#342b24" stroke="#80603d" strokeWidth="2" />
       <path d="M140 28A112 112 0 0 1 236.99 84L140 140Z" fill="#d89b4a" />
       <path d="M236.99 84A112 112 0 0 1 236.99 196L140 140Z" fill="#89633c" />
       <path d="M236.99 196A112 112 0 0 1 140 252L140 140Z" fill="#b77b3c" />
@@ -59,7 +40,15 @@ function WheelIllustration() {
       <circle cx="140" cy="140" r="8" fill="#e8c99c" />
       <path d="m140 5 13 25h-26L140 5Z" fill="#f0c27d" />
       <path d="m140 5 13 25h-13V5Z" fill="#d89b4a" />
-      <circle cx="140" cy="140" r="120" fill="none" stroke="#d89b4a" strokeOpacity=".35" strokeWidth="1" />
+      <circle
+        cx="140"
+        cy="140"
+        r="120"
+        fill="none"
+        stroke="#d89b4a"
+        strokeOpacity=".35"
+        strokeWidth="1"
+      />
     </svg>
   );
 }
@@ -89,19 +78,14 @@ function HomeScreen() {
           <br />
           <span>ก็เปิดวงได้</span>
         </h1>
-        <p className="intro-copy">
-          เกมเล่นกับเพื่อนที่ส่งมือถือวนกันไปได้เลย
-          ไม่ต้องสมัคร ไม่ต้องตั้งห้อง
-        </p>
+        <p className="intro-copy">เกมเล่นกับเพื่อนที่ส่งมือถือวนกันไปได้เลย ไม่ต้องสมัคร ไม่ต้องตั้งห้อง</p>
       </section>
 
       <section aria-labelledby="featured-title" className="featured-game">
         <div className="featured-copy">
           <p className="featured-kicker">เกมแรก · พร้อมเปิดวง</p>
           <h2 id="featured-title">วงล้อสุ่ม</h2>
-          <p className="featured-description">
-            หมุนวงล้อ แล้วดูว่าใครได้รับคำสั่งถัดไป
-          </p>
+          <p className="featured-description">หมุนวงล้อ แล้วดูว่าใครได้รับคำสั่งถัดไป</p>
         </div>
         <div className="featured-art">
           <WheelIllustration />
@@ -175,10 +159,7 @@ function WheelPreviewScreen() {
         </div>
         <p className="eyebrow">เกมแรกของวงนี้</p>
         <h1 id="wheel-preview-title">วงล้อกำลังชงอยู่</h1>
-        <p className="preview-copy">
-          อีกนิดเดียวก็ได้หมุนกันแล้ว
-          ตอนนี้แวะกลับไปดูก่อนว่ามีเกมอะไรเตรียมไว้บ้าง
-        </p>
+        <p className="preview-copy">อีกนิดเดียวก็ได้หมุนกันแล้ว ตอนนี้แวะกลับไปดูก่อนว่ามีเกมอะไรเตรียมไว้บ้าง</p>
         <a className="secondary-button" href="#home">
           กลับไปหน้าหลัก
         </a>
