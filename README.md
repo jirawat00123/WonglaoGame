@@ -53,3 +53,12 @@ PWA installation, offline caching, wheel gameplay, persistent game state, sound,
 - Human Thai copywriting
 - Accessible contrast and visible focus states
 - Reduced-motion support
+
+## Project operating standards
+
+- Local working folder: `C:\\Users\\MMK001\\WonglaoGame`
+- Repository: https://github.com/jirawat00123/WonglaoGame
+- Project-wide UX/UI rules: [docs/design/UX-UI-STANDARDS.md](docs/design/UX-UI-STANDARDS.md)
+- Phase 1 UAT record: [docs/phase-1/UAT-REPORT.md](docs/phase-1/UAT-REPORT.md)
+
+All future phases and UI changes must follow the project-wide UX/UI standards. Do not merge a Phase branch into `main` or create a release tag before the project owner explicitly approves closure.
