@@ -185,3 +185,8 @@ Automated tests, Biome checks, production build, and GitHub Actions must pass on
 - Clipped horizontal spill from the enlarged wheel on narrow mobile viewports without changing the center-hub alignment.
 
 **Verification:** A fresh CI run is required after this correction. Do not begin owner device UAT until Unit Tests, Biome, and production build all pass.
+
+
+### Final Biome formatting cleanup
+
+Run 60 confirmed the unit tests and accessibility rules passed. Biome identified only two remaining JSX callback line wraps in `src/App.tsx`; both callbacks were rewritten to the exact formatter output. A new workflow run is required to confirm the complete CI pipeline.

@@ -529,13 +529,9 @@ function WheelGameScreen({
           canSpin={canSpin}
           centerLabel={centerLabel}
           isZoomed={game.isZoomed}
-          onFlashAnimationEnd={() =>
-            dispatch({ type: "ANIMATION_END", expectedPhase: "flashing" })
-          }
+          onFlashAnimationEnd={() => dispatch({ type: "ANIMATION_END", expectedPhase: "flashing" })}
           onSpin={handleSpin}
-          onSpinTransitionEnd={() =>
-            dispatch({ type: "ANIMATION_END", expectedPhase: "spinning" })
-          }
+          onSpinTransitionEnd={() => dispatch({ type: "ANIMATION_END", expectedPhase: "spinning" })}
           onStageTransitionEnd={() => {
             if (game.phase === "zoomIn" || game.phase === "zoomOut") {
               dispatch({ type: "ANIMATION_END", expectedPhase: game.phase });
