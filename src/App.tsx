@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
+import { upcomingGames } from "./data/gameCatalog";
 import { wheelCategories, type WheelCategory } from "./data/wheelContent";
 import { chooseWheelRound, getWheelTargetRotation, type DrawHistory, type WheelRound } from "./game/wheelEngine";
 
@@ -163,7 +164,7 @@ function WheelFace({
                 />
                 <g
                   className="wheel-segment-icon"
-                  transform={`translate(${iconPosition.x - 14} ${iconPosition.y - 14})`}
+                  transform={`translate(${iconPosition.x - 14} ${iconPosition.y - 14}) rotate(${-rotation} 14 14)`}
                 >
                   <WheelCategoryIcon icon={category.icon} />
                 </g>
@@ -246,20 +247,17 @@ function HomeScreen() {
         </div>
 
         <div className="game-rail">
-          {[
-            ["02", "จริงหรือกล้า", "เลือกตอบให้จริง หรือรับคำท้า"],
-            ["03", "เกมทายใจ", "ลองเดาว่าเพื่อนคิดอะไรอยู่"],
-            ["04", "เกมโหวต", "ชี้พร้อมกันว่าใครเข้าข่ายที่สุด"],
-            ["05", "เกมท้าทาย", "คำสั่งสนุก ๆ สำหรับคนในวง"],
-            ["06", "Deep Talk", "คำถามชวนคุยให้รู้จักกันมากขึ้น"],
-          ].map(([number, title, description]) => (
-            <article className="upcoming-card" key={number}>
+          {upcomingGames.map((game, index) => (
+            <article
+              className={index === 0 ? "upcoming-card upcoming-card-wide" : "upcoming-card"}
+              key={game.id}
+            >
               <div className="upcoming-card-top">
-                <span className="game-number">{number}</span>
-                <span className="game-status">กำลังชง...</span>
+                <span className="game-number">{String(index + 2).padStart(2, "0")}</span>
+                <span className="game-status">{game.note}</span>
               </div>
-              <h3>{title}</h3>
-              <p>{description}</p>
+              <h3>{game.title}</h3>
+              <p>{game.description}</p>
             </article>
           ))}
         </div>
