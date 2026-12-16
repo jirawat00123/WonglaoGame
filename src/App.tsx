@@ -1,7 +1,12 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import { upcomingGames } from "./data/gameCatalog";
-import { wheelCategories, type WheelCategory } from "./data/wheelContent";
-import { chooseWheelRound, getWheelTargetRotation, type DrawHistory, type WheelRound } from "./game/wheelEngine";
+import { type WheelCategory, wheelCategories } from "./data/wheelContent";
+import {
+  chooseWheelRound,
+  getWheelTargetRotation,
+  type DrawHistory,
+  type WheelRound,
+} from "./game/wheelEngine";
 
 type Screen = "home" | "wheel-game";
 type RoundPhase =
@@ -150,7 +155,6 @@ function WheelFace({
             return (
               <g
                 aria-label={category.label}
-                role="group"
                 className={`wheel-segment${isWinner ? " is-winner" : ""}${isWinner && isFlashing ? " is-flashing" : ""}`}
                 key={category.id}
               >
@@ -366,9 +370,7 @@ function WheelGameScreen() {
     }
   }
 
-  const showResult =
-    round !== null &&
-    (phase === "showing-result" || phase === "zooming-out" || phase === "result");
+  const showResult = round !== null && (phase === "showing-result" || phase === "zooming-out" || phase === "result");
   const isResolving = phase === "spinning" || phase === "winner-flash" || phase === "zooming-in";
   const statusText: Partial<Record<RoundPhase, string>> = {
     spinning: "วงล้อกำลังหมุน...",
