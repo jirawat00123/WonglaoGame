@@ -70,7 +70,7 @@ export function getWheelTargetRotation(
   const segmentSize = 360 / segmentCount;
   const segmentCenter = -90 + winningIndex * segmentSize + segmentSize / 2;
   const currentNormalized = ((currentRotation % 360) + 360) % 360;
-  const targetNormalized = ((270 - segmentCenter) % 360 + 360) % 360;
+  const targetNormalized = (((270 - segmentCenter) % 360) + 360) % 360;
   const alignmentDelta = (targetNormalized - currentNormalized + 360) % 360;
 
   return currentRotation + Math.max(0, fullTurns) * 360 + alignmentDelta;
