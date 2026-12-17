@@ -933,3 +933,6 @@ This entry supersedes earlier statements that the WebKit E2E run was pending or 
 - RAF-driven sampling in the emulated WebKit CI was highly variable: some profiles delivered only one callback for a 560ms window, while others delivered 5–10. The recorded geometry still showed the logo/text size compensation behaving correctly, but frame-count assertions could not be reliable.
 - Replaced the E2E frame collector with Playwright-controller polling at approximately 40ms intervals while the layout is in `zoomOut`, continuing through the idle state. The sampler reads the rendered button, logo, label, ring, custom scale and active transitions without depending on browser RAF cadence.
 - The test still requires at least six samples during zoomOut, samples spanning at least500ms, hub shrink from96px to62px, constant logo/label/gap geometry, center alignment, and result content removal in idle.
+
+
+- Follow-up correction: the polling interval itself now uses the Playwright test runner's Node timer rather than `page.waitForTimeout`, because browser timers are throttled in the same emulated WebKit profiles. DOM measurements still come from the rendered page through Playwright evaluation.

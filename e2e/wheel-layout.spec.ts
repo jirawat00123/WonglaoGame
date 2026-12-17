@@ -233,7 +233,7 @@ async function sampleCenterContentDuringZoomOut(page: Page): Promise<CenterConte
   while (Date.now() - startedAt <= 700) {
     const metrics = await readCenterContentMetrics(page);
     samples.push({ ...metrics, elapsedMs: Date.now() - startedAt });
-    await page.waitForTimeout(40);
+    await new Promise((resolve) => setTimeout(resolve, 40));
   }
   return samples;
 }
