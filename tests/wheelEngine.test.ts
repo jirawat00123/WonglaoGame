@@ -244,7 +244,7 @@ test("prompt wrapping keeps Thai mai-yamok attached to its preceding word", () =
   assert.equal(parts.map((part) => part.text).join(""), prompt);
   assert.deepEqual(
     parts.filter((part) => part.keepTogether).map((part) => part.text),
-    ["คำตอบสั้น ๆ"],
+    ["สั้น ๆ"],
   );
 });
 
