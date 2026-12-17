@@ -11,6 +11,10 @@ type WheelMetrics = {
   buttonHeight: number;
   centerDelta: number;
   centerHitTargetsButton: boolean;
+  centerHitTagName: string;
+  centerHitClassName: string;
+  buttonZIndex: string;
+  buttonPointerEvents: string;
   layoutPointerEvents: string;
   originalIconRadii: number[];
 
@@ -66,6 +70,12 @@ async function readWheelMetrics(page: Page) {
       buttonHeight: buttonRect.height,
       centerDelta: Math.hypot(buttonCenterX - ringCenterX, buttonCenterY - ringCenterY),
       centerHitTargetsButton: hitElement === button || button.contains(hitElement),
+      centerHitTagName: hitElement?.tagName ?? "none",
+      centerHitClassName: hitElement instanceof HTMLElement || hitElement instanceof SVGElement
+        ? String(hitElement.getAttribute("class") ?? "")
+        : "",
+      buttonZIndex: getComputedStyle(button).zIndex,
+      buttonPointerEvents: getComputedStyle(button).pointerEvents,
       layoutPointerEvents: getComputedStyle(layout).pointerEvents,
       originalIconRadii,
 
@@ -155,6 +165,31 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
     .toBe(1);
 
   const revealed = await readWheelMetrics(page);
+  console.log("WebKit reveal metrics", revealed);
+  console.log(
+    "WebKit result group style",
+    await resultGroup.evaluate((element) => {
+      const style = getComputedStyle(element);
+      const parent = element.parentElement;
+      const parentStyle = parent ? getComputedStyle(parent) : null;
+      return {
+        className: element.className,
+        opacity: style.opacity,
+        visibility: style.visibility,
+        transition: style.transition,
+        transitionProperty: style.transitionProperty,
+        transitionDuration: style.transitionDuration,
+        animations: element.getAnimations().map((animation) => ({
+          playState: animation.playState,
+          transitionProperty: (animation as CSSTransition).transitionProperty,
+          progress: animation.effect?.getComputedTiming().progress,
+        })),
+        parentClassName: parent?.className ?? "",
+        parentOpacity: parentStyle?.opacity ?? "",
+        mediaReducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
+      };
+    }),
+  );
   expectResultWheel(revealed, beforeSpin.rimGeometryWidth);
   expect(revealed.centerHitTargetsButton).toBe(true);
 
