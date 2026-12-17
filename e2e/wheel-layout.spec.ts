@@ -229,6 +229,10 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
   await page.touchscreen.tap(blankTap.x, blankTap.y);
   await expect(layout).toHaveAttribute("data-wheel-phase", "fadeOut");
   await expect(resultGroup).toHaveClass(/is-fading/);
+  const winnerOverlay = page.getByTestId("wheel-winner-icon-overlay");
+  await expect(winnerOverlay).toBeVisible();
+  await expect(winnerOverlay).not.toHaveClass(/is-fading/);
+  await expect(winnerOverlay).toHaveCSS("opacity", "1");
   const fadeSample = await resultGroup.evaluate((element) => {
     const fadeAnimation = element
       .getAnimations()
