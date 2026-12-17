@@ -614,8 +614,8 @@ This revision supersedes conflicting zoom scale, center-control grouping, winner
 
 ### 19.5 Acceptance checklist
 
-- [ ] Before spin and after zoom-out, the transform group uses the same 53% scale.
-- [ ] Winner reveal/result uses 78%; the header and result frame remain outside the transform group.
+- [ ] Before spin and after zoom-out, the wheel centre is at Y=53% of the viewport, normal transform scale is 1.0, and the visible outer rim is 76vw (subject to the approved desktop/short-viewport caps).
+- [ ] Winner reveal/result moves the wheel centre to Y=78% of the viewport and uses transform scale 1.4716981132; the header and result frame remain outside the transform group.
 - [ ] Wheel, pointer, center button, and temporary winner icon share one centered transform group.
 - [ ] Center button displays at approximately 96px, with a sharp Wonglao mark and reroll label.
 - [ ] Temporary winner icon appears in the exposed wedge between frame and hub.
@@ -623,7 +623,7 @@ This revision supersedes conflicting zoom scale, center-control grouping, winner
 - [ ] Category/title, optional condition, action, and return hint are all inside one frame in the required order.
 - [ ] Frame opacity is 85–90%; exposed winner light remains clear below it.
 - [ ] Result text and hint fully fade before the wheel begins shrinking from 78% to 53%.
-- [ ] Taps are ignored throughout fade and zoom-out; reroll returns only when the normal state is restored.
+- [ ] Taps are ignored throughout fade and zoom-out; the visible result group and all decorative/hidden overlays use pointer-events:none so the single centre button remains the only hub hit target; reroll returns only when the normal state is restored.
 - [ ] Pointer, original winner icon, and idle instruction are restored after the zoom-out transition completes.
 - [ ] Existing 72 cards, prompts, category order, randomization, draw history, and one-button reroll behavior are unchanged.
 - [ ] Unit tests, Biome, and TypeScript/Vite build pass. Owner visual UAT remains required on iPhone 390px and Desktop.
