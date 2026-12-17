@@ -500,7 +500,7 @@ function WheelGameScreen({
       window.cancelAnimationFrame(animationFrame);
       window.removeEventListener("resize", scheduleFit);
     };
-  }, [game.result, resultAction]);
+  }, [game.result, resultAction, resultPresentation?.condition, resultPresentation?.title]);
 
   useEffect(() => {
     const fallbackDelay: Partial<Record<WheelPhase, number>> = {
