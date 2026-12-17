@@ -418,7 +418,7 @@ function WheelGameScreen({
   const winnerCategory = wheelCategories[game.winnerIndex];
   const winnerIconOffset = polarPoint(
     -90 + game.winnerIndex * (360 / wheelCategories.length) + game.rotation,
-    115,
+    99,
   );
   const showWinnerIcon =
     game.result !== null &&
