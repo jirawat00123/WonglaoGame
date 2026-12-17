@@ -1772,15 +1772,35 @@ body.wheel-screen-active {
 .page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-result-group.is-visible {
   opacity: 1;
   visibility: visible;
-  transition: opacity 220ms ease;
+  animation: wheel-result-fade-in 220ms ease both;
+  transition: none;
   pointer-events: auto;
 }
 
 .page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-result-group.is-fading {
   opacity: 0;
   visibility: visible;
-  transition: opacity 220ms ease;
+  animation: wheel-result-fade-out 220ms ease both;
+  transition: none;
   pointer-events: none;
+}
+
+@keyframes wheel-result-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes wheel-result-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 
 .page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-result-card {
@@ -1929,10 +1949,14 @@ body.wheel-screen-active {
 
 @media (prefers-reduced-motion: reduce) {
   .page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-transform-group,
-  .page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-result-group,
   .page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-winner-icon-layer,
   .page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-center-control,
   .page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-rotor {
+    transition: none;
+  }
+
+  .page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-result-group {
+    animation: none;
     transition: none;
   }
 
