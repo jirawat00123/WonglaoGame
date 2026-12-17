@@ -667,3 +667,50 @@ The owner reported nine visual defects and confirmed the following locked requir
 - The missing `useLayoutEffect` dependencies from Run 95 were resolved by explicitly listing `resultPresentation?.condition` and `resultPresentation?.title`. The 32px owner-review warning now carries the complete card content.
 - Code CI is green. Physical iPhone 390px and Desktop visual UAT is still awaiting the owner; no device-level pass is claimed.
 - Final protected-repository check at this point: `main` remains `155cd6313af7ca4bb49f735c960a00c694ecbbca`; no Pull Request or merge exists.
+
+---
+
+### Owner UAT correction — winner spotlight, fit measurement, and Thai text — 2026-12-17
+
+**Owner's new UAT report**
+
+The owner reported that the winning wedge was mostly hidden behind the result frame, non-winners were not dimmed enough, the winning icon was missing, the result action did not shrink for a long card, text spilled over the hub and hint, the return hint was unreadable, the hub's 1Z and label were too small, the header divider was crossed by the amber rim, and a square zoom-layer seam was visible. The owner identified the UAT device as **iPhone 17 Pro Max**, using a 390px-wide screenshot.
+
+The owner also explicitly rejected the w-01 condition/action split because “เลือกหัวข้อหนึ่งเรื่อง” belongs to the same instruction sentence. The Thai mai-yamok suffix “ๆ” must stay with its preceding word.
+
+**Root causes established from the code and failed CI logs**
+
+- The result-group previously relied on max-height while its height remained auto. An auto-sized container can expand to its content height, causing clientHeight to track the oversized content. The existing resize loop then failed to see the true available space and incorrectly kept the action at the starting size. The new result-group has a definite viewport-derived available height, while the visible bordered frame remains content-sized within that bound. The fit loop now compares the outer group, card, content area, and action paragraph.
+- The winner segment's spotlight path was painted after the segment icons, so the gradient covered the selected icon. The selected icon is now rendered again after the gradient and border, in the exposed part of the winner wedge. The segment border is highlighted, and the other segments dim only while the spotlight is active.
+- The spotlight icon is positioned closer to the hub in wheel coordinates; with the existing 2.35 reveal scale, its 32px SVG icon renders at approximately 75px on screen. The result frame's bottom clearance now reserves the icon's position and a gap before the hub.
+- The previous center hub used a text 1Z monogram and a 11px label. It now uses the existing Wonglao BrandMark, a 16px reroll label, a 92px result-state diameter, no blur/filter, and explicit pointer-event behavior. The hub's z-index is above the result frame and wheel.
+- The return hint had been placed relative to the result card or in a bright wedge area. It is now a separate dark pill row beneath the hub, outside the spotlight fill.
+- Header stacking and the fixed wheel layout previously used different stacking contexts. The final wheel viewport uses a continuous walnut background, the header has a higher stacking layer, and the fixed game layout clips only at the viewport.
+- w-01 had a condition field containing the start of a single instruction sentence. That field was removed; the entire original prompt now displays as the action. The prompt source string itself is unchanged. The number of actual explicit condition fields is therefore 38 (previously 39).
+- A plain regex initially grouped too much Thai text with “ๆ”. It was replaced with Thai word segmentation using Intl.Segmenter("th", { granularity: "word" }) so the immediately preceding word and mai-yamok stay together, while the rest of the sentence remains naturally wrappable. The original text is preserved exactly.
+
+**Implementation on feature/phase-2-winner-spotlight-uat-fix**
+
+- Added a winner radial gradient that strengthens from the hub toward the segment rim, a high-visibility outline, a winner icon layer above the gradient, and 30% opacity for non-winning segments during the spotlight state.
+- Reserved a bounded vertical text-fit region ending above the exposed winner icon. The bordered result card uses intrinsic content height within that region, with 64px maximum and 32px minimum action text. The fit loop measures group, card, content, and prompt overflow and logs full card content when 32px is still insufficient.
+- Replaced hub 1Z with the Wonglao brand mark; increased **หมุนอีกครั้ง** to 16px; preserved the existing 92px hit target and immediate reroll reducer path. The center anchor remains fixed at 50% of viewport width/height and does not scale with the wheel.
+- Moved **แตะที่ว่างเพื่อกลับ** to a separate dark, high-contrast row below the hub. It uses 14px type and does not take pointer events.
+- Raised the persistent Wonglao header above the wheel and unified the full-viewport wheel background to remove visible rectangular layer boundaries.
+- Corrected w-01 to have no condition and the entire source sentence as its action. Added regression tests for this rule and for Thai mai-yamok wrapping.
+- Kept the original 72 source prompts, randomization, selected-category/card logic, draw history, category order, and single-center-control interaction unchanged.
+
+**CI chronology and corrective actions**
+
+- Runs 100–106 were iterative failures while the new UAT fixes and regression tests were being integrated. The first failures exposed the test's stale condition count (39 instead of 38 after removing the invalid w-01 condition), and the initial Thai wrapping assertion was too broad. The expected condition count was changed to 38; the segmentation test now asserts only **สั้น ๆ** is kept together.
+- Run 107 included 14 tests; the functional test suite passed after the Thai-word segmentation assertion was corrected. Biome still reported an optional-chain warning and CSS formatting differences.
+- Run 108 fixed the optional-chain warning but retained CSS formatting errors.
+- Run 109 narrowed the remaining CSS formatting differences to selectors whose line wrapping did not match Biome's output.
+- The formatting correction is in commit d071531d78252580adae5c623eb9ca8f4e3dd801. Run 110 on this commit passed the full workflow: Unit Tests, Biome, TypeScript, and Vite production build.
+- The CI run is a code-quality/build result only. It does not establish that the visual composition has passed on the owner's physical iPhone 17 Pro Max.
+
+**Repository protection**
+
+- Work is confined to feature/phase-2-winner-spotlight-uat-fix, based on feature/phase-2-centered-wheel-uat-fix at 5627e69103dda8ff447c4965e6fcc31debaf0845.
+- main remains 155cd6313af7ca4bb49f735c960a00c694ecbbca.
+- No Pull Request was opened and no merge was performed.
+- Owner UAT on iPhone 17 Pro Max and Desktop remains outstanding.
