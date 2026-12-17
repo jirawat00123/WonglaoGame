@@ -198,13 +198,21 @@ async function readCenterContentMetrics(page: Page): Promise<CenterContentSample
   });
 }
 
-async function sampleCenterContentDuringZoomOut(page: Page): Promise<CenterContentSample[]> {
-  return page.evaluate(
-    () =>
-      new Promise<CenterContentSample[]>((resolve) => {
+async function armCenterContentZoomOutSampler(page: Page) {
+  await page.evaluate(() => {
+    const layout = document.querySelector<HTMLElement>('[data-testid="wheel-game-layout"]');
+    if (!layout) throw new Error("Wheel game layout is missing");
+
+    const samplingWindow = window as Window & {
+      __wheelCenterZoomOutSamples?: Promise<CenterContentSample[]>;
+    };
+    samplingWindow.__wheelCenterZoomOutSamples = new Promise((resolve) => {
+      const observer = new MutationObserver(() => {
+        if (layout.dataset.wheelPhase !== "zoomOut") return;
+        observer.disconnect();
+
         const samples: CenterContentSample[] = [];
         const startedAt = performance.now();
-
         const sample = (now: number) => {
           const button = document.querySelector<HTMLButtonElement>('[data-testid="wheel-center-control"]');
           const logo = button?.querySelector<SVGElement>(".wheel-center-content .brand-mark");
@@ -252,10 +260,31 @@ async function sampleCenterContentDuringZoomOut(page: Page): Promise<CenterConte
         };
 
         requestAnimationFrame(sample);
-      }),
-  );
+      });
+
+      observer.observe(layout, { attributes: true, attributeFilter: ["data-wheel-phase"] });
+      if (layout.dataset.wheelPhase === "zoomOut") {
+        observer.disconnect();
+        const start = new Event("wheel-zoom-out-sampler-start");
+        layout.dispatchEvent(start);
+      }
+    });
+  });
 }
 
+async function collectCenterContentZoomOutSamples(page: Page): Promise<CenterContentSample[]> {
+  return page.evaluate(async () => {
+    const samplingWindow = window as Window & {
+      __wheelCenterZoomOutSamples?: Promise<CenterContentSample[]>;
+    };
+    if (!samplingWindow.__wheelCenterZoomOutSamples) {
+      throw new Error("Center content zoom-out sampler was not armed");
+    }
+    const samples = await samplingWindow.__wheelCenterZoomOutSamples;
+    delete samplingWindow.__wheelCenterZoomOutSamples;
+    return samples;
+  });
+}
 async function readWinnerClearances(page: Page) {
   return page.evaluate(() => {
     const overlay = document.querySelector<HTMLElement>('[data-testid="wheel-winner-icon-overlay"]');
@@ -291,7 +320,15 @@ function expectNormalWheel(metrics: WheelMetrics) {
   expect(metrics.groupScale).toBeCloseTo(1, 2);
   expect(metrics.groupRunningAnimations).toBe(0);
   expect(Math.abs(metrics.ringYRatio - 0.53)).toBeLessThanOrEqual(0.01);
-  expect(Math.abs(metrics.rimWidthRatio - 0.76)).toBeLessThanOrEqual(0.01);
+  const expectedRimWidth =
+    metrics.viewportWidth >= 760
+      ? Math.min(metrics.viewportWidth - 48, 420, metrics.viewportHeight - 32)
+      : Math.min(
+          metrics.viewportWidth * 0.76,
+          metrics.viewportHeight <= 700 ? 304 : 344,
+          metrics.viewportHeight - 32,
+        );
+  expect(Math.abs(metrics.rimWidthRatio - expectedRimWidth / metrics.viewportWidth)).toBeLessThanOrEqual(0.01);
   expect(metrics.centerDelta).toBeLessThanOrEqual(1);
   expect(metrics.buttonWidth).toBeGreaterThanOrEqual(52);
   expect(metrics.buttonHeight).toBeGreaterThanOrEqual(52);
@@ -329,11 +366,18 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
   expect(beforeSpin.originalIconRadii).toHaveLength(6);
   expect(Math.max(...beforeSpin.originalIconRadii) - Math.min(...beforeSpin.originalIconRadii)).toBeLessThanOrEqual(1);
 
-  // A real touch at the visible SVG hub center must hit the same HTML button.
-  await page.touchscreen.tap(
-    beforeSpin.viewportWidth / 2,
-    beforeSpin.viewportHeight * 0.53,
-  );
+  // The visible SVG hub center must hit the same HTML button.
+  if (isDesktop) {
+    await page.mouse.click(
+      beforeSpin.viewportWidth / 2,
+      beforeSpin.viewportHeight * 0.53,
+    );
+  } else {
+    await page.touchscreen.tap(
+      beforeSpin.viewportWidth / 2,
+      beforeSpin.viewportHeight * 0.53,
+    );
+  }
 
   await expect(layout).toHaveAttribute("data-wheel-phase", "resultZoomed", {
     timeout: 20_000,
@@ -378,9 +422,17 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
   }, blankTap);
   expect(blankTapIsClear).toBe(true);
 
+  // Arm frame sampling before the result fade can finish and trigger zoom-out.
+  await armCenterContentZoomOutSampler(page);
+
   // The frame fades while the wheel is still at the reveal position.
   const fadeStartedAt = Date.now();
-  await page.touchscreen.tap(blankTap.x, blankTap.y);
+  const isDesktop = test.info().project.name === "webkit-desktop-1366x768";
+  if (isDesktop) {
+    await page.mouse.click(blankTap.x, blankTap.y);
+  } else {
+    await page.touchscreen.tap(blankTap.x, blankTap.y);
+  }
   await expect(layout).toHaveAttribute("data-wheel-phase", "fadeOut");
   await expect(resultGroup).toHaveClass(/is-fading/);
   await expect(resultGroup).toHaveCSS("pointer-events", "none");
@@ -420,9 +472,8 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
   await expect(layout).toHaveAttribute("data-wheel-phase", "zoomOut", {
     timeout: 5_000,
   });
-  await expect(centerButton.locator(".wheel-center-content")).toBeVisible();
 
-  const zoomOutSamples = await sampleCenterContentDuringZoomOut(page);
+  const zoomOutSamples = await collectCenterContentZoomOutSamples(page);
   expect(zoomOutSamples.length).toBeGreaterThan(20);
   expect(zoomOutSamples[0].hubWidth).toBeGreaterThan(90);
   const lastZoomOutSample = zoomOutSamples[zoomOutSamples.length - 1];

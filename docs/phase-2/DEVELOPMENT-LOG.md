@@ -911,3 +911,10 @@ This entry supersedes earlier statements that the WebKit E2E run was pending or 
 - No random-selection, wheel-rotation, card-content, winner-overlay, wheel-diameter, 53%/78% anchor, reveal, fade, input, or center-button action behavior is intentionally changed.
 - The change remains limited to the existing feature branch. No main-branch or deployment workflow changes.
 - Physical iPhone Safari and Desktop owner UAT are still required after automated checks pass.
+
+
+**Initial CI feedback and test-harness correction**
+
+- The first run after the scoped implementation (Quality Checks #192, Run ID 49997702209) passed all 14 Unit Tests. Biome then reported a JSX return-line formatting difference in App.tsx; no TypeScript/build result was produced on that run because the workflow stops after the formatting check.
+- The first WebKit run (#65, Run ID 49997702397) reached all three iPhone profiles and passed Unit Tests, but the new geometry sampler started only after Playwright had awaited the zoom-out phase and a visibility assertion. It therefore captured only the remaining few frames rather than the full transition. This was a test-harness timing issue, not evidence that the UI transition ended early.
+- Corrected the App.tsx formatting and armed the sampler with a MutationObserver before the blank-area tap, so sampling begins on the exact DOM phase change to zoomOut. Added a Desktop 1366×768 WebKit project and adjusted the expected rim geometry to retain the approved 420px desktop cap.

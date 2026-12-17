@@ -652,7 +652,6 @@ function WheelGameScreen({
             phase,
             top: false,
             transform: false,
-
             hubSize: false,
           };
         }
@@ -815,7 +814,8 @@ function WheelGameScreen({
               event.propertyName !== "top" &&
               event.propertyName !== "--wheel-transform-scale" &&
               event.propertyName !== "--wheel-hub-size"
-            ) return;
+            )
+              return;
 
             const phase = game.phase;
             if (wheelTransformTransitionRef.current?.phase !== phase) {
@@ -823,7 +823,6 @@ function WheelGameScreen({
                 phase,
                 top: false,
                 transform: false,
-
                 hubSize: false,
               };
             }

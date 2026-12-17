@@ -740,4 +740,4 @@ The tests validate a Playwright WebKit build. They do not constitute native Safa
 - Register the interpolated scale and hub-size custom properties so browsers can animate their numeric values instead of switching them immediately.
 - Animate the compensation scale and visible hub size using the same duration and easing as the wheel's zoom transform.
 - Extend transition-settlement checks to wait for the top position, interpolated scale, and hub-size transitions to finish.
-- Playwright WebKit E2E must sample multiple rendered frames during zoom-out and verify monotonic hub shrink, stable logo/label dimensions and spacing, and center alignment. Physical Safari and Desktop UAT remain required; WebKit automation does not replace the real-device check.
+- Playwright WebKit E2E must sample multiple rendered frames during zoom-out and verify monotonic hub shrink, stable logo/label dimensions and spacing, and center alignment across the iPhone 15 Pro, iPhone 16 Pro, iPhone 17 Pro Max (440×956), and Desktop 1366×768 profiles. Physical Safari and Desktop UAT remain required; WebKit automation does not replace the real-device check.

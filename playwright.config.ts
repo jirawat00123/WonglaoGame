@@ -47,6 +47,24 @@ export default defineConfig({
         },
       },
     },
+    {
+      name: "webkit-desktop-1366x768",
+      use: {
+        browserName: "webkit",
+        viewport: {
+          width: 1366,
+          height: 768,
+        },
+        screen: {
+          width: 1366,
+          height: 768,
+        },
+        deviceScaleFactor: 1,
+        isMobile: false,
+        hasTouch: false,
+        reducedMotion: "no-preference",
+      },
+    },
   ],
   webServer: {
     command: "npm run dev -- --host 127.0.0.1 --port 4173 --strictPort",
