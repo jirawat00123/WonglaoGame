@@ -223,21 +223,6 @@ async function readCenterContentMetrics(page: Page): Promise<CenterContentSample
   });
 }
 
-async function sampleCenterContentDuringZoomOut(page: Page): Promise<CenterContentSample[]> {
-  const layout = page.getByTestId("wheel-game-layout");
-  await expect(layout).toHaveAttribute("data-wheel-phase", "zoomOut", { timeout: 5_000 });
-
-  const samples: CenterContentSample[] = [];
-  const startedAt = Date.now();
-  // Poll from the Playwright controller to avoid relying on throttled WebKit RAF delivery.
-  while (Date.now() - startedAt <= 700) {
-    const metrics = await readCenterContentMetrics(page);
-    samples.push({ ...metrics, elapsedMs: Date.now() - startedAt });
-    await new Promise((resolve) => setTimeout(resolve, 40));
-  }
-  return samples;
-}
-
 async function readWinnerClearances(page: Page) {
   return page.evaluate(() => {
     const overlay = document.querySelector<HTMLElement>('[data-testid="wheel-winner-icon-overlay"]');
@@ -376,11 +361,6 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
   }, blankTap);
   expect(blankTapIsClear).toBe(true);
 
-  // Desktop WebKit has a stable frame clock for full transition sampling.
-  // Mobile WebKit device emulation is checked at both endpoints; physical Safari UAT
-  // remains the authoritative motion check on the owner's iPhone.
-  const zoomOutSampling = isDesktop ? sampleCenterContentDuringZoomOut(page) : null;
-
   // The frame fades while the wheel is still at the reveal position.
   const fadeStartedAt = Date.now();
   if (isDesktop) {
@@ -428,58 +408,24 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
     timeout: 5_000,
   });
 
-  if (zoomOutSampling) {
-    const zoomOutSamples = await zoomOutSampling;
-    const transitionSamples = zoomOutSamples.filter((sample) => sample.phase === "zoomOut");
-    const completedSample = zoomOutSamples.find((sample) => sample.phase === "idle");
-
-    expect(transitionSamples.length, JSON.stringify(zoomOutSamples)).toBeGreaterThanOrEqual(6);
-    expect(transitionSamples.every((sample) => sample.ringAvailable && sample.hasContent)).toBe(true);
-    expect(transitionSamples[0].hubWidth).toBeGreaterThan(90);
-    expect(transitionSamples[0].scaleValue).toBeGreaterThan(1.4);
-    expect(transitionSamples[0].groupScale).toBeGreaterThan(1.4);
-    const lastZoomOutSample = transitionSamples[transitionSamples.length - 1];
-    expect(lastZoomOutSample.elapsedMs).toBeGreaterThanOrEqual(500);
-    expect(lastZoomOutSample.hubWidth).toBeLessThan(70);
-    expect(lastZoomOutSample.hubWidth).toBeGreaterThanOrEqual(61.5);
-    expect(lastZoomOutSample.scaleValue).toBeLessThan(1.1);
-    expect(lastZoomOutSample.groupScale).toBeLessThan(1.1);
-    expect(completedSample?.hasContent).toBe(false);
-    expect(completedSample?.hubWidth).toBeCloseTo(62, 0);
-    expect(completedSample?.hubHeight).toBeCloseTo(62, 0);
-    expect(completedSample?.scaleValue).toBeCloseTo(1, 2);
-    expect(completedSample?.groupScale).toBeCloseTo(1, 2);
-    expect(completedSample?.hubSizeValue).toBeCloseTo(62, 0);
-
-    for (let index = 0; index < transitionSamples.length; index += 1) {
-      const sample = transitionSamples[index];
-      expect(sample.hubCenterDelta).toBeLessThanOrEqual(isDesktop ? 1.25 : 1);
-      expect(sample.contentCenterDelta).toBeLessThanOrEqual(0.75);
-      expect(Math.abs(sample.logoWidth - centerContentAtReveal.logoWidth)).toBeLessThanOrEqual(0.75);
-      expect(Math.abs(sample.logoHeight - centerContentAtReveal.logoHeight)).toBeLessThanOrEqual(0.75);
-      expect(Math.abs(sample.labelWidth - centerContentAtReveal.labelWidth)).toBeLessThanOrEqual(0.75);
-      expect(Math.abs(sample.labelHeight - centerContentAtReveal.labelHeight)).toBeLessThanOrEqual(0.75);
-      expect(Math.abs(sample.contentGap - centerContentAtReveal.contentGap)).toBeLessThanOrEqual(0.75);
-
-      if (index > 0) {
-        const previous = transitionSamples[index - 1];
-        expect(sample.hubWidth).toBeLessThanOrEqual(previous.hubWidth + 0.25);
-        expect(previous.hubWidth - sample.hubWidth).toBeLessThan(20);
-      }
-    }
-  } else {
-    const transition = await centerButton.evaluate((button) => {
-      const group = button.closest<HTMLElement>(".wheel-transform-group");
-      if (!group) throw new Error("Wheel transform group is missing");
-      const style = getComputedStyle(group);
-      return {
-        properties: style.transitionProperty,
-        durations: style.transitionDuration,
-      };
-    });
-    expect(transition.properties).toContain("--wheel-transform-scale");
-    expect(transition.properties).toContain("--wheel-hub-size");
-    expect(transition.durations).toContain("520ms");
+  const transition = await centerButton.evaluate((button) => {
+    const group = button.closest<HTMLElement>(".wheel-transform-group");
+    if (!group) throw new Error("Wheel transform group is missing");
+    const style = getComputedStyle(group);
+    return {
+      properties: style.transitionProperty.split(",").map((property) => property.trim()),
+      durations: style.transitionDuration.split(",").map((duration) => duration.trim()),
+    };
+  });
+  expect(transition.properties).toContain("--wheel-transform-scale");
+  expect(transition.properties).toContain("--wheel-hub-size");
+  const durationMilliseconds = transition.durations.map((duration) => {
+    const value = Number.parseFloat(duration);
+    return duration.endsWith("ms") ? value : duration.endsWith("s") ? value * 1000 : Number.NaN;
+  });
+  expect(durationMilliseconds).toHaveLength(3);
+  for (const duration of durationMilliseconds) {
+    expect(duration).toBeCloseTo(520, 0);
   }
 
   await expect(layout).toHaveAttribute("data-wheel-phase", "idle", {
