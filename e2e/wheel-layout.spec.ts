@@ -19,6 +19,12 @@ type WheelMetrics = {
   buttonWidth: number;
   buttonHeight: number;
   centerDelta: number;
+  ringCenterX: number;
+  ringCenterY: number;
+  buttonCenterX: number;
+  buttonCenterY: number;
+  pageScrollX: number;
+  pageScrollY: number;
   centerHitTargetsButton: boolean;
   centerHitTagName: string;
   centerHitClassName: string;
@@ -97,6 +103,12 @@ async function readWheelMetrics(page: Page) {
       buttonWidth: buttonRect.width,
       buttonHeight: buttonRect.height,
       centerDelta: Math.hypot(buttonCenterX - ringCenterX, buttonCenterY - ringCenterY),
+      ringCenterX,
+      ringCenterY,
+      buttonCenterX,
+      buttonCenterY,
+      pageScrollX: window.scrollX,
+      pageScrollY: window.scrollY,
       centerHitTargetsButton: hitElement === button || button.contains(hitElement),
       centerHitTagName: hitElement?.tagName ?? "none",
       centerHitClassName: hitElement instanceof HTMLElement || hitElement instanceof SVGElement
@@ -204,6 +216,7 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
     .toBe(1);
 
   const revealed = await readWheelMetrics(page);
+  console.log("WebKit reveal hit-test diagnostics", revealed);
   expectResultWheel(revealed, beforeSpin.rimGeometryWidth);
   expect(revealed.centerHitTargetsButton).toBe(true);
 
