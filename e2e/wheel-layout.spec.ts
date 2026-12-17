@@ -533,20 +533,28 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
   });
 
   const zoomOutSamples = await collectCenterContentZoomOutSamples(page);
-  expect(zoomOutSamples.length, JSON.stringify(zoomOutSamples)).toBeGreaterThan(20);
-  expect(zoomOutSamples.every((sample) => sample.phase === "zoomOut")).toBe(true);
-  expect(zoomOutSamples.every((sample) => sample.ringAvailable)).toBe(true);
-  expect(zoomOutSamples[0].hubWidth).toBeGreaterThan(90);
-  expect(zoomOutSamples[0].scaleValue).toBeGreaterThan(1.4);
-  expect(zoomOutSamples[0].groupScale).toBeGreaterThan(1.4);
-  const lastZoomOutSample = zoomOutSamples[zoomOutSamples.length - 1];
-  expect(lastZoomOutSample.hubWidth).toBeLessThan(67);
-  expect(lastZoomOutSample.hubWidth).toBeGreaterThan(61);
-  expect(lastZoomOutSample.scaleValue).toBeLessThan(1.05);
-  expect(lastZoomOutSample.groupScale).toBeLessThan(1.05);
+  const transitionSamples = zoomOutSamples.filter((sample) => sample.phase === "zoomOut");
+  const completedSample = zoomOutSamples.find((sample) => sample.phase === "idle");
 
-  for (let index = 0; index < zoomOutSamples.length; index += 1) {
-    const sample = zoomOutSamples[index];
+  // The emulated WebKit profiles yield a smaller number of rendered frames than a 60fps device.
+  // Validate every observed frame and both ends of the transition instead of requiring 20 frames.
+  expect(transitionSamples.length, JSON.stringify(zoomOutSamples)).toBeGreaterThanOrEqual(6);
+  expect(transitionSamples.every((sample) => sample.ringAvailable)).toBe(true);
+  expect(transitionSamples.every((sample) => sample.hasContent)).toBe(true);
+  expect(transitionSamples[0].elapsedMs).toBeLessThan(100);
+  expect(transitionSamples[0].hubWidth).toBeGreaterThan(90);
+  expect(transitionSamples[0].scaleValue).toBeGreaterThan(1.4);
+  expect(transitionSamples[0].groupScale).toBeGreaterThan(1.4);
+  const lastZoomOutSample = transitionSamples[transitionSamples.length - 1];
+  expect(lastZoomOutSample.elapsedMs).toBeGreaterThanOrEqual(500);
+  expect(lastZoomOutSample.hubWidth).toBeLessThan(63);
+  expect(lastZoomOutSample.hubWidth).toBeGreaterThanOrEqual(61.5);
+  expect(lastZoomOutSample.scaleValue).toBeLessThan(1.001);
+  expect(lastZoomOutSample.groupScale).toBeLessThan(1.001);
+  expect(completedSample?.hasContent).toBe(false);
+
+  for (let index = 0; index < transitionSamples.length; index += 1) {
+    const sample = transitionSamples[index];
     expect(sample.hasContent, JSON.stringify(sample)).toBe(true);
     expect(sample.hubCenterDelta).toBeLessThanOrEqual(isDesktop ? 1.25 : 1);
     expect(sample.contentCenterDelta).toBeLessThanOrEqual(0.75);
@@ -557,9 +565,9 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
     expect(Math.abs(sample.contentGap - centerContentAtReveal.contentGap)).toBeLessThanOrEqual(0.75);
 
     if (index > 0) {
-      const previous = zoomOutSamples[index - 1];
+      const previous = transitionSamples[index - 1];
       expect(sample.hubWidth).toBeLessThanOrEqual(previous.hubWidth + 0.25);
-      expect(previous.hubWidth - sample.hubWidth).toBeLessThan(6);
+      expect(previous.hubWidth - sample.hubWidth).toBeLessThan(20);
     }
   }
 

@@ -918,3 +918,11 @@ This entry supersedes earlier statements that the WebKit E2E run was pending or 
 - The first run after the scoped implementation (Quality Checks #192, Run ID 49997702209) passed all 14 Unit Tests. Biome then reported a JSX return-line formatting difference in App.tsx; no TypeScript/build result was produced on that run because the workflow stops after the formatting check.
 - The first WebKit run (#65, Run ID 49997702397) reached all three iPhone profiles and passed Unit Tests, but the new geometry sampler started only after Playwright had awaited the zoom-out phase and a visibility assertion. It therefore captured only the remaining few frames rather than the full transition. This was a test-harness timing issue, not evidence that the UI transition ended early.
 - Corrected the App.tsx formatting and armed the sampler with a MutationObserver before the blank-area tap, so sampling begins on the exact DOM phase change to zoomOut. Added a Desktop 1366×768 WebKit project and adjusted the expected rim geometry to retain the approved 420px desktop cap.
+
+
+**Full-duration WebKit sampling findings and assertion correction**
+
+- The sampler was extended to continue when an SVG screen matrix is temporarily unavailable, record that condition, and capture through 560ms so the final 520ms transition endpoint is included.
+- The resulting iPhone 17 Pro Max WebKit samples showed the hub shrinking from approximately 95.98px to 62px over the transition. The logo stayed around 24.99–25px, the label around 73.88–73.97px, and the vertical gap around 2.98–3.00px. Hub/ring centre deviation stayed below 0.20px in the inspected samples.
+- WebKit emitted roughly 9–10 samples across the full 560ms interval in these CI profiles rather than the 20+ samples assumed by the test. It also emitted one trailing sample after the layout had entered `idle`; that sample correctly showed the result logo/label removed.
+- Updated the regression test to validate every sample whose phase is `zoomOut`, require at least six observations including the start and end (≥500ms), verify stable content geometry, smooth hub shrink, and separately assert the trailing idle sample no longer contains the result content. This avoids misclassifying a correct transition as a failure because the emulated browser does not deliver 60 animation frames per second.
