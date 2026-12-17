@@ -21,6 +21,12 @@ type WheelMetrics = {
   stageTransform: string;
   groupWidth: number;
   stageWidth: number;
+  innerHeight: number;
+  documentClientHeight: number;
+  visualViewportOffsetTop: number;
+  visualViewportScale: number;
+  groupTop: string;
+  groupClassName: string;
 };
 
 async function readWheelMetrics(page: Page) {
@@ -94,6 +100,12 @@ async function readWheelMetrics(page: Page) {
       stageTransform: getComputedStyle(stage).transform,
       groupWidth: groupRect.width,
       stageWidth: stageRect.width,
+      innerHeight: window.innerHeight,
+      documentClientHeight: document.documentElement.clientHeight,
+      visualViewportOffsetTop: window.visualViewport?.offsetTop ?? 0,
+      visualViewportScale: window.visualViewport?.scale ?? 1,
+      groupTop: getComputedStyle(group).top,
+      groupClassName: group.className,
     };
   });
 }
@@ -193,12 +205,27 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
     )
     .toBeLessThan(1);
 
+  const fadeSample = await resultGroup.evaluate((element) => {
+    const opacityTransition = element
+      .getAnimations()
+      .find(
+        (animation) =>
+          (animation as CSSTransition).transitionProperty === "opacity" &&
+          animation.playState === "running",
+      );
+    const progress = opacityTransition?.effect?.getComputedTiming().progress ?? null;
+    return {
+      opacity: Number.parseFloat(getComputedStyle(element).opacity),
+      progress,
+      isRunning: opacityTransition !== undefined,
+    };
+  });
+  expect(fadeSample.isRunning).toBe(true);
+  expect(fadeSample.progress).not.toBeNull();
+  expect(fadeSample.progress ?? 1).toBeLessThan(1);
+  expect(fadeSample.opacity).toBeLessThan(1);
+  expect(fadeSample.opacity).toBeGreaterThan(0);
   const fadeMetrics = await readWheelMetrics(page);
-  const resultOpacity = await resultGroup.evaluate((element) =>
-    Number.parseFloat(getComputedStyle(element).opacity),
-  );
-  expect(resultOpacity).toBeGreaterThan(0);
-  expect(resultOpacity).toBeLessThan(1);
   expect(Math.abs(fadeMetrics.yRatio - 0.78)).toBeLessThanOrEqual(0.01);
   expect(fadeMetrics.layoutPointerEvents).toBe("none");
   await expect(centerButton).toBeDisabled();
@@ -211,6 +238,7 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
   });
 
   const afterZoomOut = await readWheelMetrics(page);
+  console.log("WebKit wheel after zoom-out", afterZoomOut);
   expectNormalWheel(afterZoomOut);
   expect(afterZoomOut.centerHitTargetsButton).toBe(true);
   expect(afterZoomOut.originalIconRadii).toHaveLength(6);
