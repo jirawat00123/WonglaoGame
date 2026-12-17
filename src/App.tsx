@@ -586,16 +586,39 @@ function WheelGameScreen({
     if (delay === undefined) return;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const effectiveDelay =
-      reducedMotion && (game.phase === "fadeOut" || game.phase === "zoomOut") ? 0 : delay;
+      reducedMotion &&
+      (game.phase === "zoomIn" || game.phase === "fadeOut" || game.phase === "zoomOut")
+        ? 0
+        : delay;
 
+    const phase = game.phase;
     const timer = window.setTimeout(() => {
-      if (
-        (game.phase === "zoomIn" || game.phase === "zoomOut") &&
-        wheelTransformTransitionRef.current?.phase === game.phase
-      ) {
-        wheelTransformTransitionRef.current = null;
+      if (phase === "zoomIn" || phase === "zoomOut") {
+        const group = wheelLayoutRef.current?.querySelector<HTMLElement>(".wheel-transform-group");
+        const activeTransitions =
+          group?.getAnimations().filter((animation) => {
+            const property = (animation as CSSTransition).transitionProperty;
+            return (
+              (property === "top" || property === "transform") &&
+              animation.playState !== "finished"
+            );
+          }) ?? [];
+
+        if (activeTransitions.length > 0) {
+          void Promise.all(
+            activeTransitions.map((animation) => animation.finished.catch(() => undefined)),
+          ).then(() => {
+            dispatch({ type: "ANIMATION_END", expectedPhase: phase });
+          });
+          return;
+        }
+
+        if (wheelTransformTransitionRef.current?.phase === phase) {
+          wheelTransformTransitionRef.current = null;
+        }
       }
-      dispatch({ type: "ANIMATION_END", expectedPhase: game.phase });
+
+      dispatch({ type: "ANIMATION_END", expectedPhase: phase });
     }, effectiveDelay);
     return () => window.clearTimeout(timer);
   }, [game.phase]);
