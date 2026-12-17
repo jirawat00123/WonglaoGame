@@ -9,6 +9,9 @@ type WheelMetrics = {
   groupTop: string;
   groupRectTop: number;
   groupRectHeight: number;
+  groupTopRatio: number;
+  groupScale: number;
+  groupRunningAnimations: number;
   layoutHeight: number;
   viewportInnerHeight: number;
   rimGeometryWidth: number;
@@ -46,6 +49,8 @@ async function readWheelMetrics(page: Page) {
     const buttonRect = button.getBoundingClientRect();
     const groupRect = group.getBoundingClientRect();
     const layoutRect = layout.getBoundingClientRect();
+    const groupStyle = getComputedStyle(group);
+    const groupMatrix = new DOMMatrixReadOnly(groupStyle.transform);
     const rimBox = rim.getBBox();
     const rimMatrix = rim.getScreenCTM();
     if (!rimMatrix) throw new Error("Wheel outer rim has no SVG screen transform matrix");
@@ -78,9 +83,12 @@ async function readWheelMetrics(page: Page) {
       phase: layout.dataset.wheelPhase ?? "",
       yRatio: buttonCenterY / viewportHeight,
       ringYRatio: ringCenterY / viewportHeight,
-      groupTop: getComputedStyle(group).top,
+      groupTop: groupStyle.top,
       groupRectTop: groupRect.top,
       groupRectHeight: groupRect.height,
+      groupTopRatio: Number.parseFloat(groupStyle.top) / layoutRect.height,
+      groupScale: Math.hypot(groupMatrix.a, groupMatrix.b),
+      groupRunningAnimations: group.getAnimations().filter((animation) => animation.playState === "running").length,
       layoutHeight: layoutRect.height,
       viewportInnerHeight: window.innerHeight,
       rimGeometryWidth,
@@ -136,6 +144,9 @@ async function readWinnerClearances(page: Page) {
 
 function expectNormalWheel(metrics: WheelMetrics) {
   expect(Math.abs(metrics.yRatio - 0.53)).toBeLessThanOrEqual(0.01);
+  expect(Math.abs(metrics.groupTopRatio - 0.53)).toBeLessThanOrEqual(0.01);
+  expect(metrics.groupScale).toBeCloseTo(1, 2);
+  expect(metrics.groupRunningAnimations).toBe(0);
   expect(Math.abs(metrics.rimWidthRatio - 0.76)).toBeLessThanOrEqual(0.01);
   expect(metrics.centerDelta).toBeLessThanOrEqual(1);
   expect(metrics.buttonWidth).toBeGreaterThanOrEqual(52);
@@ -144,6 +155,8 @@ function expectNormalWheel(metrics: WheelMetrics) {
 
 function expectResultWheel(metrics: WheelMetrics, normalRimWidth: number) {
   expect(Math.abs(metrics.yRatio - 0.78)).toBeLessThanOrEqual(0.01);
+  expect(Math.abs(metrics.groupTopRatio - 0.78)).toBeLessThanOrEqual(0.01);
+  expect(metrics.groupScale).toBeCloseTo(0.78 / 0.53, 2);
   expect(metrics.centerDelta).toBeLessThanOrEqual(1);
   expect(metrics.buttonWidth).toBeGreaterThanOrEqual(52);
   expect(metrics.buttonHeight).toBeGreaterThanOrEqual(52);
