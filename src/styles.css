@@ -1775,7 +1775,7 @@ body.wheel-screen-active {
   visibility: visible;
   animation: none;
   transition: none;
-  pointer-events: auto;
+  pointer-events: none;
 }
 
 .page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-result-group.is-fading {
