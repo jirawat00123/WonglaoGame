@@ -627,3 +627,66 @@ This revision supersedes conflicting zoom scale, center-control grouping, winner
 - [ ] Pointer, original winner icon, and idle instruction are restored after the zoom-out transition completes.
 - [ ] Existing 72 cards, prompts, category order, randomization, draw history, and one-button reroll behavior are unchanged.
 - [ ] Unit tests, Biome, and TypeScript/Vite build pass. Owner visual UAT remains required on iPhone 390px and Desktop.
+
+---
+
+## 20. Owner-confirmed iPhone Safari wheel alignment and viewport geometry — 2026-12-17
+
+This section supersedes conflicting wheel-centre position, normal-wheel diameter, transform-scale, center-control, and winner-overlay details in Sections 16–19. It preserves the approved single result frame, 88% dark frame background, bright winner wedge, category order, card text, random selection, draw history, and sequential fade-before-zoom-out behavior.
+
+### 20.1 Viewport centre position is independent of zoom scale
+
+- The percentages **53%** and **78%** are the vertical position of the wheel's centre relative to the viewport height. They are not transform-scale values.
+- Before spinning and after zoom-out, the wheel centre must be at **Y = 53dvh**.
+- During winner reveal and result display, the wheel centre must move to **Y = 78dvh**.
+- Moving from 53dvh to 78dvh and zooming the wheel are independent changes. The result frame and persistent header stay outside the wheel transform group.
+- Normal wheel transform scale is **1.0**. Result transform scale is **1.4716981132**, preserving the former reveal-to-normal zoom ratio (0.78 ÷ 0.53) while no longer using the percentages as scale values.
+- On background tap, fade the whole result frame and hint completely while the wheel remains at Y=78dvh and result scale. Only after the fade ends may the wheel move to Y=53dvh and return to scale1.0. Keep all game-surface input locked through both transitions.
+
+### 20.2 Normal wheel diameter
+
+- Match the owner's 10:44 accepted visual reference: the complete visible outer rim is **76% of the CSS viewport width**.
+- Expected visible rim diameter:
+  - 390px viewport: **296.4px** (approximately 296px).
+  - 440px viewport: **334.4px**.
+- Calculate the visible outer rim, not only the SVG square viewBox. The wheel SVG's outer circle has a 348/360 viewBox diameter ratio; compensate for this when sizing the transform group.
+- Desktop retains the existing maximum visible diameter of 420px. Short viewports retain a 304px maximum visible diameter.
+- Before spin and after zoom-out must have identical visible wheel diameter and icon placement.
+
+### 20.3 One HTML button for both the hub image and touch target
+
+- Use one HTML `<button>` element as both the visible center control and the actual hit target. Do not put the button inside a separate transformed center-anchor wrapper.
+- Position this button directly at the centre of the same transform group as the SVG wheel using 50%/50% and `translate(-50%, -50%)`. The centre must align with the SVG centre ring on WebKit and Safari.
+- The button's visible centre and SVG hub-ring centre must be no more than **1 CSS pixel** apart in the idle, result, and post-zoom-out states.
+- The physical hit area must be at least **52×52 CSS pixels**. The same button must be returned by `document.elementFromPoint()` at the centre of the hub ring.
+- Hidden visual layers, pointers, icon overlays, and decorative descendants must not intercept touch input; use `pointer-events: none` where appropriate. Keep the actual button's hit area interactive.
+
+### 20.4 Winner overlay clearance
+
+- Keep all six original SVG category icons at their existing equal-radius wheel coordinates. Do not move the winning category's original icon.
+- During result display, render a second selected-category icon as a separate overlay at the centre of the exposed winner wedge. The overlay follows the common transform and final rotation.
+- The overlay must remain at least **8 CSS pixels** clear of both the result frame and the centre button. If a long card reduces the available area, shrink the overlay first. Never allow it to cover or touch the centre button.
+- After zoom-out, remove the temporary overlay and restore the original selected wheel icon at exactly the same equal-radius location as the other five icons.
+
+### 20.5 Playwright WebKit regression coverage
+
+- Add Playwright E2E tests using WebKit for:
+  - iPhone 15 Pro profile.
+  - iPhone 16 Pro profile.
+  - iPhone 17 Pro Max profile with explicit **440×956 CSS viewport**.
+- Test the button/ring centre delta (≤1px), hit-target result from `elementFromPoint`, the ≥52px touch area, 53%/78%/53% vertical centre positions (±1 percentage point), normal rim diameter (76vw ±1%), result zoom ratio, original icon coordinate stability, winner overlay clearance, touch lock, and strictly sequential fade-then-zoom-out.
+- Install only the WebKit browser in CI. Keep the new WebKit workflow separate from deployment workflows; run unit tests, browser tests, and production build only. It must not be a required dependency of GitHub Pages deployment.
+- Playwright WebKit is a WebKit browser build and is not the real Safari application on iOS 27.3. It is an automated regression guard, not a replacement for the owner's final iPhone 17 Pro Max UAT.
+
+### 20.6 Acceptance checklist
+
+- [ ] Before spin and after zoom-out, centre Y = 53% ±1% and visible outer rim diameter = 76vw ±1%.
+- [ ] During result, centre Y = 78% ±1% and the wheel uses the preserved 1.4717 reveal-to-normal zoom ratio.
+- [ ] Center HTML button and SVG hub ring centres differ by ≤1 CSS px in all three stable states.
+- [ ] The hub centre hit test resolves to the same button; touch area is at least 52×52 CSS px.
+- [ ] Winner overlay has at least 8px clearance from both frame and button; long content shrinks the overlay before reducing clearance.
+- [ ] Original six icon coordinates are unchanged and the selected icon returns to the original equal-radius position after zoom-out.
+- [ ] Complete result frame and hint fade before the shared wheel group moves/scales out; no input is accepted during fade or zoom-out.
+- [ ] WebKit profiles for iPhone 15 Pro, iPhone 16 Pro, and iPhone 17 Pro Max 440×956 pass the automated geometry and interaction checks.
+- [ ] Separate WebKit workflow does not gate or alter GitHub Pages deployment.
+- [ ] Owner completes final visual UAT on the physical iPhone 17 Pro Max running iOS 27.3 and Desktop. Playwright WebKit success alone is not physical Safari acceptance.
