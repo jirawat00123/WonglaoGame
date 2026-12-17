@@ -167,6 +167,7 @@ type CenterContentSample = {
   hubSizeValue: number;
   groupTop: string;
   activeTransitions: string[];
+  ringAvailable: boolean;
 };
 
 async function readCenterContentMetrics(page: Page): Promise<CenterContentSample> {
@@ -216,6 +217,7 @@ async function readCenterContentMetrics(page: Page): Promise<CenterContentSample
         const transitionProperty = (animation as CSSTransition).transitionProperty;
         return transitionProperty + ":" + animation.playState;
       }),
+      ringAvailable: true,
     };
   });
 }
@@ -241,23 +243,45 @@ async function armCenterContentZoomOutSampler(page: Page) {
           const label = button?.querySelector<HTMLElement>(".wheel-center-content > span:last-child");
           const ring = document.querySelector<SVGCircleElement>('[data-testid="wheel-center-ring"]');
           const group = document.querySelector<HTMLElement>('[data-testid="wheel-transform-group"]');
-          if (!button || !ring || !group) {
-            resolve(samples);
+          if (!button || !group) {
+            samples.push({
+              elapsedMs: now - startedAt,
+              hubWidth: 0,
+              hubHeight: 0,
+              hubCenterDelta: Number.POSITIVE_INFINITY,
+              contentCenterDelta: 0,
+              logoWidth: 0,
+              logoHeight: 0,
+              labelWidth: 0,
+              labelHeight: 0,
+              contentGap: 0,
+              hasContent: false,
+              phase: document.querySelector<HTMLElement>('[data-testid="wheel-game-layout"]')?.dataset.wheelPhase ?? "missing",
+              scaleValue: 0,
+              groupScale: 0,
+              hubSizeValue: 0,
+              groupTop: "missing",
+              activeTransitions: [],
+              ringAvailable: false,
+            });
+            if (now - startedAt >= 560) {
+              resolve(samples);
+              return;
+            }
+            requestAnimationFrame(sample);
             return;
           }
 
           const hub = button.getBoundingClientRect();
           const logoRect = logo?.getBoundingClientRect();
           const labelRect = label?.getBoundingClientRect();
-          const ringMatrix = ring.getScreenCTM();
-          if (!ringMatrix) {
-            resolve(samples);
-            return;
-          }
-          const ringCenter = new DOMPoint(
-            ring.cx.baseVal.value,
-            ring.cy.baseVal.value,
-          ).matrixTransform(ringMatrix);
+          const ringMatrix = ring?.getScreenCTM() ?? null;
+          const ringCenter = ring && ringMatrix
+            ? new DOMPoint(
+                ring.cx.baseVal.value,
+                ring.cy.baseVal.value,
+              ).matrixTransform(ringMatrix)
+            : null;
           const hubCenterX = hub.left + hub.width / 2;
           const hubCenterY = hub.top + hub.height / 2;
           const contentCenterY =
@@ -269,7 +293,9 @@ async function armCenterContentZoomOutSampler(page: Page) {
             elapsedMs: now - startedAt,
             hubWidth: hub.width,
             hubHeight: hub.height,
-            hubCenterDelta: Math.hypot(hubCenterX - ringCenter.x, hubCenterY - ringCenter.y),
+            hubCenterDelta: ringCenter
+              ? Math.hypot(hubCenterX - ringCenter.x, hubCenterY - ringCenter.y)
+              : Number.POSITIVE_INFINITY,
             contentCenterDelta: Math.abs(contentCenterY - hubCenterY),
             logoWidth: logoRect?.width ?? 0,
             logoHeight: logoRect?.height ?? 0,
@@ -286,9 +312,10 @@ async function armCenterContentZoomOutSampler(page: Page) {
               const transitionProperty = (animation as CSSTransition).transitionProperty;
               return transitionProperty + ":" + animation.playState;
             }),
+            ringAvailable: Boolean(ring && ringMatrix),
           });
 
-          if (now - startedAt >= 480) {
+          if (now - startedAt >= 560) {
             resolve(samples);
             return;
           }
@@ -506,8 +533,9 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
   });
 
   const zoomOutSamples = await collectCenterContentZoomOutSamples(page);
-  expect(zoomOutSamples.length, JSON.stringify(zoomOutSamples.slice(0, 3))).toBeGreaterThan(20);
+  expect(zoomOutSamples.length, JSON.stringify(zoomOutSamples)).toBeGreaterThan(20);
   expect(zoomOutSamples.every((sample) => sample.phase === "zoomOut")).toBe(true);
+  expect(zoomOutSamples.every((sample) => sample.ringAvailable)).toBe(true);
   expect(zoomOutSamples[0].hubWidth).toBeGreaterThan(90);
   expect(zoomOutSamples[0].scaleValue).toBeGreaterThan(1.4);
   expect(zoomOutSamples[0].groupScale).toBeGreaterThan(1.4);
