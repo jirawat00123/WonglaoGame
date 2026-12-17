@@ -7,3 +7,6 @@ Thumbs.db
 !.vscode/extensions.json
 .idea/
 *.tsbuildinfo
+# Playwright browser-test output
+playwright-report/
+test-results/
