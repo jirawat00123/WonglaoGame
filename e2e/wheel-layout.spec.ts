@@ -23,6 +23,11 @@ type WheelMetrics = {
   buttonPointerEvents: string;
   layoutPointerEvents: string;
   originalIconRadii: number[];
+  groupClassName: string;
+  groupTop: string;
+  visualViewportOffsetTop: number;
+  visualViewportHeight: number;
+  innerHeight: number;
 
 };
 
@@ -93,6 +98,11 @@ async function readWheelMetrics(page: Page) {
       buttonPointerEvents: getComputedStyle(button).pointerEvents,
       layoutPointerEvents: getComputedStyle(layout).pointerEvents,
       originalIconRadii,
+      groupClassName: group.className,
+      groupTop: getComputedStyle(group).top,
+      visualViewportOffsetTop: window.visualViewport?.offsetTop ?? 0,
+      visualViewportHeight: window.visualViewport?.height ?? 0,
+      innerHeight: window.innerHeight,
 
     };
   });
