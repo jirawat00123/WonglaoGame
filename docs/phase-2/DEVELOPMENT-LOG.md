@@ -721,7 +721,7 @@ The owner also explicitly rejected the w-01 condition/action split because “�
 
 **Owner-approved decisions**
 
-1. Use the same 53% scale before spin and after zoom-out; use 78% for winner reveal/result.
+1. Use wheel-centre Y=53% of the Visual Viewport before spin and after zoom-out; use Y=78% during winner reveal/result. These are positions, not scales. Normal scale=1.0; reveal scale=1.4716981132.
 2. Put the wheel, pointer, center control, and separate winner-icon overlay in one transform group. Keep the persistent header and result frame outside it.
 3. Keep the selected category's normal wheel icon at the same equal-radius coordinate as every other icon. Render a second, temporary winner icon in the exposed wedge between the frame and center button.
 4. Put category/title, an optional genuinely distinct condition, full action, and the return hint in one frame. The hint is a small final line in normal flow.
@@ -731,11 +731,11 @@ The owner also explicitly rejected the w-01 condition/action split because “�
 **Implementation on feature/phase-2-sequential-zoom-scale-53-78**
 
 - Created the feature branch from feature/phase-2-winner-spotlight-uat-fix at 414d6ac53c9163b4963cced1f5ac0f3134beeebd. The source branch descends directly from feature/phase-2-centered-wheel-uat-fix and includes its later 13 commits.
-- Added one shared wheel transform group containing the wheel, pointer, center button, and temporary winner icon overlay. The shared normal scale token is 0.53; the result scale is 0.78. The group remains anchored at 50vw / 50dvh.
+- Added one shared wheel transform group containing the wheel, pointer, center button, and temporary winner icon overlay. Normal wheel-centre Y=53% and result Y=78% are independent of transform scale. Normal scale=1.0; result scale=1.4716981132. The Y anchors synchronize to the Visual Viewport.
 - Kept the center button at 62px in the normal wheel and 96px in the result. Its dimensions, brand mark, and reroll label are counter-scaled so their displayed size does not inherit the group enlargement.
 - Restored all six normal wheel icons to their original equal-radius 108-unit positions. Removed the old in-SVG winner-icon relocation and added a temporary separate overlay positioned from the selected segment's final rotation.
 - Moved **แตะที่ว่างเพื่อกลับ** into the bordered result frame after the action. The frame background is 88% opaque.
-- Added a reducer fadeOut phase. The frame and overlay fade while the transform stays at 78%; only after fadeOut ends does zoomOut begin and scale the group to 53%. The shared layout ignores input during both phases.
+- Added a reducer fadeOut phase. The result frame and in-frame hint fade while the wheel stays at Y=78% and scale1.4717. The separate winner overlay remains bright. Only after fadeOut ends does zoomOut begin, returning the group to Y=53% and scale1.0. The shared layout ignores input during both phases.
 - Added reducer regressions for the two-step exit, preserving winner index/rotation/draw history, and rejecting repeated input during fade and zoom-out.
 - Preserved all 72 prompts, the source card content, category order, random selection, draw history, and the one-center-control reroll behavior.
 
@@ -787,8 +787,8 @@ The owner also explicitly rejected the w-01 condition/action split because “�
 
 - The first WebKit installation succeeded using `npx playwright install --with-deps webkit`; the CI log showed WebKit27.2 downloaded successfully in approximately29 seconds. This confirms the WebKit-only CI installation is practical for this repository.
 - Initial Playwright execution reached all three device profiles but stopped on an invalid test assumption: the wheel heading is hidden by the existing full-screen wheel CSS. The test was corrected to wait for the wheel layout's `data-wheel-phase="idle"` state instead of requiring the hidden heading to be visible. This was a test-selector issue, not evidence of a layout failure.
-- The first Quality Checks attempt passed unit tests and reported one Biome formatting difference in the newly tagged result-frame JSX. The JSX was reformatted to Biome's required multiline layout. The latest observed Quality Checks run on commit `a337506c0e0df0507067affaf38bbb8d9e248a38` passed unit tests, Biome, and production build. The later test-only selector correction is committed after that run and is being covered by the newer CI run.
-- WebKit results after correcting the hidden-heading assertion are pending at the time of this log entry. Do not mark browser E2E as passed until the run for the latest branch commit reports success.
+- Historical early Quality Checks runs exposed Biome formatting differences in newly changed JSX and callback indentation. Those formatting-only issues were corrected and subsequent Quality Checks passed Unit Tests, Biome, and Production Build.
+- Initial WebKit failures included a hidden-heading assertion that did not match the full-screen wheel layout, an incorrect icon-centre measurement based on SVG bounding boxes, and timing assumptions that did not wait for the real WebKit transitions. Tests were corrected to wait on the layout phase and use SVG screen matrices; wheel settlement now checks actual `top`, `transform` scale, and active transitions before dispatching the completed phase.
 - A WebKit CI run uses Playwright's WebKit27.2 build, not the native Safari application on the owner's iOS27.3. Physical-device UAT remains mandatory.
 
 **Repository protection**
@@ -838,3 +838,34 @@ This entry supersedes earlier statements that the WebKit E2E run was pending or 
 - No merge or pull request created.
 - `main` remains untouched at `155cd6313af7ca4bb49f735c960a00c694ecbbca`.
 - Existing GitHub Pages deployment workflow/configuration remains unchanged; the WebKit workflow is separate and non-blocking.
+
+---
+
+### Final iPhone viewport / WebKit validation — 2026-12-17
+
+**Additional root cause and correction**
+
+- Intermittent WebKit hub hit-test failures on the iPhone16 Pro viewport were traced to the full-screen `.wheel-result-group.is-visible` overlay retaining `pointer-events:auto`. In some WebKit layouts a result-content `<span>` became the top hit-test element over the transformed hub, even though the HTML button and SVG ring centres differed by less than 1 CSS px.
+- Changed the visible result group to `pointer-events:none`. The result frame remains visible, and blank-area taps continue bubbling to the wheel-game surface handler. The single centre HTML button remains the only interactive hub hit target.
+- Added regression assertions that the visible/fading result group has `pointer-events:none`, `elementFromPoint()` at the hub resolves to the HTML `BUTTON`, and both the SVG-ring centre and button centre hit tests resolve to that same button. These checks run before spin, during result reveal, and after zoom-out.
+- Kept the separate winner overlay bright and visible during frame fade; the result frame and hint fade first, then the shared wheel group translates/scales back. No winner-overlay fade runs ahead of that sequence.
+
+**Final browser and quality verification**
+
+- WebKit Run56 (`49986526414`) passed all three profiles: iPhone15 Pro, iPhone16 Pro, and iPhone17 Pro Max forced to CSS viewport440×956. The run completed unit tests, E2E tests (3 passed), and production build.
+- WebKit Run57 (`49986881083`) and Quality Checks Run184 (`49986881077`) passed on follow-up source head `80dd5b7c152b0bb8e03deefcea29cc807e106511`.
+- After correcting the result-group hit-test layer, WebKit Run61 (`49987057270`) passed WebKit installation, unit tests, all three Playwright E2E device profiles, and production build. Quality Checks Run188 (`49987057217`) passed Unit Tests, Biome, and production build on source head `93811d3b6dc0ec11e8583c2a06fd3380caa65cc1`.
+- Measured stable normal-state wheel geometry from WebKit Run56/Run61:
+  - iPhone15 Pro emulation (393×659): visible rim **298.67px** (76.0vw), centre Y≈**53.0%**, scale **1.0**, no active wheel transitions after idle.
+  - iPhone16 Pro emulation (402×681): visible rim **303.99px** (75.62vw; the approved 304px short-viewport cap applies), centre Y≈**53.0%**, scale **1.0**, no active wheel transitions after idle.
+  - iPhone17 Pro Max emulation (440×956): visible rim **334.39px** (76.0vw), centre Y≈**53.0%**, scale **1.0**, no active wheel transitions after idle.
+- In reveal state all three profiles reached centre Y≈**78.0%** and scale **1.4717**. The centre button remained the top hit target, was at least52×52px, and its centre stayed within1 CSS px of the SVG ring. The original six icon anchor radii matched before spin and after zoom-out.
+- WebKit-only installation was practical. The workflow caches `~/.cache/ms-playwright`; subsequent runs report a cache hit and install WebKit only. The separate workflow runs unit tests, browser tests, and production build; it has no dependency on the GitHub Pages deployment workflow.
+- Playwright WebKit is a WebKit browser build, not the native Safari application on iPhone/iOS27.3. It provides automated regression coverage but does not replace the owner's physical iPhone17 Pro Max (CSS width440px) and Desktop visual UAT.
+
+**Repository state**
+
+- Changes remain on `feature/phase-2-ios-safari-wheel-fix`. No PR was opened and no merge performed.
+- `main` remains `155cd6313af7ca4bb49f735c960a00c694ecbbca`.
+- No GitHub Pages deployment workflow/configuration was modified.
+- Owner visual UAT is still outstanding: compare normal wheel diameter/icon locations before spin versus after zoom-out on the physical iPhone17 Pro Max running iOS27.3, then verify Desktop. Do not merge until the owner approves UAT.
