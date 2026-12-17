@@ -742,6 +742,6 @@ The owner also explicitly rejected the w-01 condition/action split because â€œà¹
 **Verification and remaining UAT**
 
 - Updated PHASE-2-SPEC.md with the owner-confirmed Section 19 acceptance requirements.
-- Code and documentation have been prepared for commit; CI verification is pending.
+- The implementation is committed on this feature branch (implementation commit 1775f0a, followed by Biome-formatting commits 5eb4def and e18a32d). CI verification against the final source head is still pending.
 - The screenshot comparison of the normal wheel before spin versus after zoom-out, plus iPhone 390px and Desktop visual UAT, must still be performed by the owner. No visual pass is claimed.
 - main remains at 155cd6313af7ca4bb49f735c960a00c694ecbbca. No PR or merge is created by this change.
