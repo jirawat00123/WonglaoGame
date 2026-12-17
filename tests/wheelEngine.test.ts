@@ -229,3 +229,14 @@ test("the six Group categories retain all 72 cards and identify each longest pro
     { category: "wildcard", id: "w-01", length: 95 },
   ]);
 });
+
+test("prompt wrapping preserves multiple numeric sequences in source order", () => {
+  const prompt = "นับ 12-13-14 แล้วพูด 1-2-3 ก่อนหยุด";
+  const parts = splitPromptTextForWrapping(prompt);
+
+  assert.equal(parts.map((part) => part.text).join(""), prompt);
+  assert.deepEqual(
+    parts.filter((part) => part.keepTogether).map((part) => part.text),
+    ["12-13-14", "1-2-3"],
+  );
+});
