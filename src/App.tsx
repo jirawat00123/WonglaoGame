@@ -599,8 +599,7 @@ function WheelGameScreen({
           group?.getAnimations().filter((animation) => {
             const property = (animation as CSSTransition).transitionProperty;
             return (
-              (property === "top" || property === "transform") &&
-              animation.playState !== "finished"
+              (property === "top" || property === "transform") && animation.playState !== "finished"
             );
           }) ?? [];
 
