@@ -543,9 +543,10 @@ function WheelGameScreen({
     const fallbackDelay: Partial<Record<WheelPhase, number>> = {
       spinning: 5_200,
       flashing: 720,
-      zoomIn: 650,
+      // Allow extra headroom for WebKit's delayed first frame on compact iPhone viewports.
+      zoomIn: 900,
       fadeOut: 260,
-      zoomOut: 650,
+      zoomOut: 900,
     };
     const delay = fallbackDelay[game.phase];
     if (delay === undefined) return;
