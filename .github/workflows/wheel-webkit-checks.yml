@@ -1,0 +1,42 @@
+name: Wheel WebKit Checks
+
+on:
+  push:
+    branches:
+      - "feature/phase-2-ios-safari-wheel-fix"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  webkit:
+    name: Build and iPhone WebKit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.16.0"
+
+      - name: Install project dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Install WebKit only
+        run: npx playwright install --with-deps webkit
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Run iPhone WebKit layout and touch tests
+        run: npm run test:e2e
+
+      - name: Build application
+        run: npm run build
