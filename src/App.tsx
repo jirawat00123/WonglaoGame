@@ -407,6 +407,36 @@ function WheelGameScreen({
     transform: boolean;
   } | null>(null);
   const [resultFontSize, setResultFontSize] = useState(64);
+  useEffect(() => {
+    const syncWheelViewportAnchors = () => {
+      const viewport = window.visualViewport;
+      const viewportHeight = viewport?.height ?? window.innerHeight;
+      const viewportOffsetTop = viewport?.offsetTop ?? 0;
+
+      document.documentElement.style.setProperty(
+        "--wheel-center-normal-y",
+        `${viewportOffsetTop + viewportHeight * 0.53}px`,
+      );
+      document.documentElement.style.setProperty(
+        "--wheel-center-result-y",
+        `${viewportOffsetTop + viewportHeight * 0.78}px`,
+      );
+    };
+
+    const viewport = window.visualViewport;
+    syncWheelViewportAnchors();
+    viewport?.addEventListener("resize", syncWheelViewportAnchors);
+    viewport?.addEventListener("scroll", syncWheelViewportAnchors);
+    window.addEventListener("resize", syncWheelViewportAnchors);
+
+    return () => {
+      viewport?.removeEventListener("resize", syncWheelViewportAnchors);
+      viewport?.removeEventListener("scroll", syncWheelViewportAnchors);
+      window.removeEventListener("resize", syncWheelViewportAnchors);
+      document.documentElement.style.removeProperty("--wheel-center-normal-y");
+      document.documentElement.style.removeProperty("--wheel-center-result-y");
+    };
+  }, []);
 
   const isAnimating =
     game.phase === "spinning" ||
