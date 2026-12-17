@@ -185,6 +185,14 @@ test("all 72 cards preserve their original prompt and have structured result lay
       assert.ok(card.prompt.includes(presentation.action));
       if (presentation.condition) {
         assert.ok(card.prompt.includes(presentation.condition));
+        const compactPrompt = card.prompt.replace(/\s+/g, "");
+        const compactCondition = presentation.condition.replace(/\s+/g, "");
+        const compactAction = presentation.action.replace(/\s+/g, "");
+        assert.ok(
+          compactPrompt === compactCondition + compactAction ||
+            compactPrompt === compactAction + compactCondition,
+          `Card ${card.id} must preserve the complete original prompt across its condition and action layers.`,
+        );
         conditionCount += 1;
       }
     }

@@ -575,3 +575,16 @@ The actual rendered font size for w-01 depends on the browser Thai font metrics 
 **Next verification**
 
 - Re-run Unit Tests, Biome, and the production build after the specificity correction. Physical-device visual UAT remains outstanding.
+
+
+**Run 84 — final CSS cascade verification**
+
+- Commit: `8c80d5aa8c5b690b479d1bc9760c5faab8907638`.
+- Unit Tests: 12/12 passed.
+- Biome: passed across 12 files with zero warnings. The remaining specificity warning was resolved by bringing the final game-layout override to the same specificity as the earlier component-scoped rule, so the intended 64% vertical anchor takes effect.
+- TypeScript and Vite production build: passed.
+
+**Card layer integrity refinement**
+
+- Card `v-10` retains its source colon at the end of the action line, allowing the displayed action and condition to reproduce the original sentence without losing punctuation.
+- The data regression test now checks that the full original prompt can be reconstructed from both structured text layers (in either order, ignoring whitespace only). This is stricter than checking that each layer is merely a substring.
