@@ -163,6 +163,7 @@ type CenterContentSample = {
   hasContent: boolean;
   phase: string;
   scaleValue: number;
+  groupScale: number;
   hubSizeValue: number;
   groupTop: string;
   activeTransitions: string[];
@@ -263,6 +264,7 @@ async function armCenterContentZoomOutSampler(page: Page) {
             hasContent: Boolean(logo && label),
             phase: document.querySelector<HTMLElement>('[data-testid="wheel-game-layout"]')?.dataset.wheelPhase ?? "missing",
             scaleValue: Number.parseFloat(groupStyle.getPropertyValue("--wheel-transform-scale")),
+            groupScale: Math.hypot(groupMatrix.a, groupMatrix.b),
             hubSizeValue: Number.parseFloat(groupStyle.getPropertyValue("--wheel-hub-size")),
             groupTop: groupStyle.top,
             activeTransitions: group.getAnimations().map((animation) => {
@@ -489,11 +491,16 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
   });
 
   const zoomOutSamples = await collectCenterContentZoomOutSamples(page);
-  expect(zoomOutSamples.length).toBeGreaterThan(20);
+  expect(zoomOutSamples.length, JSON.stringify(zoomOutSamples.slice(0, 3))).toBeGreaterThan(20);
+  expect(zoomOutSamples.every((sample) => sample.phase === "zoomOut")).toBe(true);
   expect(zoomOutSamples[0].hubWidth).toBeGreaterThan(90);
+  expect(zoomOutSamples[0].scaleValue).toBeGreaterThan(1.4);
+  expect(zoomOutSamples[0].groupScale).toBeGreaterThan(1.4);
   const lastZoomOutSample = zoomOutSamples[zoomOutSamples.length - 1];
   expect(lastZoomOutSample.hubWidth).toBeLessThan(67);
   expect(lastZoomOutSample.hubWidth).toBeGreaterThan(61);
+  expect(lastZoomOutSample.scaleValue).toBeLessThan(1.05);
+  expect(lastZoomOutSample.groupScale).toBeLessThan(1.05);
 
   for (let index = 0; index < zoomOutSamples.length; index += 1) {
     const sample = zoomOutSamples[index];
