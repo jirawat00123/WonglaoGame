@@ -745,3 +745,55 @@ The owner also explicitly rejected the w-01 condition/action split because “�
 - The implementation is committed on this feature branch (implementation commit 1775f0a, followed by Biome-formatting commits 5eb4def and e18a32d). CI verification against the final source head is still pending.
 - The screenshot comparison of the normal wheel before spin versus after zoom-out, plus iPhone 390px and Desktop visual UAT, must still be performed by the owner. No visual pass is claimed.
 - main remains at 155cd6313af7ca4bb49f735c960a00c694ecbbca. No PR or merge is created by this change.
+
+---
+
+### Owner UAT correction — iPhone Safari wheel geometry and shared centre button — 2026-12-17
+
+**Owner-confirmed requirements**
+
+- The values 53% and 78% represent the wheel centre's vertical position relative to viewport height, not transform scale.
+- Normal state before spin and after zoom-out: centre Y=53%; reveal/result: centre Y=78%.
+- Normal wheel visible outer diameter must match the accepted 10:44 reference at 76vw (296.4px at390px width;334.4px at440px width).
+- Keep the reveal zoom ratio from the previous bright-winner composition, but make translation and zoom independent.
+- Replace the separate centre anchor/button positioning with one absolute HTML button that is both the visible hub control and touch target. Alignment with the SVG centre ring must be ≤1 CSS px; hit target at least52×52px.
+- Keep the selected wheel icon at its original equal-radius coordinate. Render a second 44px winner overlay centred in the exposed wedge with ≥8px clearances from both the frame and hub, shrinking the overlay before allowing overlap.
+- Add Playwright WebKit E2E tests for iPhone15 Pro, iPhone16 Pro, and the owner's iPhone17 Pro Max CSS viewport440×956. The owner will perform final physical-device testing on iOS27.3.
+
+**Historical CSS comparison and wheel-size root cause**
+
+- The older branches used mobile diameter caps of344px (and304px on short viewports) and a420px Desktop cap. Those historical CSS values do not correspond to the owner's measured 296px reference at390px; therefore the accepted screenshot measurement (76vw) is used as the visual acceptance value for this correction.
+- The previous normal-size regression came from sizing a virtual canvas as `(100vw - 32px) / 0.53` and then applying the same0.53 transform. That multiplication cancelled out the intended normal scale and produced a nearly full-width wheel (about358px at390px, instead of the accepted296px).
+- New CSS defines the visible outer-rim diameter separately from the square SVG viewport and compensates for the outer circle's 348/360 viewBox ratio. Normal displayed diameter is76vw (with the existing Desktop420px and short-height304px caps).
+
+**Implementation on `feature/phase-2-ios-safari-wheel-fix`**
+
+- Created the branch from the previous approved implementation head `65cc9883ddb0074d2fde022e6667062d6df2e72d`. All changes remain isolated from `main`.
+- Separated vertical anchoring from transform scale:
+  - `--wheel-center-normal-y:53dvh`.
+  - `--wheel-center-result-y:78dvh`.
+  - normal transform scale1.0.
+  - result transform scale1.4716981132, preserving the previous result-to-normal zoom ratio without reusing the Y percentages as scale.
+- Set the complete visible normal outer rim to76vw, which evaluates to296.4px at390px and334.4px at440px. A separate desktop cap remains420px; short viewports use a304px cap.
+- Removed the extra centre-anchor wrapper from JSX. The single HTML `button.wheel-center-control` is now positioned directly at50%/50% in the shared transform group and supplies both visible rendering and touch handling. Its 52px minimum hit dimensions are counter-scaled with the parent group.
+- Added test selectors for the layout phase, transform group, SVG hub ring, outer rim, HTML centre button, original category icons, winner overlay, and result frame.
+- Kept the original category icon coordinate at radius108. The temporary result overlay is positioned at radius99 (between the SVG hub radius31 and winner wedge outer radius166), renders44px, follows the shared transform, and ignores pointer events.
+- Kept hidden/decorative pointer and visual layers non-interactive; the layout continues to lock all input during fadeOut and zoomOut.
+- Added `playwright.config.ts` and `e2e/wheel-layout.spec.ts` with WebKit profiles for iPhone15 Pro, iPhone16 Pro, and iPhone17 Pro Max forced to440×956. Assertions cover centre alignment, hit test, touch target, centre Y, normal rim size, result zoom ratio, star clearances, original icon coordinate stability, sequential result fade and zoom-out, and input locking.
+- Added `@playwright/test`1.66.0 and the `test:e2e` npm script; ignored Playwright output folders in `.gitignore`.
+- Added a separate `.github/workflows/wheel-webkit-checks.yml` workflow that installs WebKit only and runs unit tests, browser tests, and production build. The existing quality workflow was not replaced; no deployment workflow or GitHub Pages configuration was modified. The new workflow is not configured as a required dependency of a deployment job.
+
+**Automated verification chronology and corrections**
+
+- The first WebKit installation succeeded using `npx playwright install --with-deps webkit`; the CI log showed WebKit27.2 downloaded successfully in approximately29 seconds. This confirms the WebKit-only CI installation is practical for this repository.
+- Initial Playwright execution reached all three device profiles but stopped on an invalid test assumption: the wheel heading is hidden by the existing full-screen wheel CSS. The test was corrected to wait for the wheel layout's `data-wheel-phase="idle"` state instead of requiring the hidden heading to be visible. This was a test-selector issue, not evidence of a layout failure.
+- The first Quality Checks attempt passed unit tests and reported one Biome formatting difference in the newly tagged result-frame JSX. The JSX was reformatted to Biome's required multiline layout. The latest observed Quality Checks run on commit `a337506c0e0df0507067affaf38bbb8d9e248a38` passed unit tests, Biome, and production build. The later test-only selector correction is committed after that run and is being covered by the newer CI run.
+- WebKit results after correcting the hidden-heading assertion are pending at the time of this log entry. Do not mark browser E2E as passed until the run for the latest branch commit reports success.
+- A WebKit CI run uses Playwright's WebKit27.2 build, not the native Safari application on the owner's iOS27.3. Physical-device UAT remains mandatory.
+
+**Repository protection**
+
+- Work is on `feature/phase-2-ios-safari-wheel-fix`; no merge or Pull Request has been created.
+- `main` remains `155cd6313af7ca4bb49f735c960a00c694ecbbca`.
+- No GitHub Pages deployment workflow/configuration was changed.
+- The feature branch has not been approved for merge. Final owner UAT is required on the physical iPhone17 Pro Max (iOS27.3, CSS width440px) and Desktop.
