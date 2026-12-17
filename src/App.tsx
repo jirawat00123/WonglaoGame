@@ -778,7 +778,7 @@ function WheelGameScreen({
           {showWinnerIcon && winnerCategory && (
             <div
               aria-hidden="true"
-              className={`wheel-winner-icon-layer${game.phase === "fadeOut" ? " is-fading" : ""}`}
+              className="wheel-winner-icon-layer"
               data-testid="wheel-winner-icon-overlay"
               data-category-index={game.winnerIndex}
               style={{
