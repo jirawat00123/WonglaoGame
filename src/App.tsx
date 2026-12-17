@@ -569,6 +569,7 @@ function WheelGameScreen({
     let disposed = false;
     let animationFrame = 0;
     let lastReport = "";
+    const resultPhase = game.phase;
 
     const updateResultCardBounds = () => {
       const header = document.querySelector<HTMLElement>(".wheel-site-header");
@@ -705,6 +706,8 @@ function WheelGameScreen({
         "|" +
         fits +
         "|" +
+        resultPhase +
+        "|" +
         layout.dataset.resultCardSafeBottom;
       if (report !== lastReport) {
         console.info(
@@ -736,20 +739,11 @@ function WheelGameScreen({
       window.cancelAnimationFrame(animationFrame);
       animationFrame = window.requestAnimationFrame(fitPrompt);
     };
-    const observer =
-      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(scheduleFit);
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(scheduleFit);
     const winnerIcon = layout.querySelector<HTMLElement>(".wheel-winner-icon-layer");
     const centerButton = layout.querySelector<HTMLElement>(".wheel-center-control");
     const header = document.querySelector<HTMLElement>(".wheel-site-header");
-    for (const element of [
-      resultGroup,
-      card,
-      content,
-      prompt,
-      winnerIcon,
-      centerButton,
-      header,
-    ]) {
+    for (const element of [resultGroup, card, content, prompt, winnerIcon, centerButton, header]) {
       if (element) observer?.observe(element);
     }
 
