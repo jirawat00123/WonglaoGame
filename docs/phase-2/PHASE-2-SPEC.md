@@ -458,3 +458,62 @@ This revision supersedes earlier result-card, zoom-out, wheel-clipping, and game
 - [ ] Oversized wheel is clipped only at the viewport edge, not at the inner game layout.
 - [ ] The six longest original prompts and card `w-08` are checked at 390px. Any card still overflowing at 32px must be reported to the owner before further design changes.
 - [ ] Unit Tests, Biome, and TypeScript/Vite build pass. Owner-device iPhone and Desktop UAT remains required.
+
+
+
+---
+
+## 17. Owner-confirmed centered-wheel and result-layout UAT revision — 2026-12-17
+
+This owner-confirmed revision supersedes any conflicting visual/header/hint positioning introduced by Section 16. It does not supersede the protected randomization, wheel-category, card-data, or single-center-control behavior.
+
+### 17.1 Locked game header
+
+- Use the same Wonglao brand control as the approved Home header: the Wonglao logo/mark and the wordmark **Wonglao / GAME**.
+- On the wheel screen, the header contains only this brand control. Hide the Home tagline.
+- Do not show a Back arrow, a Rules button, a 1Z-only tile, the `1ZWonglaoGame` title, or the `GROUP ROULETTE` subtitle.
+- Tapping the Wonglao logo/wordmark returns to Home when no wheel animation is active.
+- Rules remain available from Home only.
+- All visible header and control styling uses the warm walnut/brown, whisky-amber, gold, and cream palette. Do not use navy, violet, or blue.
+
+### 17.2 True viewport center anchor
+
+- The wheel center is anchored at **50% of the actual viewport height** and 50% of its width, using viewport coordinates rather than the content area below the header.
+- Keep this exact anchor during idle, spin, winner flash, zoom-in, result display, reroll, and zoom-out. Do not move the wheel center toward the bottom as part of the reveal.
+- Apply wheel zoom around the fixed center anchor. The wheel and its rim may extend beyond the viewport; the viewport is the clipping boundary.
+- The center hub remains on the same 50% viewport anchor and must not scale with the oversized wheel.
+
+### 17.3 Result frame and text hierarchy
+
+- Place the result frame above the center hub, with a clear physical gap. Do not let the frame cover or collide with the hub.
+- Frame height is content-driven. No fixed 800px height or oversized empty area is permitted.
+- Inside the frame, render in this order: category/title, optional condition/context, then the main action.
+- The category is visually smaller than the main action. Keep these as separate blocks with deliberate spacing; never overlap or layer one text over another.
+- The return hint **แตะที่ว่างเพื่อกลับ** is a separate row immediately below the frame and outside its border. It must not overlap the card, text, hub, or wheel decoration.
+- All text must remain fully visible. No clipping, ellipses, truncation, hidden overflow, or inner scroll area.
+- Main action font size is capped at 64px and may step down to a hard minimum of 32px. Never reduce below 32px.
+- When a card does not fit at 32px, first adjust available layout space, internal padding, and spacing without reducing the font below 32px or altering card wording. If it still does not fit, stop and report the card ID and its full title, optional condition, and action to the owner for a decision.
+- The frame is limited to a maximum width of 430px on Desktop and retains a 24px nominal side gutter on the 390px iPhone UAT viewport.
+
+### 17.4 Center hub and pointer visibility
+
+- During result display, the center hub remains visible and is the only spin/reroll control. Use an approximately 92px diameter result-state hub (within the approved 88–96px range), sized so the 1Z mark and **หมุนอีกครั้ง** label remain legible and inside the circle.
+- The hub remains tappable throughout the stable result state. Tapping it starts the next spin immediately.
+- Render exactly one **หมุนอีกครั้ง** label. Do not apply duplicate text shadows or stacked effects that make the label appear doubled.
+- The pointer is visible during a spin, including a reroll from the zoomed result state. Hide it throughout the winner reveal/result/zoom-out display, then show it again after returning to the normal wheel state.
+- Preserve the existing single-center-control interaction and ignore repeated taps during active animation.
+
+### 17.5 UAT acceptance
+
+- [ ] The wheel header shows only the Wonglao logo/mark and **Wonglao / GAME**, with no tagline, Back, Rules, 1Z tile, or GROUP ROULETTE subtitle.
+- [ ] Wheel center remains exactly at 50% viewport height and width through all animation and result states.
+- [ ] Result frame is above the 92px hub with a clear gap and no overlap.
+- [ ] Frame height follows content; it has no fixed 800px height or excessive empty area.
+- [ ] Title, optional condition, and action appear as separate rows in the approved order.
+- [ ] Hint appears as a separate row below and outside the frame.
+- [ ] Main action remains between 32px and 64px. If 32px still cannot fit, the owner receives the full card text and no truncation occurs.
+- [ ] Center hub remains visible and tappable during result, contains one clear reroll label, and does not scale with the zoomed wheel.
+- [ ] Pointer is visible while spinning (including reroll) and hidden during reveal/result/zoom-out.
+- [ ] iPhone 390px and Desktop are checked by the owner. Desktop result frame maximum width is 430px.
+- [ ] Existing wheel categories, order, icons, card prompts, draw history, randomization, and single-center-control behavior are unchanged.
+- [ ] Unit Tests, Biome, and TypeScript/Vite production build pass. CI success is not a substitute for owner-device visual UAT.
