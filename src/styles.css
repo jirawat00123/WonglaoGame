@@ -1400,7 +1400,8 @@ body.wheel-screen-active {
 .page-shell.page-shell-wheel .wheel-game .wheel-game-layout {
   --wheel-normal-scale: 0.53;
   --wheel-visible-diameter: min(76vw, 344px, calc(100dvh - 32px));
-  --wheel-base-diameter: calc(var(--wheel-visible-diameter) / var(--wheel-normal-scale));
+  /* 0.512333 = normal scale 0.53 × the SVG outer-rim ratio 348/360. */
+  --wheel-base-diameter: calc(var(--wheel-visible-diameter) / 0.5123333333);
   --wheel-center-normal-y: 53dvh;
   --wheel-center-result-y: 78dvh;
   --wheel-scale-normal: var(--wheel-normal-scale);
