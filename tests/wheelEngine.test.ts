@@ -261,4 +261,3 @@ test("prompt wrapping preserves multiple numeric sequences in source order", () 
     ["12-13-14", "1-2-3"],
   );
 });
-

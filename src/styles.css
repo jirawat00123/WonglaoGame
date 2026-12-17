@@ -1703,7 +1703,6 @@ body.wheel-screen-active {
   }
 }
 
-
 /* Phase 2 UAT — reference-matched winner card and wheel viewport */
 html.wheel-screen-active,
 body.wheel-screen-active {
@@ -1944,7 +1943,13 @@ body.wheel-screen-active {
   transform: translate(-50%, -50%);
   border: 3px solid #f8d995;
   border-radius: 50%;
-  background: radial-gradient(circle at 32% 24%, #fff0ba 0%, #f3cc7a 43%, #d99d48 78%, #a96f32 100%);
+  background: radial-gradient(
+    circle at 32% 24%,
+    #fff0ba 0%,
+    #f3cc7a 43%,
+    #d99d48 78%,
+    #a96f32 100%
+  );
   color: #302217;
   box-shadow:
     0 7px 18px rgb(0 0 0 / 42%),
