@@ -926,3 +926,10 @@ This entry supersedes earlier statements that the WebKit E2E run was pending or 
 - The resulting iPhone 17 Pro Max WebKit samples showed the hub shrinking from approximately 95.98px to 62px over the transition. The logo stayed around 24.99–25px, the label around 73.88–73.97px, and the vertical gap around 2.98–3.00px. Hub/ring centre deviation stayed below 0.20px in the inspected samples.
 - WebKit emitted roughly 9–10 samples across the full 560ms interval in these CI profiles rather than the 20+ samples assumed by the test. It also emitted one trailing sample after the layout had entered `idle`; that sample correctly showed the result logo/label removed.
 - Updated the regression test to validate every sample whose phase is `zoomOut`, require at least six observations including the start and end (≥500ms), verify stable content geometry, smooth hub shrink, and separately assert the trailing idle sample no longer contains the result content. This avoids misclassifying a correct transition as a failure because the emulated browser does not deliver 60 animation frames per second.
+
+
+**Controller-side sampling update — 2026-12-17**
+
+- RAF-driven sampling in the emulated WebKit CI was highly variable: some profiles delivered only one callback for a 560ms window, while others delivered 5–10. The recorded geometry still showed the logo/text size compensation behaving correctly, but frame-count assertions could not be reliable.
+- Replaced the E2E frame collector with Playwright-controller polling at approximately 40ms intervals while the layout is in `zoomOut`, continuing through the idle state. The sampler reads the rendered button, logo, label, ring, custom scale and active transitions without depending on browser RAF cadence.
+- The test still requires at least six samples during zoomOut, samples spanning at least500ms, hub shrink from96px to62px, constant logo/label/gap geometry, center alignment, and result content removal in idle.

@@ -177,37 +177,38 @@ async function readCenterContentMetrics(page: Page): Promise<CenterContentSample
     const label = button?.querySelector<HTMLElement>(".wheel-center-content > span:last-child");
     const ring = document.querySelector<SVGCircleElement>('[data-testid="wheel-center-ring"]');
     const group = document.querySelector<HTMLElement>('[data-testid="wheel-transform-group"]');
-    if (!button || !logo || !label || !ring || !group) {
-      throw new Error("Wheel center content or transform group is missing");
+    if (!button || !ring || !group) {
+      throw new Error("Wheel center button, ring, or transform group is missing");
     }
 
     const groupStyle = getComputedStyle(group);
     const groupMatrix = new DOMMatrixReadOnly(groupStyle.transform);
     const hub = button.getBoundingClientRect();
-    const logoRect = logo.getBoundingClientRect();
-    const labelRect = label.getBoundingClientRect();
+    const logoRect = logo?.getBoundingClientRect();
+    const labelRect = label?.getBoundingClientRect();
     const ringMatrix = ring.getScreenCTM();
-    if (!ringMatrix) throw new Error("Wheel centre ring has no screen transform matrix");
-    const ringCenter = new DOMPoint(
-      ring.cx.baseVal.value,
-      ring.cy.baseVal.value,
-    ).matrixTransform(ringMatrix);
+    const ringCenter = ringMatrix
+      ? new DOMPoint(ring.cx.baseVal.value, ring.cy.baseVal.value).matrixTransform(ringMatrix)
+      : null;
     const hubCenterX = hub.left + hub.width / 2;
     const hubCenterY = hub.top + hub.height / 2;
-    const contentCenterY = (logoRect.top + labelRect.bottom) / 2;
+    const contentCenterY =
+      logoRect && labelRect ? (logoRect.top + labelRect.bottom) / 2 : hubCenterY;
 
     return {
       elapsedMs: 0,
       hubWidth: hub.width,
       hubHeight: hub.height,
-      hubCenterDelta: Math.hypot(hubCenterX - ringCenter.x, hubCenterY - ringCenter.y),
+      hubCenterDelta: ringCenter
+        ? Math.hypot(hubCenterX - ringCenter.x, hubCenterY - ringCenter.y)
+        : Number.POSITIVE_INFINITY,
       contentCenterDelta: Math.abs(contentCenterY - hubCenterY),
-      logoWidth: logoRect.width,
-      logoHeight: logoRect.height,
-      labelWidth: labelRect.width,
-      labelHeight: labelRect.height,
-      contentGap: labelRect.top - logoRect.bottom,
-      hasContent: true,
+      logoWidth: logoRect?.width ?? 0,
+      logoHeight: logoRect?.height ?? 0,
+      labelWidth: labelRect?.width ?? 0,
+      labelHeight: labelRect?.height ?? 0,
+      contentGap: logoRect && labelRect ? labelRect.top - logoRect.bottom : 0,
+      hasContent: Boolean(logo && label),
       phase: document.querySelector<HTMLElement>('[data-testid="wheel-game-layout"]')?.dataset.wheelPhase ?? "missing",
       scaleValue: Number.parseFloat(groupStyle.getPropertyValue("--wheel-transform-scale")),
       groupScale: Math.hypot(groupMatrix.a, groupMatrix.b),
@@ -222,126 +223,19 @@ async function readCenterContentMetrics(page: Page): Promise<CenterContentSample
   });
 }
 
-async function armCenterContentZoomOutSampler(page: Page) {
-  await page.evaluate(() => {
-    const layout = document.querySelector<HTMLElement>('[data-testid="wheel-game-layout"]');
-    if (!layout) throw new Error("Wheel game layout is missing");
+async function sampleCenterContentDuringZoomOut(page: Page): Promise<CenterContentSample[]> {
+  const layout = page.getByTestId("wheel-game-layout");
+  await expect(layout).toHaveAttribute("data-wheel-phase", "zoomOut", { timeout: 5_000 });
 
-    const samplingWindow = window as Window & {
-      __wheelCenterZoomOutSamples?: Promise<CenterContentSample[]>;
-    };
-    samplingWindow.__wheelCenterZoomOutSamples = new Promise((resolve) => {
-      const observer = new MutationObserver(() => {
-        if (layout.dataset.wheelPhase !== "zoomOut") return;
-        observer.disconnect();
-
-        const samples: CenterContentSample[] = [];
-        const startedAt = performance.now();
-        const sample = (now: number) => {
-          const button = document.querySelector<HTMLButtonElement>('[data-testid="wheel-center-control"]');
-          const logo = button?.querySelector<SVGElement>(".wheel-center-content .brand-mark");
-          const label = button?.querySelector<HTMLElement>(".wheel-center-content > span:last-child");
-          const ring = document.querySelector<SVGCircleElement>('[data-testid="wheel-center-ring"]');
-          const group = document.querySelector<HTMLElement>('[data-testid="wheel-transform-group"]');
-          if (!button || !group) {
-            samples.push({
-              elapsedMs: now - startedAt,
-              hubWidth: 0,
-              hubHeight: 0,
-              hubCenterDelta: Number.POSITIVE_INFINITY,
-              contentCenterDelta: 0,
-              logoWidth: 0,
-              logoHeight: 0,
-              labelWidth: 0,
-              labelHeight: 0,
-              contentGap: 0,
-              hasContent: false,
-              phase: document.querySelector<HTMLElement>('[data-testid="wheel-game-layout"]')?.dataset.wheelPhase ?? "missing",
-              scaleValue: 0,
-              groupScale: 0,
-              hubSizeValue: 0,
-              groupTop: "missing",
-              activeTransitions: [],
-              ringAvailable: false,
-            });
-            if (now - startedAt >= 560) {
-              resolve(samples);
-              return;
-            }
-            requestAnimationFrame(sample);
-            return;
-          }
-
-          const hub = button.getBoundingClientRect();
-          const logoRect = logo?.getBoundingClientRect();
-          const labelRect = label?.getBoundingClientRect();
-          const ringMatrix = ring?.getScreenCTM() ?? null;
-          const ringCenter = ring && ringMatrix
-            ? new DOMPoint(
-                ring.cx.baseVal.value,
-                ring.cy.baseVal.value,
-              ).matrixTransform(ringMatrix)
-            : null;
-          const hubCenterX = hub.left + hub.width / 2;
-          const hubCenterY = hub.top + hub.height / 2;
-          const contentCenterY =
-            logoRect && labelRect ? (logoRect.top + labelRect.bottom) / 2 : hubCenterY;
-          const groupStyle = getComputedStyle(group);
-          const groupMatrix = new DOMMatrixReadOnly(groupStyle.transform);
-
-          samples.push({
-            elapsedMs: now - startedAt,
-            hubWidth: hub.width,
-            hubHeight: hub.height,
-            hubCenterDelta: ringCenter
-              ? Math.hypot(hubCenterX - ringCenter.x, hubCenterY - ringCenter.y)
-              : Number.POSITIVE_INFINITY,
-            contentCenterDelta: Math.abs(contentCenterY - hubCenterY),
-            logoWidth: logoRect?.width ?? 0,
-            logoHeight: logoRect?.height ?? 0,
-            labelWidth: labelRect?.width ?? 0,
-            labelHeight: labelRect?.height ?? 0,
-            contentGap: logoRect && labelRect ? labelRect.top - logoRect.bottom : 0,
-            hasContent: Boolean(logo && label),
-            phase: document.querySelector<HTMLElement>('[data-testid="wheel-game-layout"]')?.dataset.wheelPhase ?? "missing",
-            scaleValue: Number.parseFloat(groupStyle.getPropertyValue("--wheel-transform-scale")),
-            groupScale: Math.hypot(groupMatrix.a, groupMatrix.b),
-            hubSizeValue: Number.parseFloat(groupStyle.getPropertyValue("--wheel-hub-size")),
-            groupTop: groupStyle.top,
-            activeTransitions: group.getAnimations().map((animation) => {
-              const transitionProperty = (animation as CSSTransition).transitionProperty;
-              return transitionProperty + ":" + animation.playState;
-            }),
-            ringAvailable: Boolean(ring && ringMatrix),
-          });
-
-          if (now - startedAt >= 560) {
-            resolve(samples);
-            return;
-          }
-          requestAnimationFrame(sample);
-        };
-
-        requestAnimationFrame(sample);
-      });
-
-      observer.observe(layout, { attributes: true, attributeFilter: ["data-wheel-phase"] });
-    });
-  });
-}
-
-async function collectCenterContentZoomOutSamples(page: Page): Promise<CenterContentSample[]> {
-  return page.evaluate(async () => {
-    const samplingWindow = window as Window & {
-      __wheelCenterZoomOutSamples?: Promise<CenterContentSample[]>;
-    };
-    if (!samplingWindow.__wheelCenterZoomOutSamples) {
-      throw new Error("Center content zoom-out sampler was not armed");
-    }
-    const samples = await samplingWindow.__wheelCenterZoomOutSamples;
-    delete samplingWindow.__wheelCenterZoomOutSamples;
-    return samples;
-  });
+  const samples: CenterContentSample[] = [];
+  const startedAt = Date.now();
+  // Poll from the Playwright controller to avoid relying on throttled WebKit RAF delivery.
+  while (Date.now() - startedAt <= 700) {
+    const metrics = await readCenterContentMetrics(page);
+    samples.push({ ...metrics, elapsedMs: Date.now() - startedAt });
+    await page.waitForTimeout(40);
+  }
+  return samples;
 }
 
 async function readWinnerClearances(page: Page) {
@@ -482,8 +376,8 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
   }, blankTap);
   expect(blankTapIsClear).toBe(true);
 
-  // Arm frame sampling before the result fade can finish and trigger zoom-out.
-  await armCenterContentZoomOutSampler(page);
+  // Start controller-side polling before dismissing the result.
+  const zoomOutSampling = sampleCenterContentDuringZoomOut(page);
 
   // The frame fades while the wheel is still at the reveal position.
   const fadeStartedAt = Date.now();
@@ -532,16 +426,13 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
     timeout: 5_000,
   });
 
-  const zoomOutSamples = await collectCenterContentZoomOutSamples(page);
+  const zoomOutSamples = await zoomOutSampling;
   const transitionSamples = zoomOutSamples.filter((sample) => sample.phase === "zoomOut");
   const completedSample = zoomOutSamples.find((sample) => sample.phase === "idle");
 
-  // The emulated WebKit profiles yield a smaller number of rendered frames than a 60fps device.
-  // Validate every observed frame and both ends of the transition instead of requiring 20 frames.
+  // Polling is driven by the test runner at ~40ms intervals, independent of browser RAF throttling.
   expect(transitionSamples.length, JSON.stringify(zoomOutSamples)).toBeGreaterThanOrEqual(6);
-  expect(transitionSamples.every((sample) => sample.ringAvailable)).toBe(true);
-  expect(transitionSamples.every((sample) => sample.hasContent)).toBe(true);
-  expect(transitionSamples[0].elapsedMs).toBeLessThan(100);
+  expect(transitionSamples.every((sample) => sample.ringAvailable && sample.hasContent)).toBe(true);
   expect(transitionSamples[0].hubWidth).toBeGreaterThan(90);
   expect(transitionSamples[0].scaleValue).toBeGreaterThan(1.4);
   expect(transitionSamples[0].groupScale).toBeGreaterThan(1.4);
