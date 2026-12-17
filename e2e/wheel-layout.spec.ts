@@ -13,6 +13,10 @@ type WheelMetrics = {
   centerHitTargetsButton: boolean;
   layoutPointerEvents: string;
   originalIconRadii: number[];
+  groupTransform: string;
+  stageTransform: string;
+  groupWidth: number;
+  stageWidth: number;
 };
 
 async function readWheelMetrics(page: Page) {
@@ -27,10 +31,14 @@ async function readWheelMetrics(page: Page) {
     const ring = getElement<SVGCircleElement>('[data-testid="wheel-center-ring"]');
     const rim = getElement<SVGCircleElement>('[data-testid="wheel-outer-rim"]');
     const layout = getElement<HTMLElement>('[data-testid="wheel-game-layout"]');
+    const group = getElement<HTMLElement>('[data-testid="wheel-transform-group"]');
+    const stage = getElement<HTMLElement>(".wheel-stage");
 
     const buttonRect = button.getBoundingClientRect();
     const ringRect = ring.getBoundingClientRect();
     const rimRect = rim.getBoundingClientRect();
+    const groupRect = group.getBoundingClientRect();
+    const stageRect = stage.getBoundingClientRect();
     const ringCenterX = ringRect.left + ringRect.width / 2;
     const ringCenterY = ringRect.top + ringRect.height / 2;
     const buttonCenterX = buttonRect.left + buttonRect.width / 2;
@@ -59,6 +67,10 @@ async function readWheelMetrics(page: Page) {
       centerHitTargetsButton: hitElement === button || button.contains(hitElement),
       layoutPointerEvents: getComputedStyle(layout).pointerEvents,
       originalIconRadii,
+      groupTransform: getComputedStyle(group).transform,
+      stageTransform: getComputedStyle(stage).transform,
+      groupWidth: groupRect.width,
+      stageWidth: stageRect.width,
     };
   });
 }
@@ -138,6 +150,7 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
   await expect(centerButton).toBeEnabled();
 
   const revealed = await readWheelMetrics(page);
+  console.log("WebKit reveal geometry", { beforeSpin, revealed });
   expectResultWheel(revealed, beforeSpin.rimWidth);
   expect(revealed.centerHitTargetsButton).toBe(true);
 
