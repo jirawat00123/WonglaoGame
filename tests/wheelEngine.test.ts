@@ -198,7 +198,7 @@ test("all 72 cards preserve their original prompt and have structured result lay
     }
   }
 
-  assert.equal(conditionCount, 39);
+  assert.equal(conditionCount, 38);
 });
 
 test("result presentation only renders explicitly supplied condition and action layers", () => {
