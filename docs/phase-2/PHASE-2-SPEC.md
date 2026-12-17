@@ -517,3 +517,61 @@ This owner-confirmed revision supersedes any conflicting visual/header/hint posi
 - [ ] iPhone 390px and Desktop are checked by the owner. Desktop result frame maximum width is 430px.
 - [ ] Existing wheel categories, order, icons, card prompts, draw history, randomization, and single-center-control behavior are unchanged.
 - [ ] Unit Tests, Biome, and TypeScript/Vite production build pass. CI success is not a substitute for owner-device visual UAT.
+
+---
+
+## 18. Owner UAT correction — high-visibility winner spotlight and text-fit recovery — 2026-12-17
+
+This revision supersedes conflicting winner/result presentation details in Sections 16 and 17. It retains the approved Wonglao-only wheel header, 50% viewport center, 92px center control, single-control reroll flow, pointer visibility by phase, and 32px hard minimum.
+
+### 18.1 Winning segment spotlight
+
+- During the zoomed winner/result state, make the winning segment unmistakable:
+  - Apply a bright whisky-amber/cream radial gradient that begins near the center hub and strengthens toward the selected segment's outer rim.
+  - Draw a bright, clearly defined outline around the entire winning segment, with a restrained amber/cream glow.
+  - Re-render the winning category icon above the spotlight fill and outline so it cannot be hidden by the overlay. Keep it inside the visible portion of the winning wedge, positioned between the result frame and hub. The icon should appear approximately 64–80px on screen at the approved zoom scale.
+  - Dim every non-winning segment to approximately 30% opacity while the winner spotlight is active.
+- Remove the spotlight/dimming when a new spin begins. The wheel's spin, category selection, category order, and draw history remain unchanged.
+
+### 18.2 Result frame and text measurement
+
+- Keep the result frame above the visible winner icon and reserve a clear wedge of space between the frame and the center hub for the icon.
+- Use a measured, bounded result-layout region based on the available space above the winner icon. The measurement container must have a real, definite height; a max-height on an auto-sized container is not sufficient.
+- The visible bordered frame remains content-sized: it grows only to contain its title, optional condition, and complete action, subject to the available result region. Do not use a fixed 800px height or leave unnecessary empty space.
+- Fit the action by checking the rendered frame, content area, and action paragraph dimensions. Start at 64px and reduce to 32px in 2px steps only when actual content overflows. Never shrink below 32px, truncate, clip, ellipsize, or put text into an inner scroll area.
+- If a card still does not fit at 32px, adjust available spacing/padding/layout first. If it still cannot fit, report its card ID, complete title, condition (or none), and full action for the owner's decision.
+- Preserve the 430px maximum result width on Desktop and the 24px nominal side gutter at the 390px reference width.
+
+### 18.3 Center hub and return hint
+
+- Keep the same 92px center hub fixed at 50% viewport width/height. It must stay above the wheel and result frame, visible, sharp, and tappable throughout the stable result display.
+- Retain one single center button and immediate reroll from the result state. The hub must not inherit the wheel's zoom scale, blur, filters, or decorative spotlight overlay; its button hit area must continue receiving pointer input.
+- Use the current Wonglao brand mark instead of the old 1Z text mark. Keep **หมุนอีกครั้ง** as one clear label at a minimum of 16px, without duplicated text or shadows.
+- Move **แตะที่ว่างเพื่อกลับ** to a separate dark-background row below the hub, outside the amber wedge. Use at least 14px type with high-contrast cream text and no overlapping text/effects. The hint itself must not intercept the center-button or background interactions.
+
+### 18.4 Header, viewport clipping, and continuous background
+
+- Keep the Wonglao / GAME header above all wheel layers. The enlarged amber rim and spotlight must never overlap the logo or the divider under it.
+- Clip the enlarged wheel at the full viewport boundary only. The wheel/game overlay and the surrounding viewport must use a continuous matching walnut background; no visible square layer edge or color seam may appear at the right or bottom viewport boundary.
+- Preserve full-screen scroll lock on the wheel route and normal Home scrolling.
+
+### 18.5 Card wording and Thai line breaks
+
+- Card w-01 has no independently specified condition. Display its entire original sentence as the action: **เลือกหัวข้อหนึ่งเรื่อง แล้วให้ทุกคนพูดคำตอบสั้น ๆ พร้อมกัน เช่น ทริปในฝันหรือของกินที่ขาดไม่ได้**.
+- Do not split a single sentence into a fabricated condition and action. If a card has no explicit condition field, display the entire action as one content layer.
+- Keep Thai mai-yamok **ๆ** attached to the immediately preceding word (for example, **สั้น ๆ**) when wrapping lines. Numeric hyphen sequences such as 1-2-3 must also remain together. The renderer must preserve the exact original source text.
+
+### 18.6 UAT acceptance — iPhone 17 Pro Max
+
+- [ ] The selected segment is clearly visible from the hub to the outer rim; its full outline is bright and its icon is visible in the exposed wedge, approximately 64–80px on screen.
+- [ ] All non-winning segments are dimmed to approximately 25–35% while the spotlight is active.
+- [ ] The result frame ends above the winner icon; the icon is not covered by the frame or center hub.
+- [ ] The bounded fit area has a definite measured height; action sizing works from 64px down to 32px with the full title/condition/action accounted for.
+- [ ] The bordered result frame grows with actual content and has no excess fixed height.
+- [ ] The 92px Wonglao hub remains sharp, above all effects, and can immediately reroll; its label is at least 16px and appears once.
+- [ ] The return hint is a separate dark row below the hub, at least 14px, readable, and does not overlap the spotlight.
+- [ ] Header/logo/divider remains above the wheel; no square overlay seam is visible at the viewport edges.
+- [ ] The w-01 action remains the complete original sentence with no condition row.
+- [ ] Thai **ๆ** remains attached to its preceding word on all wrapped result text; numeric hyphen groups remain together.
+- [ ] The original 72 prompts, category order, random selection, draw history, and single-center-control reroll behavior remain unchanged.
+- [ ] Owner UAT is performed on iPhone 17 Pro Max (390px screenshot width) and Desktop. CI success alone is not visual acceptance.
