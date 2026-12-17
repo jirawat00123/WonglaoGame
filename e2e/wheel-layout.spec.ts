@@ -202,6 +202,30 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
   await page.touchscreen.tap(6, revealed.viewportHeight - 6);
   await expect(layout).toHaveAttribute("data-wheel-phase", "fadeOut");
   await expect(resultGroup).toHaveClass(/is-fading/);
+  console.log(
+    "WebKit fade-out style",
+    await resultGroup.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        className: element.className,
+        opacity: style.opacity,
+        visibility: style.visibility,
+        transition: style.transition,
+        transitionDuration: style.transitionDuration,
+        animations: element.getAnimations().map((animation) => ({
+          playState: animation.playState,
+          transitionProperty: (animation as CSSTransition).transitionProperty,
+          progress: animation.effect?.getComputedTiming().progress,
+        })),
+        viewport: {
+          width: visualViewport?.width ?? innerWidth,
+          height: visualViewport?.height ?? innerHeight,
+        },
+        layoutClass: element.parentElement?.className ?? "",
+        mediaReducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
+      };
+    }),
+  );
   await expect
     .poll(
       () => resultGroup.evaluate((element) => Number.parseFloat(getComputedStyle(element).opacity)),
