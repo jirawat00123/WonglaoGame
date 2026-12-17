@@ -1452,7 +1452,7 @@ body.wheel-screen-active {
   transition: opacity 140ms ease;
 }
 
-.page-shell-wheel .wheel-stage.is-zoomed .wheel-pointer {
+.page-shell-wheel .wheel-pointer.is-hidden {
   opacity: 0;
   visibility: hidden;
 }
