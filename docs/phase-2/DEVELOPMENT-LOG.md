@@ -654,3 +654,16 @@ The owner reported nine visual defects and confirmed the following locked requir
 - Base commit: `ab2aa92f8807043bce4e47dd7f7efcee5207573b`.
 - Work is confined to `feature/phase-2-centered-wheel-uat-fix`. `main` remains `155cd6313af7ca4bb49f735c960a00c694ecbbca`.
 - No Pull Request was opened and no merge was performed.
+
+
+**Final CI verification after the dependency correction**
+
+- Run 96 / source commit `b4f404b401eb41de8a5d56b0bd501efd1e66320f`: **success**.
+  - Unit Tests: 12/12 passed.
+  - Biome: checked 12 files; no formatting errors, lint errors, or warnings.
+  - TypeScript application check and Vite production build: passed (`vite v8.4.2`; 22 modules transformed).
+- Run 97 / documentation commit `f6fc9335cead50f383308e168d202dae1c942b99`: **success**.
+  - Confirms the branch including Section 17 and this development-log entry passed the same CI workflow.
+- The missing `useLayoutEffect` dependencies from Run 95 were resolved by explicitly listing `resultPresentation?.condition` and `resultPresentation?.title`. The 32px owner-review warning now carries the complete card content.
+- Code CI is green. Physical iPhone 390px and Desktop visual UAT is still awaiting the owner; no device-level pass is claimed.
+- Final protected-repository check at this point: `main` remains `155cd6313af7ca4bb49f735c960a00c694ecbbca`; no Pull Request or merge exists.
