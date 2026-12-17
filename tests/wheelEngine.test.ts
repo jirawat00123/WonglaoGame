@@ -228,6 +228,26 @@ test("prompt wrapping keeps numeric hyphen sequences together without changing t
   );
 });
 
+test("w-01 keeps its full source sentence as one action without an invented condition", () => {
+  const wildcard = wheelCategories.find((category) => category.id === "wildcard");
+  const card = wildcard?.cards.find((candidate) => candidate.id === "w-01");
+
+  assert.ok(card);
+  assert.equal(card.condition, undefined);
+  assert.equal(card.action, card.prompt);
+});
+
+test("prompt wrapping keeps Thai mai-yamok attached to its preceding word", () => {
+  const prompt = "ให้ทุกคนพูดคำตอบสั้น ๆ พร้อมกัน แล้วค่อยเฉลย";
+  const parts = splitPromptTextForWrapping(prompt);
+
+  assert.equal(parts.map((part) => part.text).join(""), prompt);
+  assert.deepEqual(
+    parts.filter((part) => part.keepTogether).map((part) => part.text),
+    ["คำตอบสั้น ๆ"],
+  );
+});
+
 test("prompt wrapping leaves ordinary hyphens and non-numeric text unchanged", () => {
   const prompt = "คำถามทั่วไป - คำตอบ";
   const parts = splitPromptTextForWrapping(prompt);
