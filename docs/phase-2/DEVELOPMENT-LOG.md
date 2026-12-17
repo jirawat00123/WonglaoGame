@@ -420,3 +420,42 @@ The actual rendered font size for w-01 depends on the browser Thai font metrics 
 - Regression coverage is added for exactly six categories, 72 cards, and the longest prompt IDs/character counts.
 - Unit tests, Biome, TypeScript/Vite build, and GitHub Actions must pass on this branch before device UAT.
 - Physical iPhone Safari and Desktop viewport UAT remain owner-device checks. A successful CI run is not evidence of physical-device visual acceptance.
+
+
+---
+
+### CI correction — UAT layout revision formatting and selector specificity — 2026-12-17
+
+**CI Run 74:** Unit Tests passed 12/12. Biome rejected formatting in `src/App.tsx`, `tests/wheelEngine.test.ts`, and `src/styles.css`, and flagged one descending-specificity CSS selector. The production build was skipped because the check step failed.
+
+**Root causes**
+
+1. The adaptive-fit callback and JSX contained line breaks that differed from Biome 2.6.11 formatting output.
+2. The longest-card regression assertion exceeded the configured preferred line width.
+3. The page-header selector had lower specificity than an earlier immersive selector, triggering `noDescendingSpecificity`.
+4. An extra blank line before the appended corrective CSS block differed from the formatter output.
+
+**Correction**
+
+- Applied the formatter line wrapping reported by CI to the TypeScript/JSX and test files.
+- Raised the page-header selector specificity to match the immersive rule without changing its intended style or scope.
+- Removed the extra blank line. No game behavior, card content, or randomization code changed.
+
+### CI correction — result-fit TypeScript null narrowing — 2026-12-17
+
+**CI Run 75:** Unit Tests passed 12/12 and Biome passed. The TypeScript build failed with `TS18047` at the result-fit diagnostic because a closure referenced `game.result` after a preceding null check; TypeScript does not preserve that property narrowing inside the callback.
+
+**Correction**
+
+- Captured the already-validated result in a local constant immediately after reading the DOM references.
+- Returned early unless the frame, prompt, action text, and result are all present.
+- Used that narrowed local result only inside the fit callback and diagnostic. Kept the existing JSX card ID bound to `game.result.card.id` under its existing non-null render guard.
+- No runtime behavior, result data, or card text changed.
+
+**Final verification — CI Run 76**
+
+- GitHub Actions Quality Checks completed successfully on commit `6d509d7e7b09f88f8ec259a5223bad3183700308`.
+- Unit Tests: 12/12 passed.
+- Biome: passed.
+- TypeScript and Vite production build: passed.
+- Physical-device visual UAT remains outstanding and must be performed by the owner on iPhone Safari and Desktop.
