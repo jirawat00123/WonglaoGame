@@ -954,3 +954,15 @@ This entry supersedes earlier statements that the WebKit E2E run was pending or 
 - Removed the non-deterministic multi-frame poll from the shared WebKit E2E test rather than marking unreliable frame counts as a product failure or as a pass.
 - The WebKit E2E now verifies that both registered scale/hub custom properties have the intended 520ms transition, and continues to verify reveal, idle geometry, center alignment, touch target, result dismissal, and interaction flow on all four profiles. The observed stable multi-frame measurements remain documented above as diagnostic evidence, not a universal CI guarantee.
 - Owner visual UAT on the physical iPhone 17 Pro Max Safari and Desktop remains the acceptance step for the actual smoothness of the center logo/text.
+
+
+---
+
+### Owner-approved Result Card Fit & iOS Safari implementation — 2026-12-17
+
+- Owner approved the Result Card Fit plan after confirming the same visual overflow occurs in Safari and installed Add to Home Screen/PWA mode.
+- Locked rules: expand the frame before reducing Action text; start at64px; reduce in2px steps; 32px hard minimum; preserve all source wording; report any card that still fails at32px.
+- Result frame bottom must be calculated from the rendered Winner Icon and center-control bounds with at least8px clearance, rather than relying only on the previous fixed 50dvh/bottom-clearance calculation.
+- Automated coverage is being added for all72 Group cards at390×844,440×956,and360×640 CSS viewport sizes (216 cases), including exact rendered text, grapheme count, fitted font size, visual line bounds, and safe clearances.
+- Deterministic card selection is development-only and must not change production random selection or draw history.
+- Physical Safari and installed PWA UAT remain required after CI.

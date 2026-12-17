@@ -46,3 +46,12 @@ jobs:
 
       - name: Build application
         run: npm run build
+
+      - name: Upload 216-card viewport fit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: result-card-fit-216-reports
+          path: test-results/result-card-fit-*.csv
+          if-no-files-found: warn
+          retention-days: 30

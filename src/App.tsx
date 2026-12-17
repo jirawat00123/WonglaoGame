@@ -495,6 +495,33 @@ function WheelGameScreen({
     };
   }, []);
 
+  useEffect(() => {
+    // Deterministic card injection is available only on the Vite development server
+    // so Playwright can inspect every Group card without changing production gameplay.
+    if (!import.meta.env.DEV) return;
+    const testCardId = new URLSearchParams(window.location.search).get("e2eCardId");
+    if (!testCardId) return;
+
+    const categoryIndex = wheelCategories.findIndex((category) =>
+      category.cards.some((card) => card.id === testCardId),
+    );
+    const category = wheelCategories[categoryIndex];
+    const card = category?.cards.find((candidate) => candidate.id === testCardId);
+    if (!category || !card || categoryIndex < 0) {
+      console.error("[WonglaoGame E2E] Unknown card ID:", testCardId);
+      return;
+    }
+
+    const nextDrawHistory: DrawHistory = { [category.id]: [card.id] };
+    const prepared = {
+      winnerIndex: categoryIndex,
+      result: { category, card, nextDrawHistory },
+      rotation: getWheelTargetRotation(0, categoryIndex, wheelCategories.length),
+      drawHistory: nextDrawHistory,
+    };
+    dispatch({ type: "SPIN", prepared, reducedMotion: true });
+  }, []);
+
   const isAnimating =
     game.phase === "spinning" ||
     game.phase === "flashing" ||
@@ -531,77 +558,176 @@ function WheelGameScreen({
   );
 
   useLayoutEffect(() => {
-    const card = resultCardRef.current;
+    const resultGroup = resultCardRef.current;
+    const layout = wheelLayoutRef.current;
+    const card = resultGroup?.querySelector<HTMLElement>(".wheel-result-card") ?? null;
     const content = resultContentRef.current;
     const prompt = resultPromptRef.current;
     const result = game.result;
-    if (!card || !content || !prompt || !resultAction || !result) return;
+    if (!layout || !resultGroup || !card || !content || !prompt || !resultAction || !result) return;
 
     let disposed = false;
     let animationFrame = 0;
     let lastReport = "";
-    const fitPrompt = () => {
-      if (disposed) return;
 
-      let nextFontSize = 64;
-      const overflowsAvailableFrame = () =>
-        card.scrollHeight > card.clientHeight + 1 ||
-        card.scrollWidth > card.clientWidth + 1 ||
-        content.scrollHeight > content.clientHeight + 1 ||
-        content.scrollWidth > content.clientWidth + 1 ||
-        prompt.scrollHeight > prompt.clientHeight + 1 ||
-        prompt.scrollWidth > prompt.clientWidth + 1;
+    const updateResultCardBounds = () => {
+      const header = document.querySelector<HTMLElement>(".wheel-site-header");
+      const winnerIcon = layout.querySelector<HTMLElement>(".wheel-winner-icon-layer");
+      const centerButton = layout.querySelector<HTMLElement>(".wheel-center-control");
+      if (!header || !winnerIcon || !centerButton) return false;
 
-      prompt.style.fontSize = `${nextFontSize}px`;
-      while (nextFontSize > 32 && overflowsAvailableFrame()) {
-        nextFontSize = Math.max(32, nextFontSize - 2);
-        prompt.style.fontSize = `${nextFontSize}px`;
+      const layoutRect = layout.getBoundingClientRect();
+      const headerRect = header.getBoundingClientRect();
+      const winnerRect = winnerIcon.getBoundingClientRect();
+      const centerRect = centerButton.getBoundingClientRect();
+      const viewport = window.visualViewport;
+      const viewportTop = Math.max(layoutRect.top, viewport?.offsetTop ?? layoutRect.top);
+      const visualViewportBottom = viewport
+        ? viewport.offsetTop + viewport.height
+        : layoutRect.bottom;
+      const viewportBottom = Math.min(layoutRect.bottom, visualViewportBottom);
+      const layoutStyle = getComputedStyle(layout);
+      const safeTop =
+        Number.parseFloat(layoutStyle.getPropertyValue("--result-card-safe-area-top")) || 0;
+      const safeBottom =
+        Number.parseFloat(layoutStyle.getPropertyValue("--result-card-safe-area-bottom")) || 0;
+
+      // The card may use the entire space below the persistent header, but must stop
+      // at least 8 CSS px before the winner icon, center button, and viewport edge.
+      const top = Math.max(viewportTop + safeTop + 8, headerRect.bottom + 8);
+      const bottom = Math.min(
+        viewportBottom - safeBottom - 8,
+        winnerRect.top - 8,
+        centerRect.top - 8,
+      );
+      if (![top, bottom].every(Number.isFinite) || bottom <= top) return false;
+
+      layout.style.setProperty("--result-card-top", `${top}px`);
+      layout.style.setProperty("--result-card-bottom", `${bottom}px`);
+      layout.dataset.resultCardSafeTop = top.toFixed(2);
+      layout.dataset.resultCardSafeBottom = bottom.toFixed(2);
+      // Force layout so the following measurement sees the expanded frame, not its
+      // previous 50dvh/fixed-clearance height.
+      void resultGroup.offsetHeight;
+      return true;
+    };
+
+    const visualTextFitsInsideFrame = () => {
+      const frameRect = card.getBoundingClientRect();
+      const style = getComputedStyle(card);
+      const inner = {
+        left:
+          frameRect.left +
+          (Number.parseFloat(style.borderLeftWidth) || 0) +
+          (Number.parseFloat(style.paddingLeft) || 0),
+        right:
+          frameRect.right -
+          (Number.parseFloat(style.borderRightWidth) || 0) -
+          (Number.parseFloat(style.paddingRight) || 0),
+        top:
+          frameRect.top +
+          (Number.parseFloat(style.borderTopWidth) || 0) +
+          (Number.parseFloat(style.paddingTop) || 0),
+        bottom:
+          frameRect.bottom -
+          (Number.parseFloat(style.borderBottomWidth) || 0) -
+          (Number.parseFloat(style.paddingBottom) || 0),
+      };
+      const textBlocks = Array.from(
+        card.querySelectorAll<HTMLElement>(
+          ".result-category, .result-condition, .result-prompt, .result-hint",
+        ),
+      );
+
+      for (const block of textBlocks) {
+        if (!block.textContent?.trim()) continue;
+        const range = document.createRange();
+        range.selectNodeContents(block);
+        const rects = Array.from(range.getClientRects()).filter(
+          (rect) => rect.width > 0 && rect.height > 0,
+        );
+        if (rects.length === 0) return false;
+        for (const rect of rects) {
+          if (
+            rect.left < inner.left - 0.75 ||
+            rect.right > inner.right + 0.75 ||
+            rect.top < inner.top - 0.75 ||
+            rect.bottom > inner.bottom + 0.75
+          ) {
+            return false;
+          }
+        }
       }
 
-      const fits = !overflowsAvailableFrame();
+      return (
+        card.scrollWidth <= card.clientWidth + 1 &&
+        card.scrollHeight <= card.clientHeight + 1 &&
+        content.scrollWidth <= content.clientWidth + 1 &&
+        content.scrollHeight <= content.clientHeight + 1 &&
+        prompt.scrollWidth <= prompt.clientWidth + 1 &&
+        prompt.scrollHeight <= prompt.clientHeight + 1
+      );
+    };
+
+    const fitPrompt = () => {
+      if (disposed) return;
+      if (!updateResultCardBounds()) {
+        prompt.dataset.fitStatus = "pending";
+        return;
+      }
+
+      let nextFontSize = 64;
+      prompt.style.fontSize = `${nextFontSize}px`;
+      void prompt.getBoundingClientRect();
+
+      // Expand the frame first (above), then reduce only the Action text by 2px.
+      // 32px is an absolute floor: never truncate, clamp, or silently shrink further.
+      while (nextFontSize > 32 && !visualTextFitsInsideFrame()) {
+        nextFontSize = Math.max(32, nextFontSize - 2);
+        prompt.style.fontSize = `${nextFontSize}px`;
+        void prompt.getBoundingClientRect();
+      }
+
+      const fits = visualTextFitsInsideFrame();
       prompt.dataset.fitFontSize = String(nextFontSize);
+      prompt.dataset.fitStatus = fits ? "pass" : "fail";
       setResultFontSize((previous) => (previous === nextFontSize ? previous : nextFontSize));
 
+      const viewport = window.visualViewport;
       const report =
         result.card.id +
         "|" +
-        window.innerWidth +
+        (viewport?.width ?? window.innerWidth) +
         "x" +
-        window.innerHeight +
+        (viewport?.height ?? window.innerHeight) +
         "|" +
         nextFontSize +
         "|" +
-        fits;
+        fits +
+        "|" +
+        layout.dataset.resultCardSafeBottom;
       if (report !== lastReport) {
         console.info(
           "[WonglaoGame result-fit] " +
             result.card.id +
             ": " +
             nextFontSize +
-            "px at " +
-            window.innerWidth +
-            "x" +
-            window.innerHeight +
-            "; " +
-            (fits ? "fits" : "NEEDS OWNER REVIEW"),
+            "px; " +
+            (fits ? "PASS" : "FAIL — owner review required"),
         );
         lastReport = report;
       }
-      if (!fits && nextFontSize === 32) {
+      if (!fits) {
         console.warn(
           "[WonglaoGame result-fit] " +
             result.card.id +
-            " still exceeds the result frame at 32px on " +
-            window.innerWidth +
-            "x" +
-            window.innerHeight +
-            ". Owner review required. Title: " +
+            " does not fit at the 32px minimum. Full text is preserved. " +
+            "Title: " +
             resultPresentation.title +
             "; condition: " +
             (resultPresentation.condition ?? "(none)") +
             "; action: " +
-            resultAction +
-            ". Do not reduce the font or truncate text.",
+            resultAction,
         );
       }
     };
@@ -610,12 +736,27 @@ function WheelGameScreen({
       window.cancelAnimationFrame(animationFrame);
       animationFrame = window.requestAnimationFrame(fitPrompt);
     };
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(scheduleFit);
-    observer?.observe(card);
-    observer?.observe(content);
-    observer?.observe(prompt);
+    const observer =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(scheduleFit);
+    const winnerIcon = layout.querySelector<HTMLElement>(".wheel-winner-icon-layer");
+    const centerButton = layout.querySelector<HTMLElement>(".wheel-center-control");
+    const header = document.querySelector<HTMLElement>(".wheel-site-header");
+    for (const element of [
+      resultGroup,
+      card,
+      content,
+      prompt,
+      winnerIcon,
+      centerButton,
+      header,
+    ]) {
+      if (element) observer?.observe(element);
+    }
+
     scheduleFit();
     window.addEventListener("resize", scheduleFit);
+    window.visualViewport?.addEventListener("resize", scheduleFit);
+    window.visualViewport?.addEventListener("scroll", scheduleFit);
     void document.fonts.ready.then(scheduleFit);
 
     return () => {
@@ -623,8 +764,16 @@ function WheelGameScreen({
       observer?.disconnect();
       window.cancelAnimationFrame(animationFrame);
       window.removeEventListener("resize", scheduleFit);
+      window.visualViewport?.removeEventListener("resize", scheduleFit);
+      window.visualViewport?.removeEventListener("scroll", scheduleFit);
     };
-  }, [game.result, resultAction, resultPresentation?.condition, resultPresentation?.title]);
+  }, [
+    game.phase,
+    game.result,
+    resultAction,
+    resultPresentation?.condition,
+    resultPresentation?.title,
+  ]);
 
   useEffect(() => {
     const fallbackDelay: Partial<Record<WheelPhase, number>> = {
@@ -922,6 +1071,8 @@ function WheelGameScreen({
                     className="result-prompt"
                     data-card-id={game.result.card.id}
                     ref={resultPromptRef}
+                    data-fit-font-size={resultFontSize}
+                    data-fit-status="pending"
                     style={{ fontSize: `${resultFontSize}px` }}
                   >
                     {splitPromptTextForWrapping(resultPresentation.action).map((part) => (

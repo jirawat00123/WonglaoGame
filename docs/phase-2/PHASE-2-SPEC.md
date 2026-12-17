@@ -741,3 +741,35 @@ The tests validate a Playwright WebKit build. They do not constitute native Safa
 - Animate the compensation scale and visible hub size using the same duration and easing as the wheel's zoom transform.
 - Extend transition-settlement checks to wait for the top position, interpolated scale, and hub-size transitions to finish.
 - Playwright WebKit E2E must sample multiple rendered frames during zoom-out and verify monotonic hub shrink, stable logo/label dimensions and spacing, and center alignment across the iPhone 15 Pro, iPhone 16 Pro, iPhone 17 Pro Max (440×956), and Desktop 1366×768 profiles. Physical Safari and Desktop UAT remain required; WebKit automation does not replace the real-device check.
+
+
+---
+
+## 23. Owner-approved Result Card Fit and iOS Safari validation — 2026-12-17
+
+### Owner decisions
+
+- The visual defect reproduces in both Safari browser mode and the installed Add to Home Screen/PWA mode.
+- Expand the result frame into the real available area first; only then reduce the Action font from 64px toward 32px in 2px steps.
+- The result frame may extend downward until the safe boundary before the selected Winner Icon and center control. Maintain at least 8 CSS px clearance from the Winner Icon, center control, persistent header, and viewport safe edge.
+- Never truncate, paraphrase, clip, or hide source text. Never reduce Action text below 32px. If a card does not fit at 32px after the frame uses its full safe area, mark it as a failure and report its Card ID for owner decision.
+- Validate all 72 Group cards at exactly 390×844, 440×956, and 360×640 CSS viewport sizes: 216 total cases.
+- Produce a row for each Card ID and viewport with grapheme character count (title + optional condition + action), fitted font size, clearance measurements, and PASS/FAIL result.
+
+### Implementation requirements
+
+- Calculate the result frame top from the live persistent-header boundary, and calculate its bottom from the live transformed Winner Icon and center-button bounds rather than a fixed 50dvh cutoff.
+- Recalculate on result-phase changes, ResizeObserver notifications, font readiness, window resize, and Visual Viewport resize/scroll.
+- Measure rendered text line rectangles against the result frame's content box; scroll dimensions alone are insufficient to establish visible fit in WebKit.
+- Keep deterministic card selection behind Vite development mode only. Production random selection and session history remain unchanged.
+- Use dedicated WebKit projects for the three exact requested viewport sizes. Keep the existing wheel geometry / interaction E2E profiles separate.
+- Upload the CSV reports as a GitHub Actions artifact, including reports from a failing run.
+
+### Acceptance
+
+- All 216 card/viewport cases must pass before this correction can be marked complete.
+- Every source string must match exactly in the result DOM.
+- Action font is always an even value from 64px down to 32px.
+- The result frame and all text remain inside their measured safe bounds, without text-block overlap and with at least 8px clearance from the Winner Icon, center control, header, and viewport safe edge.
+- If any row fails at 32px, do not adjust the source card or bypass the test. Stop and send the affected Card IDs and reports to the owner.
+- CI and Playwright WebKit do not replace the owner's final physical-device checks in Safari and installed PWA mode.
