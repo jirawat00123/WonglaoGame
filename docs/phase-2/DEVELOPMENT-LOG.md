@@ -797,3 +797,44 @@ The owner also explicitly rejected the w-01 condition/action split because “�
 - `main` remains `155cd6313af7ca4bb49f735c960a00c694ecbbca`.
 - No GitHub Pages deployment workflow/configuration was changed.
 - The feature branch has not been approved for merge. Final owner UAT is required on the physical iPhone17 Pro Max (iOS27.3, CSS width440px) and Desktop.
+
+
+---
+
+### Latest WebKit regression root-cause fixes and verification — 2026-12-17
+
+This entry supersedes earlier statements that the WebKit E2E run was pending or only partly successful.
+
+**Final verified pre-cleanup commit and CI**
+
+- Feature branch: `feature/phase-2-ios-safari-wheel-fix`.
+- WebKit-passing commit: `9c32e4dc1b814b515b1349c3841cbfc33723a4a5`.
+- Quality Checks run #182 passed Unit Tests, Biome, and production Build.
+- Wheel WebKit Checks run #55 passed Unit Tests, E2E, and production Build. The E2E scenario passed across:
+  - WebKit iPhone 15 Pro.
+  - WebKit iPhone 16 Pro.
+  - WebKit iPhone 17 Pro Max at explicit 440×956 CSS viewport.
+- A subsequent small cleanup commit removed temporary `console.log` geometry diagnostics from the E2E file only. The branch-tip CI run after this cleanup must be checked before final handoff.
+
+**Additional problems encountered and root causes**
+
+1. **Short-height Safari viewport mismatch:** A test profile using a 659px visible viewport showed `53dvh` at approximately 54.1% of the actual visible height. A plain `dvh` anchor was not sufficiently reliable for the accepted 53%/78% definition. The wheel now reads `window.visualViewport.height` and `offsetTop`, sets the normal/reveal anchors in pixels from those values, and listens for visual viewport resize/scroll plus window resize. The final WebKit pass confirmed normal Y returns to 53% within tolerance.
+2. **Premature input unlock during zoom-out:** WebKit may deliver `transitionend` events for `top` and `transform` before the rendered matrix and top position are fully settled. The reducer previously could reach `idle` while the group still reported active transitions (one observed short-height run showed the wheel near 56%). The new `settleWheelTransformAfterPaint` checks computed top against the appropriate viewport anchor, matrix scale against 1.0/1.471698, and active top/transform transitions. It waits on requestAnimationFrame until all conditions are met before dispatching `ANIMATION_END`. The timer is a bounded recovery path, not the normal completion path.
+3. **Centre button visually aligned but hit test intercepted:** On the iPhone16 Pro WebKit profile, the ring/button centres differed by only about 0.15 CSS px, but `elementFromPoint` returned a span in the result frame instead of the button because the visible result group had `pointer-events:auto` in a separate stacking context. Changing the visible result group to `pointer-events:none` preserved the result visuals while allowing the HTML hub button to receive the hit test. The final passing WebKit run verifies the hit target before spin, during result display, and after zoom-out.
+4. **Misleading SVG bounds:** `getBoundingClientRect()` for an SVG circle with effects did not always represent the true geometric rim. Automated diameter and zoom-ratio assertions now use `getBBox()` transformed through `getScreenCTM()`.
+5. **Fade-in/reduced-motion/touch-edge flakiness:** Headless WebKit profiles sometimes left an unnecessary result fade-in at opacity 0 or did not advance animation timing when the simulated tap landed in the bottom gesture region. The result now becomes fully visible immediately on reveal; the required close animation remains a dedicated 220ms `wheel-result-fade-out` keyframe, with `animationend` initiating zoom-out. Tests set all devices to `reducedMotion: "no-preference"` and tap a verified empty point away from the home-indicator area.
+6. **WebKit install time:** The first WebKit-only install took roughly 30–60 seconds. The workflow now caches `~/.cache/ms-playwright` with a key tied to the Playwright version; later logs showed a cache hit. Only WebKit is installed. The workflow remains a separate file and does not become a dependency of GitHub Pages deployment.
+
+**Remaining owner UAT**
+
+- [ ] On the real iPhone 17 Pro Max running iOS 27.3, verify before spin and after zoom-out: centre Y=53%, wheel rim=76vw, centre button visibly aligned and responds to touch.
+- [ ] On result: centre Y=78%, reveal zoom remains separate, result text/frame and bright winner wedge remain clear, hub button is aligned and tappable, selected overlay stays in the wedge with ≥8px frame/hub clearance.
+- [ ] Tap empty background: full result and hint fade completely while wheel stays at reveal position; only afterward does the wheel return to Y=53% and normal scale; no touch is accepted during the transitions.
+- [ ] Repeat the same visible checks on desktop.
+- [ ] Do not treat Playwright WebKit as native iOS Safari: final physical UAT is still required.
+
+**Repository protection**
+
+- No merge or pull request created.
+- `main` remains untouched at `155cd6313af7ca4bb49f735c960a00c694ecbbca`.
+- Existing GitHub Pages deployment workflow/configuration remains unchanged; the WebKit workflow is separate and non-blocking.
