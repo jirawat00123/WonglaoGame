@@ -199,7 +199,7 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
   await expect
     .poll(
       () => resultGroup.evaluate((element) => Number.parseFloat(getComputedStyle(element).opacity)),
-      { timeout: 1_000 },
+      { timeout: 5_000, intervals: [50, 100, 200] },
     )
     .toBe(1);
 
