@@ -46,7 +46,7 @@ export function splitPromptTextForWrapping(prompt: string): PromptTextPart[] {
 
     for (let index = 0; index < segments.length; index += 1) {
       const segment = segments[index];
-      if (!segment || !segment.segment.includes("ๆ")) continue;
+      if (!segment?.segment.includes("ๆ")) continue;
 
       if (segment.segment === "ๆ") {
         let previousIndex = index - 1;
