@@ -1773,7 +1773,7 @@ body.wheel-screen-active {
 .page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-result-group.is-visible {
   opacity: 1;
   visibility: visible;
-  animation: wheel-result-fade-in 220ms ease both;
+  animation: none;
   transition: none;
   pointer-events: auto;
 }
@@ -1784,15 +1784,6 @@ body.wheel-screen-active {
   animation: wheel-result-fade-out 220ms ease both;
   transition: none;
   pointer-events: none;
-}
-
-@keyframes wheel-result-fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
 }
 
 @keyframes wheel-result-fade-out {
