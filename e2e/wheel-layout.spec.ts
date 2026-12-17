@@ -217,6 +217,8 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
   expectNormalWheel(beforeSpin);
   expect(beforeSpin.phase).toBe("idle");
   expect(beforeSpin.centerHitTargetsButton).toBe(true);
+  expect(beforeSpin.centerHitTagName).toBe("BUTTON");
+  expect(beforeSpin.buttonCenterHitTargetsButton).toBe(true);
   expect(beforeSpin.originalIconRadii).toHaveLength(6);
   expect(Math.max(...beforeSpin.originalIconRadii) - Math.min(...beforeSpin.originalIconRadii)).toBeLessThanOrEqual(1);
 
@@ -241,6 +243,9 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
   const revealed = await readWheelMetrics(page);
   expectResultWheel(revealed, beforeSpin.rimGeometryWidth);
   expect(revealed.centerHitTargetsButton).toBe(true);
+  expect(revealed.centerHitTagName).toBe("BUTTON");
+  expect(revealed.buttonCenterHitTargetsButton).toBe(true);
+  await expect(resultGroup).toHaveCSS("pointer-events", "none");
 
   const winnerClearances = await readWinnerClearances(page);
   expect(winnerClearances.iconWidth).toBeCloseTo(44, 0);
@@ -268,6 +273,7 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
   await page.touchscreen.tap(blankTap.x, blankTap.y);
   await expect(layout).toHaveAttribute("data-wheel-phase", "fadeOut");
   await expect(resultGroup).toHaveClass(/is-fading/);
+  await expect(resultGroup).toHaveCSS("pointer-events", "none");
   const winnerOverlay = page.getByTestId("wheel-winner-icon-overlay");
   await expect(winnerOverlay).toBeVisible();
   await expect(winnerOverlay).not.toHaveClass(/is-fading/);
@@ -313,6 +319,8 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
   expectNormalWheel(afterZoomOut);
   expect(Math.abs(afterZoomOut.ringYRatio - 0.53)).toBeLessThanOrEqual(0.01);
   expect(afterZoomOut.centerHitTargetsButton).toBe(true);
+  expect(afterZoomOut.centerHitTagName).toBe("BUTTON");
+  expect(afterZoomOut.buttonCenterHitTargetsButton).toBe(true);
   expect(afterZoomOut.originalIconRadii).toHaveLength(6);
   expect(Math.max(...afterZoomOut.originalIconRadii) - Math.min(...afterZoomOut.originalIconRadii)).toBeLessThanOrEqual(1);
 
