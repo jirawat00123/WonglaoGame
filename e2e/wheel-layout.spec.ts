@@ -6,7 +6,11 @@ type WheelMetrics = {
   phase: string;
   yRatio: number;
   rimWidth: number;
+  rimGeometryWidth: number;
   rimWidthRatio: number;
+  svgWidth: number;
+  rotorWidth: number;
+  rimScreenScale: number;
   buttonWidth: number;
   buttonHeight: number;
   centerDelta: number;
@@ -33,14 +37,29 @@ async function readWheelMetrics(page: Page) {
     const layout = getElement<HTMLElement>('[data-testid="wheel-game-layout"]');
     const group = getElement<HTMLElement>('[data-testid="wheel-transform-group"]');
     const stage = getElement<HTMLElement>(".wheel-stage");
+    const rotor = getElement<HTMLElement>(".wheel-rotor");
+    const svg = getElement<SVGSVGElement>(".wheel-face");
 
     const buttonRect = button.getBoundingClientRect();
     const ringRect = ring.getBoundingClientRect();
     const rimRect = rim.getBoundingClientRect();
     const groupRect = group.getBoundingClientRect();
     const stageRect = stage.getBoundingClientRect();
-    const ringCenterX = ringRect.left + ringRect.width / 2;
-    const ringCenterY = ringRect.top + ringRect.height / 2;
+    const rotorRect = rotor.getBoundingClientRect();
+    const svgRect = svg.getBoundingClientRect();
+    const rimBox = rim.getBBox();
+    const rimMatrix = rim.getScreenCTM();
+    if (!rimMatrix) throw new Error("Wheel outer rim has no SVG screen transform matrix");
+    const rimScreenScale = Math.hypot(rimMatrix.a, rimMatrix.b);
+    const rimGeometryWidth = rimBox.width * rimScreenScale;
+    const ringMatrix = ring.getScreenCTM();
+    if (!ringMatrix) throw new Error("Wheel centre ring has no SVG screen transform matrix");
+    const ringCenter = new DOMPoint(
+      ring.cx.baseVal.value,
+      ring.cy.baseVal.value,
+    ).matrixTransform(ringMatrix);
+    const ringCenterX = ringCenter.x;
+    const ringCenterY = ringCenter.y;
     const buttonCenterX = buttonRect.left + buttonRect.width / 2;
     const buttonCenterY = buttonRect.top + buttonRect.height / 2;
     const viewportWidth = window.visualViewport?.width ?? window.innerWidth;
@@ -60,7 +79,11 @@ async function readWheelMetrics(page: Page) {
       phase: layout.dataset.wheelPhase ?? "",
       yRatio: ringCenterY / viewportHeight,
       rimWidth: rimRect.width,
-      rimWidthRatio: rimRect.width / viewportWidth,
+      rimGeometryWidth,
+      rimWidthRatio: rimGeometryWidth / viewportWidth,
+      svgWidth: svgRect.width,
+      rotorWidth: rotorRect.width,
+      rimScreenScale,
       buttonWidth: buttonRect.width,
       buttonHeight: buttonRect.height,
       centerDelta: Math.hypot(buttonCenterX - ringCenterX, buttonCenterY - ringCenterY),
@@ -117,7 +140,7 @@ function expectResultWheel(metrics: WheelMetrics, normalRimWidth: number) {
   expect(metrics.centerDelta).toBeLessThanOrEqual(1);
   expect(metrics.buttonWidth).toBeGreaterThanOrEqual(52);
   expect(metrics.buttonHeight).toBeGreaterThanOrEqual(52);
-  expect(metrics.rimWidth / normalRimWidth).toBeCloseTo(0.78 / 0.53, 2);
+  expect(metrics.rimGeometryWidth / normalRimWidth).toBeCloseTo(0.78 / 0.53, 2);
 }
 
 test("WebKit wheel center, reveal position, tap target, and sequential return stay aligned", async ({ page }) => {
@@ -151,7 +174,7 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
 
   const revealed = await readWheelMetrics(page);
   console.log("WebKit reveal geometry", { beforeSpin, revealed });
-  expectResultWheel(revealed, beforeSpin.rimWidth);
+  expectResultWheel(revealed, beforeSpin.rimGeometryWidth);
   expect(revealed.centerHitTargetsButton).toBe(true);
 
   const winnerClearances = await readWinnerClearances(page);
@@ -163,7 +186,12 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
   await page.touchscreen.tap(6, revealed.viewportHeight - 6);
   await expect(layout).toHaveAttribute("data-wheel-phase", "fadeOut");
   await expect(resultGroup).toHaveClass(/is-fading/);
-  await page.waitForTimeout(50);
+  await expect
+    .poll(
+      () => resultGroup.evaluate((element) => Number.parseFloat(getComputedStyle(element).opacity)),
+      { timeout: 200 },
+    )
+    .toBeLessThan(1);
 
   const fadeMetrics = await readWheelMetrics(page);
   const resultOpacity = await resultGroup.evaluate((element) =>
