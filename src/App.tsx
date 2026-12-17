@@ -386,8 +386,7 @@ function WheelGameScreen({
     game.phase === "flashing" ||
     game.phase === "zoomIn" ||
     game.phase === "zoomOut";
-  const isImmersive =
-    game.isZoomed || game.phase === "zoomOut" || game.phase === "resultReady";
+  const isImmersive = game.isZoomed || game.phase === "zoomOut" || game.phase === "resultReady";
   const showCenterContent =
     game.result !== null &&
     (game.isZoomed || game.phase === "zoomOut" || game.phase === "resultReady");
@@ -414,8 +413,7 @@ function WheelGameScreen({
     const fitPrompt = () => {
       let nextFontSize = 80;
       const overflowsAvailableFrame = () =>
-        card.scrollHeight > card.clientHeight + 1 ||
-        prompt.scrollHeight > prompt.clientHeight + 1;
+        card.scrollHeight > card.clientHeight + 1 || prompt.scrollHeight > prompt.clientHeight + 1;
 
       prompt.style.fontSize = `${nextFontSize}px`;
       while (nextFontSize > 32 && overflowsAvailableFrame()) {
@@ -428,22 +426,37 @@ function WheelGameScreen({
       setResultFontSize((previous) => (previous === nextFontSize ? previous : nextFontSize));
 
       const report =
-        game.result.card.id + "|" + window.innerWidth + "x" + window.innerHeight + "|" +
-        nextFontSize + "|" + fits;
+        game.result.card.id +
+        "|" +
+        window.innerWidth +
+        "x" +
+        window.innerHeight +
+        "|" +
+        nextFontSize +
+        "|" +
+        fits;
       if (game.result.card.id === "w-01" && report !== lastReport) {
         console.info(
-          "[WonglaoGame result-fit] w-01: " + nextFontSize + "px at " +
-          window.innerWidth + "x" + window.innerHeight + "; " +
-          (fits ? "fits" : "NEEDS OWNER REVIEW"),
+          "[WonglaoGame result-fit] w-01: " +
+            nextFontSize +
+            "px at " +
+            window.innerWidth +
+            "x" +
+            window.innerHeight +
+            "; " +
+            (fits ? "fits" : "NEEDS OWNER REVIEW"),
         );
         lastReport = report;
       }
       if (!fits && nextFontSize === 32) {
         console.warn(
-          "[WonglaoGame result-fit] " + game.result.card.id +
-          " still exceeds the result frame at 32px on " +
-          window.innerWidth + "x" + window.innerHeight +
-          ". Text remains visible; layout needs owner review.",
+          "[WonglaoGame result-fit] " +
+            game.result.card.id +
+            " still exceeds the result frame at 32px on " +
+            window.innerWidth +
+            "x" +
+            window.innerHeight +
+            ". Text remains visible; layout needs owner review.",
         );
       }
     };
@@ -629,7 +642,9 @@ function WheelGameScreen({
           winnerIndex={game.winnerIndex}
         />
 
-        <div className={`wheel-center-anchor${game.isZoomed ? " is-zoomed" : ""}${game.phase === "zoomOut" ? " is-zooming-out" : ""}`}>
+        <div
+          className={`wheel-center-anchor${game.isZoomed ? " is-zoomed" : ""}${game.phase === "zoomOut" ? " is-zooming-out" : ""}`}
+        >
           <button
             aria-label={centerLabel}
             className="wheel-center-control"
@@ -683,9 +698,7 @@ function WheelGameScreen({
           </section>
         )}
 
-        {showResult && game.isZoomed && (
-          <p className="result-hint">แตะที่ว่างเพื่อกลับ</p>
-        )}
+        {showResult && game.isZoomed && <p className="result-hint">แตะที่ว่างเพื่อกลับ</p>}
       </div>
     </section>
   );

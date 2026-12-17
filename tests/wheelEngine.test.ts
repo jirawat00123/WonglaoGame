@@ -211,7 +211,10 @@ test("prompt wrapping leaves ordinary hyphens and non-numeric text unchanged", (
 
 test("the six Group categories retain all 72 cards and identify each longest prompt", () => {
   assert.equal(wheelCategories.length, 6);
-  assert.equal(wheelCategories.reduce((sum, category) => sum + category.cards.length, 0), 72);
+  assert.equal(
+    wheelCategories.reduce((sum, category) => sum + category.cards.length, 0),
+    72,
+  );
 
   const longestByCategory = wheelCategories.map((category) => {
     const longest = category.cards.reduce((current, candidate) =>

@@ -1321,7 +1321,6 @@ a:focus-visible {
   }
 }
 
-
 /* Phase 2 UAT corrective revision — fixed wheel anchor, bounded result, and page lock */
 html,
 body,
@@ -1387,7 +1386,7 @@ body.wheel-screen-active {
   background: transparent;
 }
 
-.page-shell-wheel .wheel-game-heading {
+.page-shell-wheel .wheel-game .wheel-game-heading {
   position: absolute;
   z-index: 2;
   top: 8px;
