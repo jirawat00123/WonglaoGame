@@ -1869,7 +1869,7 @@ body.wheel-screen-active {
   display: none;
 }
 
-.page-shell-wheel .wheel-game-layout {
+.page-shell-wheel .wheel-game .wheel-game-layout {
   --wheel-diameter: min(100%, 344px);
   --wheel-center-y: 64%;
   --wheel-hub-clearance: 84px;

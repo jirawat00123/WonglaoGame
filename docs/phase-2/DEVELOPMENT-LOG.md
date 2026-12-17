@@ -552,3 +552,26 @@ The actual rendered font size for w-01 depends on the browser Thai font metrics 
 - The exact 72 original `prompt` values were re-compared with the pre-structured baseline and remain unchanged. All 72 cards have a title/action; 39 have a separate condition and 33 omit condition. Every populated action/condition is supported by the original prompt string.
 - `main` remains at `155cd6313af7ca4bb49f735c960a00c694ecbbca`. No pull request or merge was created.
 - Physical iPhone/desktop UAT is still required; CI success does not establish visual acceptance on owner devices.
+
+
+---
+
+### CI verification and final specificity correction — 2026-12-17
+
+**Run 82 / Commit `2aaf5b57fb058db480bcd59f47e15a4d069be585`**
+
+- Removed the duplicate `WheelRulesDialog` and `WheelGameScreen` definitions left by the earlier JSX insertion. Exactly one definition of each remains.
+- Adjusted the later game-screen CSS selectors to resolve four descending-specificity diagnostics that caused the prior Biome check to fail.
+- Unit Tests, Biome, TypeScript, and Vite production build all passed.
+
+**Run 83 / Commit `7118c5a13d374ef14a31201fd869f2ac5508484c`**
+
+- Unit Tests: 12/12 passed.
+- Biome: passed, but one non-blocking `noDescendingSpecificity` warning remained at the appended `.page-shell-wheel .wheel-game-layout` rule.
+- TypeScript and Vite production build: passed.
+- Investigated the warning: the appended rule had specificity `(0,2,0)`, below an earlier `.page-shell-wheel .wheel-game .wheel-game-layout` rule at `(0,3,0)`. This meant the later `--wheel-center-y: 64%` value could be overridden by the earlier 62% rule.
+- Correction: raise the appended selector to `.page-shell-wheel .wheel-game .wheel-game-layout`, matching the existing component scope and allowing the later 64% variable to take effect without !important or changing the intended geometry.
+
+**Next verification**
+
+- Re-run Unit Tests, Biome, and the production build after the specificity correction. Physical-device visual UAT remains outstanding.
