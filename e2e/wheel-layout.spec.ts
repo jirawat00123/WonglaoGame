@@ -68,6 +68,7 @@ async function readWheelMetrics(page: Page) {
     const buttonCenterY = buttonRect.top + buttonRect.height / 2;
     const viewportWidth = window.visualViewport?.width ?? window.innerWidth;
     const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
+    const viewportOffsetTop = window.visualViewport?.offsetTop ?? 0;
     const hitElement = document.elementFromPoint(ringCenterX, ringCenterY);
     const originalIcons = [...document.querySelectorAll<SVGGElement>(".wheel-category-original-icon")];
     const originalIconRadii = originalIcons.map((icon) => {
@@ -81,12 +82,12 @@ async function readWheelMetrics(page: Page) {
       viewportWidth,
       viewportHeight,
       phase: layout.dataset.wheelPhase ?? "",
-      yRatio: buttonCenterY / viewportHeight,
-      ringYRatio: ringCenterY / viewportHeight,
+      yRatio: (buttonCenterY - viewportOffsetTop) / viewportHeight,
+      ringYRatio: (ringCenterY - viewportOffsetTop) / viewportHeight,
       groupTop: groupStyle.top,
       groupRectTop: groupRect.top,
       groupRectHeight: groupRect.height,
-      groupTopRatio: Number.parseFloat(groupStyle.top) / layoutRect.height,
+      groupTopRatio: (layoutRect.top + Number.parseFloat(groupStyle.top) - viewportOffsetTop) / viewportHeight,
       groupScale: Math.hypot(groupMatrix.a, groupMatrix.b),
       groupRunningAnimations: group.getAnimations().filter((animation) => animation.playState === "running").length,
       layoutHeight: layoutRect.height,
@@ -106,7 +107,7 @@ async function readWheelMetrics(page: Page) {
       layoutPointerEvents: getComputedStyle(layout).pointerEvents,
       originalIconRadii,
       groupClassName: group.className,
-      visualViewportOffsetTop: window.visualViewport?.offsetTop ?? 0,
+      visualViewportOffsetTop: viewportOffsetTop,
       visualViewportHeight: window.visualViewport?.height ?? 0,
       innerHeight: window.innerHeight,
     };
@@ -147,6 +148,7 @@ function expectNormalWheel(metrics: WheelMetrics) {
   expect(Math.abs(metrics.groupTopRatio - 0.53)).toBeLessThanOrEqual(0.01);
   expect(metrics.groupScale).toBeCloseTo(1, 2);
   expect(metrics.groupRunningAnimations).toBe(0);
+  expect(Math.abs(metrics.ringYRatio - 0.53)).toBeLessThanOrEqual(0.01);
   expect(Math.abs(metrics.rimWidthRatio - 0.76)).toBeLessThanOrEqual(0.01);
   expect(metrics.centerDelta).toBeLessThanOrEqual(1);
   expect(metrics.buttonWidth).toBeGreaterThanOrEqual(52);
@@ -157,6 +159,8 @@ function expectResultWheel(metrics: WheelMetrics, normalRimWidth: number) {
   expect(Math.abs(metrics.yRatio - 0.78)).toBeLessThanOrEqual(0.01);
   expect(Math.abs(metrics.groupTopRatio - 0.78)).toBeLessThanOrEqual(0.01);
   expect(metrics.groupScale).toBeCloseTo(0.78 / 0.53, 2);
+  expect(metrics.groupRunningAnimations).toBe(0);
+  expect(Math.abs(metrics.ringYRatio - 0.78)).toBeLessThanOrEqual(0.01);
   expect(metrics.centerDelta).toBeLessThanOrEqual(1);
   expect(metrics.buttonWidth).toBeGreaterThanOrEqual(52);
   expect(metrics.buttonHeight).toBeGreaterThanOrEqual(52);
