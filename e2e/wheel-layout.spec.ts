@@ -5,6 +5,12 @@ type WheelMetrics = {
   viewportHeight: number;
   phase: string;
   yRatio: number;
+  ringYRatio: number;
+  groupTop: string;
+  groupRectTop: number;
+  groupRectHeight: number;
+  layoutHeight: number;
+  viewportInnerHeight: number;
   rimGeometryWidth: number;
   rimWidthRatio: number;
   buttonWidth: number;
@@ -32,7 +38,10 @@ async function readWheelMetrics(page: Page) {
     const ring = getElement<SVGCircleElement>('[data-testid="wheel-center-ring"]');
     const rim = getElement<SVGCircleElement>('[data-testid="wheel-outer-rim"]');
     const layout = getElement<HTMLElement>('[data-testid="wheel-game-layout"]');
+    const group = getElement<HTMLElement>('[data-testid="wheel-transform-group"]');
     const buttonRect = button.getBoundingClientRect();
+    const groupRect = group.getBoundingClientRect();
+    const layoutRect = layout.getBoundingClientRect();
     const rimBox = rim.getBBox();
     const rimMatrix = rim.getScreenCTM();
     if (!rimMatrix) throw new Error("Wheel outer rim has no SVG screen transform matrix");
@@ -63,7 +72,13 @@ async function readWheelMetrics(page: Page) {
       viewportWidth,
       viewportHeight,
       phase: layout.dataset.wheelPhase ?? "",
-      yRatio: ringCenterY / viewportHeight,
+      yRatio: buttonCenterY / viewportHeight,
+      ringYRatio: ringCenterY / viewportHeight,
+      groupTop: getComputedStyle(group).top,
+      groupRectTop: groupRect.top,
+      groupRectHeight: groupRect.height,
+      layoutHeight: layoutRect.height,
+      viewportInnerHeight: window.innerHeight,
       rimGeometryWidth,
       rimWidthRatio: rimGeometryWidth / viewportWidth,
       buttonWidth: buttonRect.width,
@@ -232,7 +247,14 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
   });
 
   const afterZoomOut = await readWheelMetrics(page);
+  console.log("WebKit after zoom-out final geometry", {
+    ...afterZoomOut,
+    groupClassName: await page.getByTestId("wheel-transform-group").getAttribute("class"),
+    layoutClassName: await layout.getAttribute("class"),
+    groupTransform: await page.getByTestId("wheel-transform-group").evaluate((element) => getComputedStyle(element).transform),
+  });
   expectNormalWheel(afterZoomOut);
+  expect(Math.abs(afterZoomOut.ringYRatio - 0.53)).toBeLessThanOrEqual(0.01);
   expect(afterZoomOut.centerHitTargetsButton).toBe(true);
   expect(afterZoomOut.originalIconRadii).toHaveLength(6);
   expect(Math.max(...afterZoomOut.originalIconRadii) - Math.min(...afterZoomOut.originalIconRadii)).toBeLessThanOrEqual(1);
