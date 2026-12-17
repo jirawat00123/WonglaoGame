@@ -183,7 +183,15 @@ function WheelFace({
               <stop offset="100%" stopColor="#e99b3c" stopOpacity=".92" />
             </radialGradient>
           </defs>
-          <circle cx="180" cy="180" r="174" fill="#241c16" stroke="#d89b4a" strokeWidth="3" />
+          <circle
+            cx="180"
+            cy="180"
+            data-testid="wheel-outer-rim"
+            r="174"
+            fill="#241c16"
+            stroke="#d89b4a"
+            strokeWidth="3"
+          />
           {wheelCategories.map((category, index) => {
             const step = 360 / wheelCategories.length;
             const centerAngle = -90 + index * step;
@@ -238,7 +246,15 @@ function WheelFace({
               <circle className="wheel-rim-arc" cx="180" cy="180" r="173" />
             </>
           )}
-          <circle cx="180" cy="180" r="31" data-testid="wheel-center-ring" fill="#2b2119" stroke="#e6bd80" strokeWidth="3" />
+          <circle
+            cx="180"
+            cy="180"
+            data-testid="wheel-center-ring"
+            r="31"
+            fill="#2b2119"
+            stroke="#e6bd80"
+            strokeWidth="3"
+          />
           <circle cx="180" cy="180" r="7" fill="#f0c27d" />
           <circle cx="180" cy="180" r="22" fill="none" stroke="#e6bd80" strokeOpacity=".45" />
         </svg>
@@ -717,22 +733,22 @@ function WheelGameScreen({
           )}
 
           <button
-              aria-label={centerLabel}
-              className={`wheel-center-control${showCenterContent ? " has-result" : ""}`}
-              data-testid="wheel-center-control"
-              disabled={!canSpin}
-              onClick={(event) => {
-                event.stopPropagation();
-                handleSpin();
-              }}
-              type="button"
-            >
-              {showCenterContent && (
-                <span aria-hidden="true" className="wheel-center-content">
-                  <BrandMark />
-                  <span>หมุนอีกครั้ง</span>
-                </span>
-              )}
+            aria-label={centerLabel}
+            className={`wheel-center-control${showCenterContent ? " has-result" : ""}`}
+            data-testid="wheel-center-control"
+            disabled={!canSpin}
+            onClick={(event) => {
+              event.stopPropagation();
+              handleSpin();
+            }}
+            type="button"
+          >
+            {showCenterContent && (
+              <span aria-hidden="true" className="wheel-center-content">
+                <BrandMark />
+                <span>หมุนอีกครั้ง</span>
+              </span>
+            )}
           </button>
         </div>
 
