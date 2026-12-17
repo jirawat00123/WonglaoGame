@@ -520,3 +520,35 @@ The actual rendered font size for w-01 depends on the browser Thai font metrics 
 - Verify header back/help controls, rules dialog close behavior, full-wheel/idle appearance, page scroll lock, and Home scrolling.
 - Desktop: verify centered wheel, clipped-at-viewport overflow, text fitting, and header alignment.
 - CI must pass before owner UAT handoff. Visual acceptance remains with the owner on physical devices.
+
+
+---
+
+### CI review — reference result screen implementation — 2026-12-17
+
+**Run 79 — card data syntax**
+
+- Unit-test compilation stopped on a TypeScript syntax error in the newly structured `w-01` card: one extra comma followed the `prompt` property.
+- Correction: removed only the extra separator. The stored prompt and all structured card fields were left unchanged.
+
+**Run 80 — formatter review**
+
+- Unit Tests passed. Biome reported formatting differences in the new structured card objects, `App.tsx`, CSS, and the final test block.
+- Correction: expanded all 72 card objects to the project's multiline object format, aligned the JSX/Fragment layout, formatted the gold hub radial gradient, removed extra whitespace, and normalized the test file ending.
+
+**Run 81 — duplicate component and CSS specificity review**
+
+- Unit Tests passed. Biome identified duplicate declarations of `WheelRulesDialog` and `WheelGameScreen`, an unused duplicate `WheelGameScreen`, JSX formatting on the duplicate section, and four descending-specificity selectors.
+- Root cause: the initial App JSX replacement retained a second copy of the Rules dialog and WheelGame component block after inserting the revised version.
+- Correction: kept the single revised component block and removed the duplicate block. Raised the affected game-screen selector specificity so later rules do not fall below earlier rules in the cascade.
+
+**Final CI verification — Run 82**
+
+- Commit: `2aaf5b57fb058db480bcd59f47e15a4d069be585`.
+- Unit Tests: passed.
+- Biome: passed.
+- TypeScript/Vite production build: passed.
+- No CI warnings or failures were reported in the completed job steps.
+- The exact 72 original `prompt` values were re-compared with the pre-structured baseline and remain unchanged. All 72 cards have a title/action; 39 have a separate condition and 33 omit condition. Every populated action/condition is supported by the original prompt string.
+- `main` remains at `155cd6313af7ca4bb49f735c960a00c694ecbbca`. No pull request or merge was created.
+- Physical iPhone/desktop UAT is still required; CI success does not establish visual acceptance on owner devices.
