@@ -774,7 +774,11 @@ function WheelGameScreen({
             }}
             ref={resultCardRef}
           >
-            <section aria-label="การ์ดผลลัพธ์" className="wheel-result-card" data-testid="wheel-result-card">
+            <section
+              aria-label="การ์ดผลลัพธ์"
+              className="wheel-result-card"
+              data-testid="wheel-result-card"
+            >
               <div className="result-card-content" ref={resultContentRef}>
                 <div className="result-card-stack">
                   <p className="result-category">{resultPresentation.title}</p>
