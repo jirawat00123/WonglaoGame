@@ -251,25 +251,27 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
   await expect
     .poll(
       () => resultGroup.evaluate((element) => Number.parseFloat(getComputedStyle(element).opacity)),
-      { timeout: 200 },
+      { timeout: 240, intervals: [10, 20, 40, 60] },
     )
     .toBeLessThan(1);
 
   const fadeSample = await resultGroup.evaluate((element) => {
-    const opacityTransition = element
+    const fadeAnimation = element
       .getAnimations()
       .find(
         (animation) =>
-          (animation as CSSTransition).transitionProperty === "opacity" &&
+          (animation as CSSAnimation).animationName === "wheel-result-fade-out" &&
           animation.playState === "running",
       );
-    const progress = opacityTransition?.effect?.getComputedTiming().progress ?? null;
+    const progress = fadeAnimation?.effect?.getComputedTiming().progress ?? null;
     return {
-      opacity: Number.parseFloat(getComputedStyle(element).opacity),
+      animationName: fadeAnimation ? (fadeAnimation as CSSAnimation).animationName : null,
       progress,
-      isRunning: opacityTransition !== undefined,
+      isRunning: fadeAnimation !== undefined,
+      opacity: Number.parseFloat(getComputedStyle(element).opacity),
     };
   });
+  expect(fadeSample.animationName).toBe("wheel-result-fade-out");
   expect(fadeSample.isRunning).toBe(true);
   expect(fadeSample.progress).not.toBeNull();
   expect(fadeSample.progress ?? 1).toBeLessThan(1);
