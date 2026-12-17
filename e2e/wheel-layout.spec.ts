@@ -175,8 +175,13 @@ async function readCenterContentMetrics(page: Page): Promise<CenterContentSample
     const logo = button?.querySelector<SVGElement>(".wheel-center-content .brand-mark");
     const label = button?.querySelector<HTMLElement>(".wheel-center-content > span:last-child");
     const ring = document.querySelector<SVGCircleElement>('[data-testid="wheel-center-ring"]');
-    if (!button || !logo || !label || !ring) throw new Error("Wheel center content is missing");
+    const group = document.querySelector<HTMLElement>('[data-testid="wheel-transform-group"]');
+    if (!button || !logo || !label || !ring || !group) {
+      throw new Error("Wheel center content or transform group is missing");
+    }
 
+    const groupStyle = getComputedStyle(group);
+    const groupMatrix = new DOMMatrixReadOnly(groupStyle.transform);
     const hub = button.getBoundingClientRect();
     const logoRect = logo.getBoundingClientRect();
     const labelRect = label.getBoundingClientRect();
@@ -201,6 +206,16 @@ async function readCenterContentMetrics(page: Page): Promise<CenterContentSample
       labelWidth: labelRect.width,
       labelHeight: labelRect.height,
       contentGap: labelRect.top - logoRect.bottom,
+      hasContent: true,
+      phase: document.querySelector<HTMLElement>('[data-testid="wheel-game-layout"]')?.dataset.wheelPhase ?? "missing",
+      scaleValue: Number.parseFloat(groupStyle.getPropertyValue("--wheel-transform-scale")),
+      groupScale: Math.hypot(groupMatrix.a, groupMatrix.b),
+      hubSizeValue: Number.parseFloat(groupStyle.getPropertyValue("--wheel-hub-size")),
+      groupTop: groupStyle.top,
+      activeTransitions: group.getAnimations().map((animation) => {
+        const transitionProperty = (animation as CSSTransition).transitionProperty;
+        return transitionProperty + ":" + animation.playState;
+      }),
     };
   });
 }
