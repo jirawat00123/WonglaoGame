@@ -1596,10 +1596,7 @@ body.wheel-screen-active {
   left: 50%;
   display: flex;
   width: min(calc(100vw - 48px), 430px);
-  max-height: max(
-    0px,
-    calc(50dvh - var(--wheel-result-top) - var(--wheel-result-bottom-gap))
-  );
+  max-height: max(0px, calc(50dvh - var(--wheel-result-top) - var(--wheel-result-bottom-gap)));
   min-width: 0;
   min-height: 0;
   flex-direction: column;
@@ -1634,7 +1631,7 @@ body.wheel-screen-active {
   pointer-events: none;
 }
 
-.page-shell-wheel .wheel-result-card {
+.page-shell-wheel .wheel-game .wheel-game-layout .wheel-result-card {
   position: relative;
   z-index: 1;
   display: flex;
@@ -1758,7 +1755,7 @@ body.wheel-screen-active {
     --wheel-result-bottom-gap: 54px;
   }
 
-  .page-shell-wheel .wheel-result-card {
+  .page-shell-wheel .wheel-game .wheel-game-layout .wheel-result-card {
     padding: 10px 12px;
   }
 
