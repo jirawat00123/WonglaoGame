@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 import { upcomingGames } from "./data/gameCatalog";
 import { type WheelCategory, wheelCategories } from "./data/wheelContent";
 import { splitPromptTextForWrapping } from "./game/resultText";
@@ -410,7 +410,7 @@ function WheelGameScreen({
   const wheelTransitionSettleRef = useRef<"zoomIn" | "zoomOut" | null>(null);
   const [resultFontSize, setResultFontSize] = useState(64);
 
-  const settleWheelTransformAfterPaint = (phase: "zoomIn" | "zoomOut") => {
+  const settleWheelTransformAfterPaint = useCallback((phase: "zoomIn" | "zoomOut") => {
     const layout = wheelLayoutRef.current;
     const group = layout?.querySelector<HTMLElement>(".wheel-transform-group");
     if (!layout || !group || wheelTransitionSettleRef.current === phase) return;
@@ -461,8 +461,7 @@ function WheelGameScreen({
     };
 
     window.requestAnimationFrame(checkSettled);
-  };
-
+  }, [dispatch]);
   useEffect(() => {
     const layout = wheelLayoutRef.current;
     if (!layout) return;
