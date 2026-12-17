@@ -36,7 +36,7 @@ export const initialWheelGameState: WheelGameState = {
 /**
  * The center hub is the only game input.
  * A spin from the zoomed result state keeps the wheel enlarged and starts
- * immediately; tapping elsewhere requests zoom-out without clearing the card.
+ * immediately; tapping elsewhere fades the card with the zoom-out, then returns to idle.
  */
 export function wheelGameReducer(state: WheelGameState, action: WheelGameAction): WheelGameState {
   switch (action.type) {
@@ -76,7 +76,7 @@ export function wheelGameReducer(state: WheelGameState, action: WheelGameAction)
       }
 
       if (state.phase === "zoomOut") {
-        return { ...state, phase: "resultReady", isZoomed: false };
+        return { ...state, phase: "idle", result: null, isZoomed: false };
       }
 
       return state;

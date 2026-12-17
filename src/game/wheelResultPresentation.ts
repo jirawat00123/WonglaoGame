@@ -1,23 +1,21 @@
 import type { WheelCard } from "../data/wheelContent";
 
-type OptionalCardLayers = WheelCard & {
-  condition?: string;
-  action?: string;
-};
-
 export type WheelResultPresentation = {
+  title: string;
   condition?: string;
   action: string;
 };
 
 /**
- * Keep the current single-prompt deck untouched. Only display separate
- * condition/action lines when the card data explicitly supplies those fields.
+ * The card data owns the three visible text layers. Keep the original prompt
+ * alongside them as a source copy for review and regression checks.
  */
 export function getWheelResultPresentation(card: WheelCard): WheelResultPresentation {
-  const layeredCard = card as OptionalCardLayers;
-  const condition = layeredCard.condition?.trim();
-  const action = layeredCard.action?.trim() || card.prompt;
+  const condition = card.condition?.trim();
 
-  return condition ? { condition, action } : { action };
+  return {
+    title: card.title,
+    ...(condition ? { condition } : {}),
+    action: card.action.trim(),
+  };
 }

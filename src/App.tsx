@@ -25,10 +25,48 @@ function BrandMark() {
 function SiteHeader({
   screen,
   navigationDisabled,
+  onOpenRules,
 }: {
   screen: Screen;
   navigationDisabled: boolean;
+  onOpenRules: () => void;
 }) {
+  if (screen === "wheel-game") {
+    return (
+      <header className="site-header wheel-site-header">
+        <button
+          aria-label="กลับหน้าหลัก"
+          className="wheel-header-back"
+          disabled={navigationDisabled}
+          onClick={() => {
+            window.location.hash = "#home";
+          }}
+          type="button"
+        >
+          <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
+            <path d="M19 12H5m0 0 6-6m-6 6 6 6" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
+          </svg>
+        </button>
+        <div className="wheel-header-brand">
+          <span aria-hidden="true" className="wheel-header-monogram">1Z</span>
+          <span className="wheel-header-copy">
+            <strong>1ZWonglaoGame</strong>
+            <small>GROUP ROULETTE</small>
+          </span>
+        </div>
+        <button
+          aria-label="ดูกติกาเกม"
+          className="wheel-header-help"
+          disabled={navigationDisabled}
+          onClick={onOpenRules}
+          type="button"
+        >
+          ?
+        </button>
+      </header>
+    );
+  }
+
   return (
     <header className="site-header">
       <button
@@ -46,7 +84,7 @@ function SiteHeader({
           <span>GAME</span>
         </span>
       </button>
-      {screen === "home" && <p className="header-note">ส่งมือถือวนกันไป</p>}
+      <p className="header-note">ส่งมือถือวนกันไป</p>
     </header>
   );
 }
@@ -373,11 +411,16 @@ function WheelRulesDialog({ open, onClose }: { open: boolean; onClose: () => voi
 
 function WheelGameScreen({
   onAnimatingChange,
+  rulesOpen,
+  onCloseRules,
 }: {
   onAnimatingChange: (isAnimating: boolean) => void;
+  rulesOpen: boolean;
+  onCloseRules: () => void;
 }) {
   const [game, dispatch] = useReducer(wheelGameReducer, initialWheelGameState);
   const resultCardRef = useRef<HTMLElement>(null);
+  const resultContentRef = useRef<HTMLDivElement>(null);
   const resultPromptRef = useRef<HTMLParagraphElement>(null);
   const [resultFontSize, setResultFontSize] = useState(80);
 
@@ -406,15 +449,21 @@ function WheelGameScreen({
 
   useLayoutEffect(() => {
     const card = resultCardRef.current;
+    const content = resultContentRef.current;
     const prompt = resultPromptRef.current;
     const result = game.result;
-    if (!card || !prompt || !resultAction || !result) return;
+    if (!card || !content || !prompt || !resultAction || !result) return;
 
+    let disposed = false;
+    let animationFrame = 0;
     let lastReport = "";
     const fitPrompt = () => {
+      if (disposed) return;
+
       let nextFontSize = 80;
       const overflowsAvailableFrame = () =>
-        card.scrollHeight > card.clientHeight + 1 || prompt.scrollHeight > prompt.clientHeight + 1;
+        content.scrollHeight > content.clientHeight + 1 ||
+        content.scrollWidth > content.clientWidth + 1;
 
       prompt.style.fontSize = `${nextFontSize}px`;
       while (nextFontSize > 32 && overflowsAvailableFrame()) {
@@ -436,9 +485,11 @@ function WheelGameScreen({
         nextFontSize +
         "|" +
         fits;
-      if (result.card.id === "w-01" && report !== lastReport) {
+      if (report !== lastReport) {
         console.info(
-          "[WonglaoGame result-fit] w-01: " +
+          "[WonglaoGame result-fit] " +
+            result.card.id +
+            ": " +
             nextFontSize +
             "px at " +
             window.innerWidth +
@@ -457,21 +508,28 @@ function WheelGameScreen({
             window.innerWidth +
             "x" +
             window.innerHeight +
-            ". Text remains visible; layout needs owner review.",
+            ". Stop and request owner review; no text is clipped or truncated.",
         );
       }
     };
 
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fitPrompt);
+    const scheduleFit = () => {
+      window.cancelAnimationFrame(animationFrame);
+      animationFrame = window.requestAnimationFrame(fitPrompt);
+    };
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(scheduleFit);
     observer?.observe(card);
+    observer?.observe(content);
     observer?.observe(prompt);
-    fitPrompt();
-    window.addEventListener("resize", fitPrompt);
-    void document.fonts.ready.then(fitPrompt);
+    scheduleFit();
+    window.addEventListener("resize", scheduleFit);
+    void document.fonts.ready.then(scheduleFit);
 
     return () => {
+      disposed = true;
       observer?.disconnect();
-      window.removeEventListener("resize", fitPrompt);
+      window.cancelAnimationFrame(animationFrame);
+      window.removeEventListener("resize", scheduleFit);
     };
   }, [game.result, resultAction]);
 
@@ -612,7 +670,8 @@ function WheelGameScreen({
     game.result !== null && (game.phase === "resultZoomed" || game.phase === "resultReady");
 
   return (
-    <section
+    <>
+      <section
       aria-labelledby="wheel-game-title"
       className={`wheel-game${isImmersive ? " is-immersive" : ""}`}
       onClick={handleSurfaceClick}
@@ -630,7 +689,7 @@ function WheelGameScreen({
         className={`wheel-game-layout${isImmersive ? " is-immersive" : ""}${game.isZoomed ? " is-zoomed" : ""}${game.phase === "zoomOut" ? " is-zooming-out" : ""}`}
       >
         <WheelFace
-          isZoomed={game.isZoomed}
+          isZoomed={game.isZoomed || game.phase === "zoomOut"}
           onFlashAnimationEnd={() => dispatch({ type: "ANIMATION_END", expectedPhase: "flashing" })}
           onSpinTransitionEnd={() => dispatch({ type: "ANIMATION_END", expectedPhase: "spinning" })}
           onStageTransitionEnd={() => {
@@ -658,7 +717,7 @@ function WheelGameScreen({
           >
             {showCenterContent && (
               <span aria-hidden="true" className="wheel-center-content">
-                <BrandMark />
+                <span className="wheel-hub-monogram">1Z</span>
                 <span>หมุนอีกครั้ง</span>
               </span>
             )}
@@ -674,40 +733,46 @@ function WheelGameScreen({
         {renderResult && game.result && resultPresentation && (
           <section
             aria-live="polite"
-            className={`wheel-result-card is-positioned${showResult ? " is-visible" : " is-hidden"}`}
+            className={`wheel-result-card is-positioned${showResult ? " is-visible" : " is-hidden"}${game.phase === "zoomOut" ? " is-closing" : ""}`}
             ref={resultCardRef}
           >
-            <p className="result-category">{game.result.category.label}</p>
-            {resultPresentation.condition && (
-              <p className="result-condition">{resultPresentation.condition}</p>
-            )}
-            <p
-              className="result-prompt"
-              data-card-id={game.result.card.id}
-              ref={resultPromptRef}
-              style={{ fontSize: `${resultFontSize}px` }}
-            >
-              {splitPromptTextForWrapping(resultPresentation.action).map((part) => (
-                <span
-                  className={part.keepTogether ? "result-prompt-nowrap" : undefined}
-                  key={part.key}
+            <div className="result-card-content" ref={resultContentRef}>
+              <div className="result-card-stack">
+                <p className="result-category">{resultPresentation.title}</p>
+                {resultPresentation.condition && (
+                  <p className="result-condition">{resultPresentation.condition}</p>
+                )}
+                <p
+                  className="result-prompt"
+                  data-card-id={game.result.card.id}
+                  ref={resultPromptRef}
+                  style={{ fontSize: `${resultFontSize}px` }}
                 >
-                  {part.text}
-                </span>
-              ))}
-            </p>
+                  {splitPromptTextForWrapping(resultPresentation.action).map((part) => (
+                    <span
+                      className={part.keepTogether ? "result-prompt-nowrap" : undefined}
+                      key={part.key}
+                    >
+                      {part.text}
+                    </span>
+                  ))}
+                </p>
+              </div>
+              <p className="result-hint">แตะที่ว่างเพื่อกลับ</p>
+            </div>
           </section>
         )}
-
-        {showResult && game.isZoomed && <p className="result-hint">แตะที่ว่างเพื่อกลับ</p>}
       </div>
-    </section>
+      </section>
+      <WheelRulesDialog open={rulesOpen} onClose={onCloseRules} />
+    </>
   );
 }
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>(getScreenFromHash);
   const [wheelAnimating, setWheelAnimating] = useState(false);
+  const [wheelRulesOpen, setWheelRulesOpen] = useState(false);
 
   useEffect(() => {
     const syncScreen = () => setScreen(getScreenFromHash());
@@ -734,13 +799,18 @@ export default function App() {
       <div className={`page-shell${screen === "wheel-game" ? " page-shell-wheel" : ""}`}>
         <SiteHeader
           navigationDisabled={screen === "wheel-game" && wheelAnimating}
+          onOpenRules={() => setWheelRulesOpen(true)}
           screen={screen}
         />
         <main>
           {screen === "home" ? (
             <HomeScreen />
           ) : (
-            <WheelGameScreen onAnimatingChange={setWheelAnimating} />
+            <WheelGameScreen
+              onAnimatingChange={setWheelAnimating}
+              onCloseRules={() => setWheelRulesOpen(false)}
+              rulesOpen={wheelRulesOpen}
+            />
           )}
         </main>
         {screen === "home" && <SiteFooter />}

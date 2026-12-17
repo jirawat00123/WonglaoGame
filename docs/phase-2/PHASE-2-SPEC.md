@@ -400,3 +400,61 @@ This revision supersedes earlier wheel-screen placement, result-frame, and scrol
 - [ ] No prompt is clipped, truncated, ellipsized, or placed in an inner scroll area.
 - [ ] At 390px, verify the longest prompt in each of the six categories; ask the owner before any change if 32px still cannot fit.
 - [ ] Winner wedge remains readable and a subtle 360-degree amber rim glow is visible.
+
+---
+
+## 16. Owner-approved image-reference result presentation — 2026-12-17
+
+This revision supersedes earlier result-card, zoom-out, wheel-clipping, and game-header details where they conflict with the owner's seven answers and supplied screenshot. Group-only scope, category order, existing randomization, and the one-center-control game interaction remain protected.
+
+### 16.1 Reference scope
+
+- Use the supplied screenshot as the visual reference for the **winner/result screen only**. The idle/full-wheel screen keeps its existing game composition.
+- Keep the persistent game header visible above the wheel.
+- The game header contains a back-arrow control on the left, the 1Z brand tile and `1ZWonglaoGame` wordmark with `GROUP ROULETTE` subtitle in the center, and a `?` help control on the right.
+- The back arrow returns to Home. The `?` control opens the existing Wheel Rules dialog; do not create a second rules system.
+
+### 16.2 Result-card content model
+
+- The result card has three ordered text layers: a short card title, an optional condition/context line, and the main action.
+- Add `title`, optional `condition`, and `action` to every existing Group card. The `prompt` field remains as an unchanged source copy for owner review and regression checking.
+- The title is a concise label that names the existing prompt's topic. It must not add a new game rule or outcome.
+- The condition and action must be supported by the original prompt text. Split only where the source wording allows a clear semantic separation. Do not invent a missing condition.
+- Where a prompt has no clear separate condition, omit that line and show the complete original instruction in the action layer.
+- The main action starts at 80px and automatically reduces in 2px steps to 32px by measuring the complete content area, including title, condition, action, and hint.
+- Keep every layer visible. No clipping, ellipses, inner scrolling, pagination, or truncation. If the complete card still does not fit at 32px on a 390px viewport, stop and request the owner's decision before changing the minimum or layout.
+
+### 16.3 Frame, hint, and center hub
+
+- Place the result frame above the center hub, leaving clear space so the hub remains fully visible and tappable.
+- Put **แตะที่ว่างเพื่อกลับ** inside the lower part of the result frame, matching the supplied image reference.
+- Style the center hub as a bright whisky-amber/gold circular button with a clear rim, the `1Z` mark, and **หมุนอีกครั้ง** text. The hub stays above the result frame and remains the only game control.
+- Preserve the actual button hit area and immediate reroll behavior.
+
+### 16.4 Zoom-out, wheel overflow, and clipping
+
+- When the player taps outside the hub, the result frame and hint fade out while the wheel and hub zoom back to normal size in the same transition.
+- At the end of zoom-out, clear the result and return the interaction state to `idle`. Do not re-show the previous result beneath or over the normal-size wheel.
+- The wheel may extend beyond its inner layout during the zoom. Do not clip it at the square wheel-layout boundary; only the full viewport boundary clips the oversized wheel.
+- Keep the game route locked to the full viewport with no page scrolling or scroll chaining. Preserve Home scrolling.
+
+### 16.5 Winner treatment and visual priority
+
+- Retain the wide winner light wedge and thin 360-degree amber rim glow from the previous approved revision.
+- Use warm amber, whisky gold, cream, and dark charcoal/walnut. Do not introduce neon, violet, or blue.
+- Keep the result text's contrast and readability stronger than decorative effects.
+
+### 16.6 Acceptance checks
+
+- [ ] Only the winner/result screen adopts the supplied image-reference composition; the full-wheel/idle screen remains unchanged.
+- [ ] Back arrow returns Home and `?` opens the existing rules dialog.
+- [ ] Each of the 72 cards has a concise title and a distinct action; condition is optional and omitted where unsupported.
+- [ ] All original `prompt` strings remain unchanged.
+- [ ] Condition and action strings are supported by the original prompt; no new rule or outcome is invented.
+- [ ] Main action fits from 80px down to 32px using the whole result-content box as the measured area.
+- [ ] The hint appears inside the lower part of the result frame.
+- [ ] Gold center hub is visible, above the frame, and tappable.
+- [ ] Zoom-out fades the frame/hint concurrently with wheel/hub shrink, then clears the result to idle.
+- [ ] Oversized wheel is clipped only at the viewport edge, not at the inner game layout.
+- [ ] The six longest original prompts and card `w-08` are checked at 390px. Any card still overflowing at 32px must be reported to the owner before further design changes.
+- [ ] Unit Tests, Biome, and TypeScript/Vite build pass. Owner-device iPhone and Desktop UAT remains required.

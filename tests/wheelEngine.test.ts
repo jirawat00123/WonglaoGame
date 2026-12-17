@@ -90,7 +90,7 @@ function advanceToZoomedResult(state = initialWheelGameState) {
   return next;
 }
 
-test("wheel interaction: tapping elsewhere zooms out while keeping the result card", () => {
+test("wheel interaction: tapping elsewhere fades the result and clears it after zoom-out", () => {
   const zoomed = advanceToZoomedResult();
   assert.equal(zoomed.phase, "resultZoomed");
   assert.equal(zoomed.isZoomed, true);
@@ -100,12 +100,15 @@ test("wheel interaction: tapping elsewhere zooms out while keeping the result ca
   assert.equal(zoomingOut.isZoomed, false);
   assert.equal(zoomingOut.result?.card.id, zoomed.result?.card.id);
 
-  const resultReady = wheelGameReducer(zoomingOut, {
+  const idle = wheelGameReducer(zoomingOut, {
     type: "ANIMATION_END",
     expectedPhase: "zoomOut",
   });
-  assert.equal(resultReady.phase, "resultReady");
-  assert.equal(resultReady.result?.card.id, zoomed.result?.card.id);
+  assert.equal(idle.phase, "idle");
+  assert.equal(idle.isZoomed, false);
+  assert.equal(idle.result, null);
+  assert.equal(idle.rotation, zoomed.rotation);
+  assert.equal(idle.drawHistory, zoomed.drawHistory);
 });
 
 test("wheel interaction: center hub starts the next spin immediately while still zoomed", () => {
@@ -169,23 +172,38 @@ test("wheel interaction: reduced motion skips spin, flash, and zoom", () => {
   assert.equal(zoomingOut.result?.card.id, result.result?.card.id);
 });
 
-test("result presentation preserves every existing prompt without inventing a condition", () => {
+test("all 72 cards preserve their original prompt and have structured result layers", () => {
+  let conditionCount = 0;
+
   for (const category of wheelCategories) {
     for (const card of category.cards) {
-      assert.deepEqual(getWheelResultPresentation(card), { action: card.prompt });
+      const presentation = getWheelResultPresentation(card);
+
+      assert.ok(card.prompt.length > 0);
+      assert.ok(presentation.title.trim().length > 0);
+      assert.ok(presentation.action.length > 0);
+      assert.ok(card.prompt.includes(presentation.action));
+      if (presentation.condition) {
+        assert.ok(card.prompt.includes(presentation.condition));
+        conditionCount += 1;
+      }
     }
   }
+
+  assert.equal(conditionCount, 39);
 });
 
 test("result presentation only renders explicitly supplied condition and action layers", () => {
   const structuredCard = {
     id: "sample-layered-card",
-    prompt: "legacy fallback prompt",
+    prompt: "ผู้เล่นที่เลือกอยู่ทางซ้าย ยกมือขึ้นหนึ่งครั้ง",
+    title: "ผู้เล่นทางซ้าย",
     condition: "ผู้เล่นที่เลือกอยู่ทางซ้าย",
     action: "ยกมือขึ้นหนึ่งครั้ง",
   } as WheelCard;
 
   assert.deepEqual(getWheelResultPresentation(structuredCard), {
+    title: "ผู้เล่นทางซ้าย",
     condition: "ผู้เล่นที่เลือกอยู่ทางซ้าย",
     action: "ยกมือขึ้นหนึ่งครั้ง",
   });
@@ -243,3 +261,4 @@ test("prompt wrapping preserves multiple numeric sequences in source order", () 
     ["12-13-14", "1-2-3"],
   );
 });
+

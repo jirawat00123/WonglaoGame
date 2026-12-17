@@ -459,3 +459,64 @@ The actual rendered font size for w-01 depends on the browser Thai font metrics 
 - Biome: passed.
 - TypeScript and Vite production build: passed.
 - Physical-device visual UAT remains outstanding and must be performed by the owner on iPhone Safari and Desktop.
+
+---
+
+### Owner UAT image-reference result screen revision — 2026-12-17
+
+**Owner answers recorded**
+
+1. Apply the supplied screenshot's visual language to the winner/result screen only; retain the normal full-wheel/idle presentation.
+2. Put **แตะที่ว่างเพื่อกลับ** inside the result frame, matching the image reference.
+3. Use a structured card model with title, optional condition, and action; inspect existing content before splitting.
+4. When tapping outside the hub, fade the result frame and hint at the same time as the wheel and hub zoom back. After the transition, no previous result text or frame remains.
+5. Let the enlarged wheel overflow the inner game layout and clip only at the full viewport edge. Keep page scrolling locked.
+6. Style the center hub as a bright gold/amber circle with a clear rim and readable 1Z / **หมุนอีกครั้ง** label.
+7. Add a back-arrow control, 1ZWonglaoGame brand block, and `?` rules/help control to the game header.
+
+**Newly reported UAT defects**
+
+- The longest wildcard action (`w-08`) overflowed the lower edge of the frame and covered the wheel.
+- The result frame/text remained visible while zooming out instead of fading with the wheel.
+- Main action text remained oversized instead of reducing toward the 32px floor.
+- The frame did not reserve a reliable content area for all text layers.
+- The result content overlapped the center hub, making its label difficult to read and its button hard to press.
+- The return hint was covered by the main action.
+- The zoomed wheel was clipped at a square inner-layout boundary.
+- The center hub remained visually oversized during/after zoom-out, with the result card still layered over it.
+
+**Root causes identified from the current branch**
+
+1. `ANIMATION_END` for `zoomOut` returned to `resultReady` and retained the prior result. This made the result appear again after the zoom-out transition.
+2. The fit routine measured the action paragraph and outer card, but there was no dedicated inner content box with a fixed measurable height for title + condition + action + hint.
+3. The game layout's `overflow: hidden` clipped the transformed wheel at the inner rectangular layout.
+4. The previous result card placed the return hint outside its content hierarchy and did not reserve a measured bottom row inside the frame.
+5. The game header did not match the approved screenshot and the `?` rules shortcut was not available on the game route.
+
+**Corrections implemented**
+
+- Structured all 72 cards with `title`, optional `condition`, and `action`. The original `prompt` field and its text remain unchanged. Every populated condition/action is an exact substring of the original prompt; 39 cards have a separate condition and 33 use the complete prompt as the action without a condition.
+- Updated `getWheelResultPresentation` to return the explicit card title, optional condition, and action.
+- Created a dedicated inner result-content area with a separate text stack and a bottom-aligned hint inside the result frame.
+- Replaced the prior height estimate with a `ResizeObserver`/`requestAnimationFrame` fitter that measures the full content area and checks both vertical and horizontal overflow. It starts at 80px, reduces by 2px to 32px, and reports the card ID, viewport dimensions, chosen size, and fit status. At 32px overflow it warns and requires owner review; it does not hide, clip, or truncate text.
+- Changed the zoom-out reducer completion from `resultReady` to `idle` and clears `result`. The last card remains mounted only during the fade/zoom transition, then is removed. The wheel and center anchor return to their base scale.
+- Kept the winner wedge visible during the zoom-out transition so the visual reveal fades with the wheel.
+- Set inner wheel/game containers to visible overflow and retained clipping only at the full-viewport page shell. Document/body scrolling remains locked only on the game route.
+- Added the screenshot-inspired game header with back navigation, 1Z / 1ZWonglaoGame brand, and `?` button opening the existing rules dialog.
+- Changed the hub to a gold/amber circular button with a 1Z mark and **หมุนอีกครั้ง** label; its z-index remains above the result frame.
+
+**Protected content check**
+
+- All 72 card IDs and all 72 original `prompt` strings were compared against the pre-revision branch file and found byte-for-byte identical as values.
+- No categories, icons, random-selection rules, draw history, or wheel geometry data were changed.
+- No PR or merge was created; work remains on `feature/phase-2-reference-result-card-uat`.
+
+**Required owner UAT**
+
+- iPhone 390px: test `w-08`, `w-01`, and the longest prompt in each category. Check the Console for `[WonglaoGame result-fit]` diagnostics. If any card reports `NEEDS OWNER REVIEW` at 32px, report the card ID and do not reduce the minimum or change the layout without owner approval.
+- Check zoom-out end state, not only an intermediate animation frame: the frame and hint must be gone and the hub must be back to normal size.
+- Check that the center hub remains pressable with the result frame visible.
+- Confirm the wheel can extend beyond the inner layout but is clipped at the viewport edges only.
+- Verify header back/help controls, rules dialog close behavior, full-wheel/idle appearance, page scroll lock, and Home scrolling.
+- Desktop: verify centered wheel, clipped-at-viewport overflow, text fitting, and header alignment.
+- CI must pass before owner UAT handoff. Visual acceptance remains with the owner on physical devices.
