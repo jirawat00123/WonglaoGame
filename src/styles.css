@@ -1401,6 +1401,7 @@ body.wheel-screen-active {
   --wheel-visible-diameter: min(76vw, 344px, calc(100dvh - 32px));
   /* The SVG outer rim occupies 348/360 of its square viewBox. */
   --wheel-base-diameter: calc(var(--wheel-visible-diameter) / 0.9666666667);
+  /* Fallbacks are synchronised to visualViewport by WheelGameScreen on iOS Safari. */
   --wheel-center-normal-y: 53dvh;
   --wheel-center-result-y: 78dvh;
   --wheel-scale-normal: 1;
