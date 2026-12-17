@@ -220,8 +220,24 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
   expect(winnerClearances.conservativeHubClearance).toBeGreaterThanOrEqual(8);
   expect(winnerClearances.frameClearance).toBeGreaterThanOrEqual(8);
 
+  // Tap a guaranteed empty upper-left area, away from the iOS home-indicator gesture region.
+  const blankTap = {
+    x: Math.round(revealed.viewportWidth * 0.045),
+    y: Math.round(revealed.viewportHeight * 0.42),
+  };
+  const blankTapIsClear = await page.evaluate(({ x, y }) => {
+    const target = document.elementFromPoint(x, y);
+    return (
+      target !== null &&
+      !target.closest(
+        '[data-testid="wheel-result-card"], [data-testid="wheel-center-control"], [data-testid="wheel-winner-icon-overlay"]',
+      )
+    );
+  }, blankTap);
+  expect(blankTapIsClear).toBe(true);
+
   // The frame fades while the wheel is still at the reveal position.
-  await page.touchscreen.tap(6, revealed.viewportHeight - 6);
+  await page.touchscreen.tap(blankTap.x, blankTap.y);
   await expect(layout).toHaveAttribute("data-wheel-phase", "fadeOut");
   await expect(resultGroup).toHaveClass(/is-fading/);
   console.log(
