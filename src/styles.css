@@ -1463,7 +1463,6 @@ body.wheel-screen-active {
   transition: none;
 }
 
-
 .page-shell.page-shell-wheel .wheel-game .wheel-segment path {
   stroke-linejoin: round;
 }
@@ -1675,7 +1674,10 @@ body.wheel-screen-active {
     inset 0 -4px 8px rgb(111 68 28 / 30%);
 }
 
-.page-shell.page-shell-wheel .wheel-game .wheel-center-anchor.has-result .wheel-center-control::before {
+.page-shell.page-shell-wheel
+  .wheel-game
+  .wheel-center-anchor.has-result
+  .wheel-center-control::before {
   display: none;
   animation: none;
   content: none;
