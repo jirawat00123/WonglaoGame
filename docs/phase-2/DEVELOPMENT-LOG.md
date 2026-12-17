@@ -869,3 +869,14 @@ This entry supersedes earlier statements that the WebKit E2E run was pending or 
 - `main` remains `155cd6313af7ca4bb49f735c960a00c694ecbbca`.
 - No GitHub Pages deployment workflow/configuration was modified.
 - Owner visual UAT is still outstanding: compare normal wheel diameter/icon locations before spin versus after zoom-out on the physical iPhone17 Pro Max running iOS27.3, then verify Desktop. Do not merge until the owner approves UAT.
+
+### Final HEAD confirmation after documentation corrections — 2026-12-17
+
+- The corrected Section 19 and Section 20 now consistently describe 53%/78% as Visual Viewport centre Y positions, with independent scale1.0/1.4716981132 and the 76vw normal outer-rim target.
+- Added an explicit E2E assertion that the visible and fading result group remains `pointer-events:none`, and that hit tests at both the SVG-ring centre and button centre resolve to the same single HTML `BUTTON`.
+- Final WebKit Run63 (`49987397636`) passed all three device-profile tests and the production build on feature-branch head `3b4c441fc55cec2ca79463928f25db66a4695ea8`. The Playwright E2E report was `3 passed (33.9s)`.
+- Final Quality Checks Run190 (`49987397629`) passed Unit Tests, Biome, and TypeScript/Vite production build on the same head.
+- Final normal wheel measurements, result geometry, sequential fade/zoom-out, winner-overlay clearance, one-button hit-test, and original-icon coordinate checks were all covered by the WebKit E2E assertions. The separate result-frame pointer-events regression is now explicitly guarded.
+- Current branch head at this log entry: `3b4c441fc55cec2ca79463928f25db66a4695ea8`. `main` remains `155cd6313af7ca4bb49f735c960a00c694ecbbca`; no PR/merge was created.
+- The workflow directory contains the existing `quality-checks.yml` and the new standalone `wheel-webkit-checks.yml`. No deployment workflow is referenced or required by the new WebKit job; GitHub Pages deployment configuration was not modified.
+- Final owner UAT remains outstanding on the physical iPhone17 Pro Max running iOS27.3 (CSS viewport width440px) and Desktop. Playwright WebKit is not native iOS Safari and automated success is not physical-device visual acceptance.
