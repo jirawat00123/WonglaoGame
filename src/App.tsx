@@ -166,10 +166,7 @@ function WheelFace({
         }
       }}
     >
-      <div
-        aria-hidden="true"
-        className={`wheel-pointer${hidePointer ? " is-hidden" : ""}`}
-      />
+      <div aria-hidden="true" className={`wheel-pointer${hidePointer ? " is-hidden" : ""}`} />
       <div
         className={`wheel-rotor${phase === "spinning" ? " is-spinning" : ""}`}
         onTransitionEnd={(event) => {
@@ -474,8 +471,13 @@ function WheelGameScreen({
             window.innerWidth +
             "x" +
             window.innerHeight +
-            ". Stop and request owner review; do not reduce the font or truncate text. Longest action: " +
-            resultAction,
+            ". Owner review required. Title: " +
+            resultPresentation.title +
+            "; condition: " +
+            (resultPresentation.condition ?? "(none)") +
+            "; action: " +
+            resultAction +
+            ". Do not reduce the font or truncate text.",
         );
       }
     };
@@ -639,102 +641,98 @@ function WheelGameScreen({
   return (
     <section
       aria-labelledby="wheel-game-title"
-        className={`wheel-game${isImmersive ? " is-immersive" : ""}`}
-        onClick={handleSurfaceClick}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") handleSurfaceClick();
-        }}
+      className={`wheel-game${isImmersive ? " is-immersive" : ""}`}
+      onClick={handleSurfaceClick}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") handleSurfaceClick();
+      }}
+    >
+      <header className="wheel-game-heading">
+        <p className="eyebrow">GROUP · 3 คนขึ้นไป</p>
+        <h1 id="wheel-game-title">วงล้อสุ่มหมวดหมู่</h1>
+        <p>หมุนหนึ่งครั้ง แล้วรับการ์ดจากหมวดที่ได้</p>
+      </header>
+
+      <div
+        className={`wheel-game-layout${isImmersive ? " is-immersive" : ""}${game.isZoomed ? " is-zoomed" : ""}${game.phase === "zoomOut" ? " is-zooming-out" : ""}`}
       >
-        <header className="wheel-game-heading">
-          <p className="eyebrow">GROUP · 3 คนขึ้นไป</p>
-          <h1 id="wheel-game-title">วงล้อสุ่มหมวดหมู่</h1>
-          <p>หมุนหนึ่งครั้ง แล้วรับการ์ดจากหมวดที่ได้</p>
-        </header>
+        <WheelFace
+          isZoomed={game.isZoomed || game.phase === "zoomOut"}
+          onFlashAnimationEnd={() => dispatch({ type: "ANIMATION_END", expectedPhase: "flashing" })}
+          onSpinTransitionEnd={() => dispatch({ type: "ANIMATION_END", expectedPhase: "spinning" })}
+          onStageTransitionEnd={() => {
+            if (game.phase === "zoomIn" || game.phase === "zoomOut") {
+              dispatch({ type: "ANIMATION_END", expectedPhase: game.phase });
+            }
+          }}
+          phase={game.phase}
+          rotation={game.rotation}
+          winnerIndex={game.winnerIndex}
+        />
 
         <div
-          className={`wheel-game-layout${isImmersive ? " is-immersive" : ""}${game.isZoomed ? " is-zoomed" : ""}${game.phase === "zoomOut" ? " is-zooming-out" : ""}`}
+          className={`wheel-center-anchor${game.isZoomed ? " is-zoomed" : ""}${game.phase === "zoomOut" ? " is-zooming-out" : ""}${showCenterContent ? " has-result" : ""}`}
         >
-          <WheelFace
-            isZoomed={game.isZoomed || game.phase === "zoomOut"}
-            onFlashAnimationEnd={() =>
-              dispatch({ type: "ANIMATION_END", expectedPhase: "flashing" })
-            }
-            onSpinTransitionEnd={() =>
-              dispatch({ type: "ANIMATION_END", expectedPhase: "spinning" })
-            }
-            onStageTransitionEnd={() => {
-              if (game.phase === "zoomIn" || game.phase === "zoomOut") {
-                dispatch({ type: "ANIMATION_END", expectedPhase: game.phase });
-              }
+          <button
+            aria-label={centerLabel}
+            className="wheel-center-control"
+            disabled={!canSpin}
+            onClick={(event) => {
+              event.stopPropagation();
+              handleSpin();
             }}
-            phase={game.phase}
-            rotation={game.rotation}
-            winnerIndex={game.winnerIndex}
-          />
-
-          <div
-            className={`wheel-center-anchor${game.isZoomed ? " is-zoomed" : ""}${game.phase === "zoomOut" ? " is-zooming-out" : ""}${showCenterContent ? " has-result" : ""}`}
+            type="button"
           >
-            <button
-              aria-label={centerLabel}
-              className="wheel-center-control"
-              disabled={!canSpin}
-              onClick={(event) => {
-                event.stopPropagation();
-                handleSpin();
-              }}
-              type="button"
-            >
-              {showCenterContent && (
-                <span aria-hidden="true" className="wheel-center-content">
-                  <span className="wheel-hub-monogram">1Z</span>
-                  <span>หมุนอีกครั้ง</span>
-                </span>
-              )}
-            </button>
-          </div>
-
-          {!game.isZoomed && game.phase !== "zoomOut" && (
-            <p aria-live="polite" className={`wheel-instruction${isAnimating ? " is-status" : ""}`}>
-              {instructionText}
-            </p>
-          )}
-
-          {renderResult && game.result && resultPresentation && (
-            <div
-              aria-live="polite"
-              className={`wheel-result-group${showResult ? " is-visible" : " is-hidden"}${game.phase === "zoomOut" ? " is-closing" : ""}`}
-              ref={resultCardRef}
-            >
-              <section aria-label="การ์ดผลลัพธ์" className="wheel-result-card">
-                <div className="result-card-content" ref={resultContentRef}>
-                  <div className="result-card-stack">
-                    <p className="result-category">{resultPresentation.title}</p>
-                    {resultPresentation.condition && (
-                      <p className="result-condition">{resultPresentation.condition}</p>
-                    )}
-                    <p
-                      className="result-prompt"
-                      data-card-id={game.result.card.id}
-                      ref={resultPromptRef}
-                      style={{ fontSize: `${resultFontSize}px` }}
-                    >
-                      {splitPromptTextForWrapping(resultPresentation.action).map((part) => (
-                        <span
-                          className={part.keepTogether ? "result-prompt-nowrap" : undefined}
-                          key={part.key}
-                        >
-                          {part.text}
-                        </span>
-                      ))}
-                    </p>
-                  </div>
-                </div>
-              </section>
-              <p className="result-hint">แตะที่ว่างเพื่อกลับ</p>
-            </div>
-          )}
+            {showCenterContent && (
+              <span aria-hidden="true" className="wheel-center-content">
+                <span className="wheel-hub-monogram">1Z</span>
+                <span>หมุนอีกครั้ง</span>
+              </span>
+            )}
+          </button>
         </div>
+
+        {!game.isZoomed && game.phase !== "zoomOut" && (
+          <p aria-live="polite" className={`wheel-instruction${isAnimating ? " is-status" : ""}`}>
+            {instructionText}
+          </p>
+        )}
+
+        {renderResult && game.result && resultPresentation && (
+          <div
+            aria-live="polite"
+            className={`wheel-result-group${showResult ? " is-visible" : " is-hidden"}${game.phase === "zoomOut" ? " is-closing" : ""}`}
+            ref={resultCardRef}
+          >
+            <section aria-label="การ์ดผลลัพธ์" className="wheel-result-card">
+              <div className="result-card-content" ref={resultContentRef}>
+                <div className="result-card-stack">
+                  <p className="result-category">{resultPresentation.title}</p>
+                  {resultPresentation.condition && (
+                    <p className="result-condition">{resultPresentation.condition}</p>
+                  )}
+                  <p
+                    className="result-prompt"
+                    data-card-id={game.result.card.id}
+                    ref={resultPromptRef}
+                    style={{ fontSize: `${resultFontSize}px` }}
+                  >
+                    {splitPromptTextForWrapping(resultPresentation.action).map((part) => (
+                      <span
+                        className={part.keepTogether ? "result-prompt-nowrap" : undefined}
+                        key={part.key}
+                      >
+                        {part.text}
+                      </span>
+                    ))}
+                  </p>
+                </div>
+              </div>
+            </section>
+            <p className="result-hint">แตะที่ว่างเพื่อกลับ</p>
+          </div>
+        )}
+      </div>
     </section>
   );
 }
