@@ -239,7 +239,6 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
     .toBe(1);
 
   const revealed = await readWheelMetrics(page);
-  console.log("WebKit reveal hit-test diagnostics", revealed);
   expectResultWheel(revealed, beforeSpin.rimGeometryWidth);
   expect(revealed.centerHitTargetsButton).toBe(true);
 
@@ -311,12 +310,6 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
   });
 
   const afterZoomOut = await readWheelMetrics(page);
-  console.log("WebKit after zoom-out final geometry", {
-    ...afterZoomOut,
-    groupClassName: await page.getByTestId("wheel-transform-group").getAttribute("class"),
-    layoutClassName: await layout.getAttribute("class"),
-    groupTransform: await page.getByTestId("wheel-transform-group").evaluate((element) => getComputedStyle(element).transform),
-  });
   expectNormalWheel(afterZoomOut);
   expect(Math.abs(afterZoomOut.ringYRatio - 0.53)).toBeLessThanOrEqual(0.01);
   expect(afterZoomOut.centerHitTargetsButton).toBe(true);
