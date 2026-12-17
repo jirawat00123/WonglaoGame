@@ -690,3 +690,26 @@ This section supersedes conflicting wheel-centre position, normal-wheel diameter
 - [ ] WebKit profiles for iPhone 15 Pro, iPhone 16 Pro, and iPhone 17 Pro Max 440×956 pass the automated geometry and interaction checks.
 - [ ] Separate WebKit workflow does not gate or alter GitHub Pages deployment.
 - [ ] Owner completes final visual UAT on the physical iPhone 17 Pro Max running iOS 27.3 and Desktop. Playwright WebKit success alone is not physical Safari acceptance.
+
+
+---
+
+## 21. WebKit regression verification result — 2026-12-17
+
+This verification update supersedes earlier pending/partial WebKit test notes in Section 20.
+
+- Latest fully successful pre-cleanup verification commit: `9c32e4dc1b814b515b1349c3841cbfc33723a4a5`.
+- Quality Checks run #182 passed: Unit Tests, Biome, and production Build.
+- Wheel WebKit Checks run #55 passed: unit tests, Playwright WebKit E2E, and production Build. The same single E2E scenario passed on all three projects: iPhone 15 Pro, iPhone 16 Pro, and iPhone 17 Pro Max with explicit 440×956 viewport.
+- The later cleanup commit removes only temporary Playwright `console.log` diagnostics. Its CI rerun is the final source of truth for the branch tip.
+
+### Additional root causes confirmed and corrected
+
+1. **iOS Safari visual viewport differs from `dvh` in short-height profiles.** The earlier `53dvh` fallback could yield a centre position slightly outside the 53% tolerance. The runtime now synchronises normal/reveal Y anchors from `window.visualViewport.height` and `offsetTop`, with `innerHeight` fallback. Playwright then confirmed the final 53% position after zoom-out across the device profiles.
+2. **WebKit can emit top/transform transition events before the final rendered position is settled.** Merely switching the reducer to `idle` on the first pair of `transitionend` events could unlock input while top/transform were still active. The component now polls the wheel group on animation frames and only dispatches the phase completion after no top/transform transitions are running and both computed top and transform scale are at their expected targets. A bounded safety timeout remains as a recovery path.
+3. **Visible result frame could intercept the centre button hit test.** The result group was in a separate stacking context; its visible state used `pointer-events:auto`, allowing its transparent box to take hit tests over the centre button. The visible frame is now presentation-only with `pointer-events:none`. It remains visually unchanged while pointer events pass through to the one HTML centre button or the game surface. The final WebKit run passed centre hit testing during result display.
+4. **SVG bounding boxes can include visual effects and misstate the true rim diameter.** E2E sizing uses SVG `getBBox()` combined with `getScreenCTM()` rather than `getBoundingClientRect()` of the outer circle. Transform ratio is likewise measured from the SVG screen matrix.
+5. **Reduced-motion emulation and the iOS edge gesture region can make headless transition checks non-deterministic.** The WebKit projects explicitly use `reducedMotion: "no-preference"`; the background tap uses a clear point inside the viewport away from the bottom home-indicator gesture area. Result fade-out is a 220ms keyframe from opacity 1 to 0, and the component waits for `animationend` before wheel zoom-out.
+6. **Playwright WebKit binary installation is cacheable.** CI installs WebKit only (not Chromium/Firefox), stores `~/.cache/ms-playwright` in the Actions cache, and does not modify or gate the existing GitHub Pages deployment workflow.
+
+The tests validate a Playwright WebKit build. They do not constitute native Safari validation on iOS 27.3; physical iPhone 17 Pro Max UAT and desktop visual UAT remain owner acceptance steps.
