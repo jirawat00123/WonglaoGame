@@ -263,11 +263,6 @@ async function armCenterContentZoomOutSampler(page: Page) {
       });
 
       observer.observe(layout, { attributes: true, attributeFilter: ["data-wheel-phase"] });
-      if (layout.dataset.wheelPhase === "zoomOut") {
-        observer.disconnect();
-        const start = new Event("wheel-zoom-out-sampler-start");
-        layout.dispatchEvent(start);
-      }
     });
   });
 }
@@ -285,6 +280,7 @@ async function collectCenterContentZoomOutSamples(page: Page): Promise<CenterCon
     return samples;
   });
 }
+
 async function readWinnerClearances(page: Page) {
   return page.evaluate(() => {
     const overlay = document.querySelector<HTMLElement>('[data-testid="wheel-winner-icon-overlay"]');
@@ -352,6 +348,7 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
   const layout = page.getByTestId("wheel-game-layout");
   const centerButton = page.getByTestId("wheel-center-control");
   const resultGroup = page.getByTestId("wheel-result-group");
+  const isDesktop = test.info().project.name === "webkit-desktop-1366x768";
 
   await expect(layout).toHaveAttribute("data-wheel-phase", "idle");
   await expect(centerButton).toBeEnabled();
@@ -427,7 +424,6 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
 
   // The frame fades while the wheel is still at the reveal position.
   const fadeStartedAt = Date.now();
-  const isDesktop = test.info().project.name === "webkit-desktop-1366x768";
   if (isDesktop) {
     await page.mouse.click(blankTap.x, blankTap.y);
   } else {
