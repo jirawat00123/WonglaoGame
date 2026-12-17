@@ -28,6 +28,11 @@ type WheelMetrics = {
   centerHitTargetsButton: boolean;
   centerHitTagName: string;
   centerHitClassName: string;
+  centerHitParentChain: string[];
+  hitStack: string[];
+  buttonCenterHitTagName: string;
+  buttonCenterHitClassName: string;
+  buttonCenterHitTargetsButton: boolean;
   buttonZIndex: string;
   buttonPointerEvents: string;
   layoutPointerEvents: string;
@@ -76,6 +81,18 @@ async function readWheelMetrics(page: Page) {
     const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
     const viewportOffsetTop = window.visualViewport?.offsetTop ?? 0;
     const hitElement = document.elementFromPoint(ringCenterX, ringCenterY);
+    const buttonCenterHitElement = document.elementFromPoint(buttonCenterX, buttonCenterY);
+    const hitParentChain: string[] = [];
+    let hitParent = hitElement;
+    while (hitParent && hitParentChain.length < 6) {
+      hitParentChain.push(
+        `${hitParent.tagName.toLowerCase()}#${hitParent.id}.${String(hitParent.getAttribute("class") ?? "").trim().replace(/\\s+/g, ".")}`,
+      );
+      hitParent = hitParent.parentElement;
+    }
+    const hitStack = document.elementsFromPoint(ringCenterX, ringCenterY).slice(0, 6).map((element) =>
+      `${element.tagName.toLowerCase()}#${element.id}.${String(element.getAttribute("class") ?? "").trim().replace(/\\s+/g, ".")}`,
+    );
     const originalIcons = [...document.querySelectorAll<SVGGElement>(".wheel-category-original-icon")];
     const originalIconRadii = originalIcons.map((icon) => {
       const matrix = icon.getScreenCTM();
@@ -114,6 +131,12 @@ async function readWheelMetrics(page: Page) {
       centerHitClassName: hitElement instanceof HTMLElement || hitElement instanceof SVGElement
         ? String(hitElement.getAttribute("class") ?? "")
         : "",
+      centerHitParentChain: hitParentChain,
+      hitStack,
+      buttonCenterHitTagName: buttonCenterHitElement?.tagName ?? "none",
+      buttonCenterHitClassName: String(buttonCenterHitElement?.getAttribute("class") ?? ""),
+      buttonCenterHitTargetsButton:
+        buttonCenterHitElement === button || (buttonCenterHitElement !== null && button.contains(buttonCenterHitElement)),
       buttonZIndex: getComputedStyle(button).zIndex,
       buttonPointerEvents: getComputedStyle(button).pointerEvents,
       layoutPointerEvents: getComputedStyle(layout).pointerEvents,
