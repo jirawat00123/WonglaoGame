@@ -401,6 +401,11 @@ function WheelGameScreen({
   const resultCardRef = useRef<HTMLDivElement>(null);
   const resultContentRef = useRef<HTMLDivElement>(null);
   const resultPromptRef = useRef<HTMLParagraphElement>(null);
+  const wheelTransformTransitionRef = useRef<{
+    phase: "zoomIn" | "zoomOut";
+    top: boolean;
+    transform: boolean;
+  } | null>(null);
   const [resultFontSize, setResultFontSize] = useState(64);
 
   const isAnimating =
@@ -538,9 +543,9 @@ function WheelGameScreen({
     const fallbackDelay: Partial<Record<WheelPhase, number>> = {
       spinning: 5_200,
       flashing: 720,
-      zoomIn: 520,
-      fadeOut: 240,
-      zoomOut: 520,
+      zoomIn: 650,
+      fadeOut: 260,
+      zoomOut: 650,
     };
     const delay = fallbackDelay[game.phase];
     if (delay === undefined) return;
@@ -548,10 +553,15 @@ function WheelGameScreen({
     const effectiveDelay =
       reducedMotion && (game.phase === "fadeOut" || game.phase === "zoomOut") ? 0 : delay;
 
-    const timer = window.setTimeout(
-      () => dispatch({ type: "ANIMATION_END", expectedPhase: game.phase }),
-      effectiveDelay,
-    );
+    const timer = window.setTimeout(() => {
+      if (
+        (game.phase === "zoomIn" || game.phase === "zoomOut") &&
+        wheelTransformTransitionRef.current?.phase === game.phase
+      ) {
+        wheelTransformTransitionRef.current = null;
+      }
+      dispatch({ type: "ANIMATION_END", expectedPhase: game.phase });
+    }, effectiveDelay);
     return () => window.clearTimeout(timer);
   }, [game.phase]);
 
@@ -698,9 +708,26 @@ function WheelGameScreen({
           className={`wheel-transform-group${game.isZoomed ? " is-zoomed" : ""}${game.phase === "zoomOut" ? " is-zooming-out" : ""}`}
           data-testid="wheel-transform-group"
           onTransitionEnd={(event) => {
-            if (event.target !== event.currentTarget || event.propertyName !== "transform") return;
-            if (game.phase === "zoomIn" || game.phase === "zoomOut") {
-              dispatch({ type: "ANIMATION_END", expectedPhase: game.phase });
+            if (event.target !== event.currentTarget) return;
+            if (game.phase !== "zoomIn" && game.phase !== "zoomOut") return;
+            if (event.propertyName !== "top" && event.propertyName !== "transform") return;
+
+            const phase = game.phase;
+            if (wheelTransformTransitionRef.current?.phase !== phase) {
+              wheelTransformTransitionRef.current = {
+                phase,
+                top: false,
+                transform: false,
+              };
+            }
+
+            const completed = wheelTransformTransitionRef.current;
+            if (event.propertyName === "top") completed.top = true;
+            if (event.propertyName === "transform") completed.transform = true;
+
+            if (completed.top && completed.transform) {
+              wheelTransformTransitionRef.current = null;
+              dispatch({ type: "ANIMATION_END", expectedPhase: phase });
             }
           }}
         >
