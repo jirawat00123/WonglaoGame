@@ -1,3 +1,15 @@
+@property --wheel-transform-scale {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+@property --wheel-hub-size {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 62px;
+}
+
 :root {
   color-scheme: dark;
   font-family:
@@ -1441,7 +1453,8 @@ body.wheel-screen-active {
   transform-origin: center;
   transition:
     top 520ms cubic-bezier(0.2, 0.75, 0.25, 1),
-    transform 520ms cubic-bezier(0.2, 0.75, 0.25, 1);
+    --wheel-transform-scale 520ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    --wheel-hub-size 520ms cubic-bezier(0.2, 0.75, 0.25, 1);
 }
 
 .page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-transform-group.is-zoomed {

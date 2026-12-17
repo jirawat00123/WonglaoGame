@@ -714,3 +714,30 @@ This verification update supersedes earlier pending/partial WebKit test notes in
 6. **Playwright WebKit binary installation is cacheable.** CI installs WebKit only (not Chromium/Firefox), stores `~/.cache/ms-playwright` in the Actions cache, and does not modify or gate the existing GitHub Pages deployment workflow.
 
 The tests validate a Playwright WebKit build. They do not constitute native Safari validation on iOS 27.3; physical iPhone 17 Pro Max UAT and desktop visual UAT remain owner acceptance steps.
+
+
+---
+
+## 22. Center hub content stability during zoom-out — 2026-12-17
+
+### Owner-confirmed scope
+
+- The visible center button circle remains centered and is not the source of the reported movement.
+- The issue occurs after the owner taps blank space to dismiss the result and the wheel begins zooming out.
+- The affected elements are the Wonglao mark and the "หมุนอีกครั้ง" label inside the center button.
+- Supported verification targets: physical iPhone 17 Pro Max Safari and Desktop emulation.
+
+### Required behavior
+
+- Keep the existing shared transform group, center HTML button, touch target, and center alignment unchanged.
+- Shrink the visible hub smoothly from 96px to 62px over the same 520ms zoom-out transition.
+- Keep the on-screen logo dimensions, label dimensions, and spacing visually constant throughout the zoom-out. They must not jump, enlarge, or shift relative to the hub.
+- Remove the result logo and label only after the zoom-out finishes, preserving the existing idle-state appearance.
+- Preserve the wheel position, scale endpoints, wheel diameter, winner, result card, fade sequence, and spin-again behavior.
+
+### Implementation and regression guard
+
+- Register the interpolated scale and hub-size custom properties so browsers can animate their numeric values instead of switching them immediately.
+- Animate the compensation scale and visible hub size using the same duration and easing as the wheel's zoom transform.
+- Extend transition-settlement checks to wait for the top position, interpolated scale, and hub-size transitions to finish.
+- Playwright WebKit E2E must sample multiple rendered frames during zoom-out and verify monotonic hub shrink, stable logo/label dimensions and spacing, and center alignment. Physical Safari and Desktop UAT remain required; WebKit automation does not replace the real-device check.

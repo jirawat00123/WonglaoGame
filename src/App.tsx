@@ -406,6 +406,7 @@ function WheelGameScreen({
     phase: "zoomIn" | "zoomOut";
     top: boolean;
     transform: boolean;
+    hubSize: boolean;
   } | null>(null);
   const wheelTransitionSettleRef = useRef<"zoomIn" | "zoomOut" | null>(null);
   const [resultFontSize, setResultFontSize] = useState(64);
@@ -417,6 +418,7 @@ function WheelGameScreen({
 
     wheelTransitionSettleRef.current = phase;
     const expectedScale = phase === "zoomIn" ? 1.4716981132 : 1;
+    const expectedHubSize = phase === "zoomIn" ? 96 : 62;
     const anchorProperty =
       phase === "zoomIn" ? "--wheel-center-result-y" : "--wheel-center-normal-y";
 
@@ -431,18 +433,23 @@ function WheelGameScreen({
       const expectedTop = Number.parseFloat(style.getPropertyValue(anchorProperty));
       const matrix = new DOMMatrixReadOnly(style.transform);
       const actualScale = Math.hypot(matrix.a, matrix.b);
+      const actualHubSize = Number.parseFloat(style.getPropertyValue("--wheel-hub-size"));
       const activeTransitions = group.getAnimations().filter((animation) => {
         const property = (animation as CSSTransition).transitionProperty;
         return (
-          (property === "top" || property === "transform") && animation.playState !== "finished"
+          (property === "top" ||
+            property === "--wheel-transform-scale" ||
+            property === "--wheel-hub-size") &&
+          animation.playState !== "finished"
         );
       });
 
       const positionSettled =
         Number.isFinite(expectedTop) && Math.abs(actualTop - expectedTop) <= 0.5;
       const scaleSettled = Math.abs(actualScale - expectedScale) <= 0.001;
+      const hubSizeSettled = Math.abs(actualHubSize - expectedHubSize) <= 0.05;
 
-      if (activeTransitions.length === 0 && positionSettled && scaleSettled) {
+      if (activeTransitions.length === 0 && positionSettled && scaleSettled && hubSizeSettled) {
         wheelTransformTransitionRef.current = null;
         wheelTransitionSettleRef.current = null;
         dispatch({ type: "ANIMATION_END", expectedPhase: phase });
@@ -645,6 +652,8 @@ function WheelGameScreen({
             phase,
             top: false,
             transform: false,
+
+            hubSize: false,
           };
         }
         settleWheelTransformAfterPaint(phase);
@@ -802,7 +811,11 @@ function WheelGameScreen({
           onTransitionEnd={(event) => {
             if (event.target !== event.currentTarget) return;
             if (game.phase !== "zoomIn" && game.phase !== "zoomOut") return;
-            if (event.propertyName !== "top" && event.propertyName !== "transform") return;
+            if (
+              event.propertyName !== "top" &&
+              event.propertyName !== "--wheel-transform-scale" &&
+              event.propertyName !== "--wheel-hub-size"
+            ) return;
 
             const phase = game.phase;
             if (wheelTransformTransitionRef.current?.phase !== phase) {
@@ -810,14 +823,17 @@ function WheelGameScreen({
                 phase,
                 top: false,
                 transform: false,
+
+                hubSize: false,
               };
             }
 
             const completed = wheelTransformTransitionRef.current;
             if (event.propertyName === "top") completed.top = true;
-            if (event.propertyName === "transform") completed.transform = true;
+            if (event.propertyName === "--wheel-transform-scale") completed.transform = true;
+            if (event.propertyName === "--wheel-hub-size") completed.hubSize = true;
 
-            if (completed.top && completed.transform) {
+            if (completed.top && completed.transform && completed.hubSize) {
               settleWheelTransformAfterPaint(phase);
             }
           }}

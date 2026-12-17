@@ -149,6 +149,113 @@ async function readWheelMetrics(page: Page) {
   });
 }
 
+type CenterContentSample = {
+  elapsedMs: number;
+  hubWidth: number;
+  hubHeight: number;
+  hubCenterDelta: number;
+  contentCenterDelta: number;
+  logoWidth: number;
+  logoHeight: number;
+  labelWidth: number;
+  labelHeight: number;
+  contentGap: number;
+};
+
+async function readCenterContentMetrics(page: Page): Promise<CenterContentSample> {
+  return page.evaluate(() => {
+    const button = document.querySelector<HTMLButtonElement>('[data-testid="wheel-center-control"]');
+    const logo = button?.querySelector<SVGElement>(".wheel-center-content .brand-mark");
+    const label = button?.querySelector<HTMLElement>(".wheel-center-content > span:last-child");
+    const ring = document.querySelector<SVGCircleElement>('[data-testid="wheel-center-ring"]');
+    if (!button || !logo || !label || !ring) throw new Error("Wheel center content is missing");
+
+    const hub = button.getBoundingClientRect();
+    const logoRect = logo.getBoundingClientRect();
+    const labelRect = label.getBoundingClientRect();
+    const ringMatrix = ring.getScreenCTM();
+    if (!ringMatrix) throw new Error("Wheel centre ring has no screen transform matrix");
+    const ringCenter = new DOMPoint(
+      ring.cx.baseVal.value,
+      ring.cy.baseVal.value,
+    ).matrixTransform(ringMatrix);
+    const hubCenterX = hub.left + hub.width / 2;
+    const hubCenterY = hub.top + hub.height / 2;
+    const contentCenterY = (logoRect.top + labelRect.bottom) / 2;
+
+    return {
+      elapsedMs: 0,
+      hubWidth: hub.width,
+      hubHeight: hub.height,
+      hubCenterDelta: Math.hypot(hubCenterX - ringCenter.x, hubCenterY - ringCenter.y),
+      contentCenterDelta: Math.abs(contentCenterY - hubCenterY),
+      logoWidth: logoRect.width,
+      logoHeight: logoRect.height,
+      labelWidth: labelRect.width,
+      labelHeight: labelRect.height,
+      contentGap: labelRect.top - logoRect.bottom,
+    };
+  });
+}
+
+async function sampleCenterContentDuringZoomOut(page: Page): Promise<CenterContentSample[]> {
+  return page.evaluate(
+    () =>
+      new Promise<CenterContentSample[]>((resolve) => {
+        const samples: CenterContentSample[] = [];
+        const startedAt = performance.now();
+
+        const sample = (now: number) => {
+          const button = document.querySelector<HTMLButtonElement>('[data-testid="wheel-center-control"]');
+          const logo = button?.querySelector<SVGElement>(".wheel-center-content .brand-mark");
+          const label = button?.querySelector<HTMLElement>(".wheel-center-content > span:last-child");
+          const ring = document.querySelector<SVGCircleElement>('[data-testid="wheel-center-ring"]');
+          if (!button || !logo || !label || !ring) {
+            resolve(samples);
+            return;
+          }
+
+          const hub = button.getBoundingClientRect();
+          const logoRect = logo.getBoundingClientRect();
+          const labelRect = label.getBoundingClientRect();
+          const ringMatrix = ring.getScreenCTM();
+          if (!ringMatrix) {
+            resolve(samples);
+            return;
+          }
+          const ringCenter = new DOMPoint(
+            ring.cx.baseVal.value,
+            ring.cy.baseVal.value,
+          ).matrixTransform(ringMatrix);
+          const hubCenterX = hub.left + hub.width / 2;
+          const hubCenterY = hub.top + hub.height / 2;
+          const contentCenterY = (logoRect.top + labelRect.bottom) / 2;
+
+          samples.push({
+            elapsedMs: now - startedAt,
+            hubWidth: hub.width,
+            hubHeight: hub.height,
+            hubCenterDelta: Math.hypot(hubCenterX - ringCenter.x, hubCenterY - ringCenter.y),
+            contentCenterDelta: Math.abs(contentCenterY - hubCenterY),
+            logoWidth: logoRect.width,
+            logoHeight: logoRect.height,
+            labelWidth: labelRect.width,
+            labelHeight: labelRect.height,
+            contentGap: labelRect.top - logoRect.bottom,
+          });
+
+          if (now - startedAt >= 480) {
+            resolve(samples);
+            return;
+          }
+          requestAnimationFrame(sample);
+        };
+
+        requestAnimationFrame(sample);
+      }),
+  );
+}
+
 async function readWinnerClearances(page: Page) {
   return page.evaluate(() => {
     const overlay = document.querySelector<HTMLElement>('[data-testid="wheel-winner-icon-overlay"]');
@@ -241,6 +348,9 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
     .toBe(1);
 
   const revealed = await readWheelMetrics(page);
+  const centerContentAtReveal = await readCenterContentMetrics(page);
+  expect(centerContentAtReveal.hubWidth).toBeCloseTo(96, 0);
+  expect(centerContentAtReveal.logoWidth).toBeCloseTo(25, 0);
   expectResultWheel(revealed, beforeSpin.rimGeometryWidth);
   expect(revealed.centerHitTargetsButton).toBe(true);
   expect(revealed.centerHitTagName).toBe("BUTTON");
@@ -310,11 +420,38 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
   await expect(layout).toHaveAttribute("data-wheel-phase", "zoomOut", {
     timeout: 5_000,
   });
+  await expect(centerButton.locator(".wheel-center-content")).toBeVisible();
+
+  const zoomOutSamples = await sampleCenterContentDuringZoomOut(page);
+  expect(zoomOutSamples.length).toBeGreaterThan(20);
+  expect(zoomOutSamples[0].hubWidth).toBeGreaterThan(90);
+  const lastZoomOutSample = zoomOutSamples[zoomOutSamples.length - 1];
+  expect(lastZoomOutSample.hubWidth).toBeLessThan(67);
+  expect(lastZoomOutSample.hubWidth).toBeGreaterThan(61);
+
+  for (let index = 0; index < zoomOutSamples.length; index += 1) {
+    const sample = zoomOutSamples[index];
+    expect(sample.hubCenterDelta).toBeLessThanOrEqual(1);
+    expect(sample.contentCenterDelta).toBeLessThanOrEqual(0.75);
+    expect(Math.abs(sample.logoWidth - centerContentAtReveal.logoWidth)).toBeLessThanOrEqual(0.75);
+    expect(Math.abs(sample.logoHeight - centerContentAtReveal.logoHeight)).toBeLessThanOrEqual(0.75);
+    expect(Math.abs(sample.labelWidth - centerContentAtReveal.labelWidth)).toBeLessThanOrEqual(0.75);
+    expect(Math.abs(sample.labelHeight - centerContentAtReveal.labelHeight)).toBeLessThanOrEqual(0.75);
+    expect(Math.abs(sample.contentGap - centerContentAtReveal.contentGap)).toBeLessThanOrEqual(0.75);
+
+    if (index > 0) {
+      const previous = zoomOutSamples[index - 1];
+      expect(sample.hubWidth).toBeLessThanOrEqual(previous.hubWidth + 0.25);
+      expect(previous.hubWidth - sample.hubWidth).toBeLessThan(6);
+    }
+  }
+
   expect(Date.now() - fadeStartedAt).toBeGreaterThanOrEqual(200);
   await expect(layout).toHaveAttribute("data-wheel-phase", "idle", {
     timeout: 10_000,
   });
 
+  await expect(centerButton.locator(".wheel-center-content")).toHaveCount(0);
   const afterZoomOut = await readWheelMetrics(page);
   expectNormalWheel(afterZoomOut);
   expect(Math.abs(afterZoomOut.ringYRatio - 0.53)).toBeLessThanOrEqual(0.01);

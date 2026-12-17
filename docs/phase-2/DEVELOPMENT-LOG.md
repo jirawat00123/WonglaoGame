@@ -880,3 +880,34 @@ This entry supersedes earlier statements that the WebKit E2E run was pending or 
 - Current branch head at this log entry: `3b4c441fc55cec2ca79463928f25db66a4695ea8`. `main` remains `155cd6313af7ca4bb49f735c960a00c694ecbbca`; no PR/merge was created.
 - The workflow directory contains the existing `quality-checks.yml` and the new standalone `wheel-webkit-checks.yml`. No deployment workflow is referenced or required by the new WebKit job; GitHub Pages deployment configuration was not modified.
 - Final owner UAT remains outstanding on the physical iPhone17 Pro Max running iOS27.3 (CSS viewport width440px) and Desktop. Playwright WebKit is not native iOS Safari and automated success is not physical-device visual acceptance.
+
+---
+
+### Owner-reported center logo/label movement during zoom-out — 2026-12-17
+
+**Scope and observed behavior**
+
+- Owner confirmed the center circle itself remains centered; the Wonglao mark and "หมุนอีกครั้ง" label inside it visibly shift during zoom-out.
+- Reproduction point: after tapping blank space to dismiss the result, while the wheel returns from the reveal state to the normal state.
+- Targets: physical iPhone 17 Pro Max Safari and Desktop emulation.
+- Owner approved the center hub to shrink smoothly from 96px to 62px while the logo, label, and their spacing retain a constant on-screen size until the existing result content is removed at the end of zoom-out.
+
+**Root cause in the previous CSS**
+
+- The wheel group's transform transitioned for 520ms, but the unregistered custom properties --wheel-transform-scale and --wheel-hub-size changed immediately when the is-zooming-out class was applied.
+- The logo, label, and spacing use inverse-scale calculations from --wheel-transform-scale. Because that value switched to 1 before the parent transform had completed its 1.4717-to-1 transition, the inverse-scale compensation no longer matched the rendered parent scale. This caused the logo and label to grow/shift transiently even though the hub remained centered.
+- Existing endpoint tests verified alignment before and after the animation but did not sample logo/label geometry during the 520ms zoom-out.
+
+**Scoped correction**
+
+- Register --wheel-transform-scale as an animatable number and --wheel-hub-size as an animatable length, both inherited by the center button.
+- Transition both properties with the same 520ms cubic-bezier timing as the wheel's position. The wheel transform now follows the interpolated scale value; inverse-scale sizing for the logo, label, and gap therefore remains synchronized on every rendered frame.
+- Keep the same single HTML center button, CSS center anchor, end-state values (scale 1.4716981132 to 1; hub 96px to 62px), and existing visibility lifecycle.
+- Extend the settlement guard to wait for the hub-size transition as well as wheel position and scale.
+- Extend the iPhone WebKit E2E scenario to sample the actual button, logo, label, and center-ring geometry through zoom-out. It checks smooth monotonic hub shrink, constant on-screen logo/label dimensions and spacing, center alignment, and removal of the result label after the transition.
+
+**Out of scope / preserved**
+
+- No random-selection, wheel-rotation, card-content, winner-overlay, wheel-diameter, 53%/78% anchor, reveal, fade, input, or center-button action behavior is intentionally changed.
+- The change remains limited to the existing feature branch. No main-branch or deployment workflow changes.
+- Physical iPhone Safari and Desktop owner UAT are still required after automated checks pass.
