@@ -790,10 +790,10 @@ function WheelGameScreen({
             aria-live="polite"
             className={`wheel-result-group${showResult ? " is-visible" : game.phase === "fadeOut" ? " is-fading" : " is-hidden"}`}
             data-testid="wheel-result-group"
-            onTransitionEnd={(event) => {
+            onAnimationEnd={(event) => {
               if (
                 event.target === event.currentTarget &&
-                event.propertyName === "opacity" &&
+                event.animationName === "wheel-result-fade-out" &&
                 game.phase === "fadeOut"
               ) {
                 dispatch({ type: "ANIMATION_END", expectedPhase: "fadeOut" });
