@@ -161,7 +161,10 @@ function WheelFace({
         }
       }}
     >
-      <div aria-hidden="true" className="wheel-pointer" />
+      <div
+        aria-hidden="true"
+        className={`wheel-pointer${showSpotlight ? " is-hidden" : ""}`}
+      />
       <div
         className={`wheel-rotor${phase === "spinning" ? " is-spinning" : ""}`}
         onTransitionEnd={(event) => {
