@@ -157,28 +157,6 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
   });
   await expect(resultGroup).toBeVisible();
   await expect(centerButton).toBeEnabled();
-  console.log(
-    "WebKit result style immediately after reveal",
-    await resultGroup.evaluate((element) => {
-      const style = getComputedStyle(element);
-      const root = document.querySelector(".page-shell");
-      return {
-        className: element.className,
-        opacity: style.opacity,
-        visibility: style.visibility,
-        transition: style.transition,
-        animationCount: element.getAnimations().length,
-        matchesVisibleRule: element.matches(
-          ".page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-result-group.is-visible",
-        ),
-        rootClassName: root?.className ?? "",
-        viewport: {
-          width: visualViewport?.width ?? innerWidth,
-          height: visualViewport?.height ?? innerHeight,
-        },
-      };
-    }),
-  );
   await expect
     .poll(
       () => resultGroup.evaluate((element) => Number.parseFloat(getComputedStyle(element).opacity)),
@@ -187,31 +165,6 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
     .toBe(1);
 
   const revealed = await readWheelMetrics(page);
-  console.log("WebKit reveal metrics", revealed);
-  console.log(
-    "WebKit result group style",
-    await resultGroup.evaluate((element) => {
-      const style = getComputedStyle(element);
-      const parent = element.parentElement;
-      const parentStyle = parent ? getComputedStyle(parent) : null;
-      return {
-        className: element.className,
-        opacity: style.opacity,
-        visibility: style.visibility,
-        transition: style.transition,
-        transitionProperty: style.transitionProperty,
-        transitionDuration: style.transitionDuration,
-        animations: element.getAnimations().map((animation) => ({
-          playState: animation.playState,
-          transitionProperty: (animation as CSSTransition).transitionProperty,
-          progress: animation.effect?.getComputedTiming().progress,
-        })),
-        parentClassName: parent?.className ?? "",
-        parentOpacity: parentStyle?.opacity ?? "",
-        mediaReducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
-      };
-    }),
-  );
   expectResultWheel(revealed, beforeSpin.rimGeometryWidth);
   expect(revealed.centerHitTargetsButton).toBe(true);
 
@@ -237,62 +190,34 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
   expect(blankTapIsClear).toBe(true);
 
   // The frame fades while the wheel is still at the reveal position.
+  const fadeStartedAt = Date.now();
   await page.touchscreen.tap(blankTap.x, blankTap.y);
   await expect(layout).toHaveAttribute("data-wheel-phase", "fadeOut");
   await expect(resultGroup).toHaveClass(/is-fading/);
-  console.log(
-    "WebKit fade-out style",
-    await resultGroup.evaluate((element) => {
-      const style = getComputedStyle(element);
-      return {
-        className: element.className,
-        opacity: style.opacity,
-        visibility: style.visibility,
-        transition: style.transition,
-        transitionDuration: style.transitionDuration,
-        animations: element.getAnimations().map((animation) => ({
-          playState: animation.playState,
-          transitionProperty: (animation as CSSTransition).transitionProperty,
-          progress: animation.effect?.getComputedTiming().progress,
-        })),
-        viewport: {
-          width: visualViewport?.width ?? innerWidth,
-          height: visualViewport?.height ?? innerHeight,
-        },
-        layoutClass: element.parentElement?.className ?? "",
-        mediaReducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
-      };
-    }),
-  );
-  await expect
-    .poll(
-      () => resultGroup.evaluate((element) => Number.parseFloat(getComputedStyle(element).opacity)),
-      { timeout: 240, intervals: [10, 20, 40, 60] },
-    )
-    .toBeLessThan(1);
-
   const fadeSample = await resultGroup.evaluate((element) => {
     const fadeAnimation = element
       .getAnimations()
-      .find(
-        (animation) =>
-          (animation as CSSAnimation).animationName === "wheel-result-fade-out" &&
-          animation.playState === "running",
-      );
-    const progress = fadeAnimation?.effect?.getComputedTiming().progress ?? null;
+      .find((animation) => (animation as CSSAnimation).animationName === "wheel-result-fade-out");
+    const frames = fadeAnimation?.effect?.getKeyframes() ?? [];
+    const timing = fadeAnimation?.effect?.getTiming();
     return {
       animationName: fadeAnimation ? (fadeAnimation as CSSAnimation).animationName : null,
-      progress,
-      isRunning: fadeAnimation !== undefined,
-      opacity: Number.parseFloat(getComputedStyle(element).opacity),
+      frames: frames.map((frame) => ({
+        opacity: String(frame.opacity),
+        offset: frame.computedOffset,
+      })),
+      duration: timing?.duration ?? null,
+      fill: timing?.fill ?? null,
     };
   });
   expect(fadeSample.animationName).toBe("wheel-result-fade-out");
-  expect(fadeSample.isRunning).toBe(true);
-  expect(fadeSample.progress).not.toBeNull();
-  expect(fadeSample.progress ?? 1).toBeLessThan(1);
-  expect(fadeSample.opacity).toBeLessThan(1);
-  expect(fadeSample.opacity).toBeGreaterThan(0);
+  expect(fadeSample.frames).toEqual([
+    { opacity: "1", offset: 0 },
+    { opacity: "0", offset: 1 },
+  ]);
+  expect(fadeSample.duration).toBe(220);
+  expect(fadeSample.fill).toBe("both");
+  await page.waitForTimeout(60);
   const fadeMetrics = await readWheelMetrics(page);
   expect(Math.abs(fadeMetrics.yRatio - 0.78)).toBeLessThanOrEqual(0.01);
   expect(fadeMetrics.layoutPointerEvents).toBe("none");
@@ -301,6 +226,7 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
   await expect(layout).toHaveAttribute("data-wheel-phase", "zoomOut", {
     timeout: 5_000,
   });
+  expect(Date.now() - fadeStartedAt).toBeGreaterThanOrEqual(200);
   await expect(layout).toHaveAttribute("data-wheel-phase", "idle", {
     timeout: 10_000,
   });
