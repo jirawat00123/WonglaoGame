@@ -214,6 +214,8 @@ function WheelFace({
                 />
                 {!(isWinner && showSpotlight) && (
                   <g
+                    className="wheel-category-original-icon"
+                    data-category-index={index}
                     transform={`translate(${iconPosition.x - 16} ${iconPosition.y - 16}) rotate(${centerAngle + 90} 16 16)`}
                   >
                     <WheelCategoryIcon category={category} />
@@ -236,7 +238,7 @@ function WheelFace({
               <circle className="wheel-rim-arc" cx="180" cy="180" r="173" />
             </>
           )}
-          <circle cx="180" cy="180" r="31" fill="#2b2119" stroke="#e6bd80" strokeWidth="3" />
+          <circle cx="180" cy="180" r="31" data-testid="wheel-center-ring" fill="#2b2119" stroke="#e6bd80" strokeWidth="3" />
           <circle cx="180" cy="180" r="7" fill="#f0c27d" />
           <circle cx="180" cy="180" r="22" fill="none" stroke="#e6bd80" strokeOpacity=".45" />
         </svg>
@@ -400,7 +402,7 @@ function WheelGameScreen({
   const winnerCategory = wheelCategories[game.winnerIndex];
   const winnerIconOffset = polarPoint(
     -90 + game.winnerIndex * (360 / wheelCategories.length) + game.rotation,
-    64,
+    115,
   );
   const showWinnerIcon =
     game.result !== null &&
@@ -673,9 +675,12 @@ function WheelGameScreen({
 
       <div
         className={`wheel-game-layout${isImmersive ? " is-immersive" : ""}${game.isZoomed ? " is-zoomed" : ""}${game.phase === "zoomOut" ? " is-zooming-out" : ""}${isAnimating ? " is-input-locked" : ""}`}
+        data-testid="wheel-game-layout"
+        data-wheel-phase={game.phase}
       >
         <div
           className={`wheel-transform-group${game.isZoomed ? " is-zoomed" : ""}${game.phase === "zoomOut" ? " is-zooming-out" : ""}`}
+          data-testid="wheel-transform-group"
           onTransitionEnd={(event) => {
             if (event.target !== event.currentTarget || event.propertyName !== "transform") return;
             if (game.phase === "zoomIn" || game.phase === "zoomOut") {
@@ -700,6 +705,8 @@ function WheelGameScreen({
             <div
               aria-hidden="true"
               className={`wheel-winner-icon-layer${game.phase === "fadeOut" ? " is-fading" : ""}`}
+              data-testid="wheel-winner-icon-overlay"
+              data-category-index={game.winnerIndex}
               style={{
                 left: `${50 + ((winnerIconOffset.x - 180) / 360) * 100}%`,
                 top: `${50 + ((winnerIconOffset.y - 180) / 360) * 100}%`,
@@ -709,10 +716,10 @@ function WheelGameScreen({
             </div>
           )}
 
-          <div className={`wheel-center-anchor${showCenterContent ? " has-result" : ""}`}>
-            <button
+          <button
               aria-label={centerLabel}
-              className="wheel-center-control"
+              className={`wheel-center-control${showCenterContent ? " has-result" : ""}`}
+              data-testid="wheel-center-control"
               disabled={!canSpin}
               onClick={(event) => {
                 event.stopPropagation();
@@ -726,8 +733,7 @@ function WheelGameScreen({
                   <span>หมุนอีกครั้ง</span>
                 </span>
               )}
-            </button>
-          </div>
+          </button>
         </div>
 
         {!game.isZoomed && game.phase !== "zoomOut" && (
@@ -740,6 +746,7 @@ function WheelGameScreen({
           <div
             aria-live="polite"
             className={`wheel-result-group${showResult ? " is-visible" : game.phase === "fadeOut" ? " is-fading" : " is-hidden"}`}
+            data-testid="wheel-result-group"
             onTransitionEnd={(event) => {
               if (
                 event.target === event.currentTarget &&
@@ -751,7 +758,7 @@ function WheelGameScreen({
             }}
             ref={resultCardRef}
           >
-            <section aria-label="การ์ดผลลัพธ์" className="wheel-result-card">
+            <section aria-label="การ์ดผลลัพธ์" className="wheel-result-card" data-testid="wheel-result-card">
               <div className="result-card-content" ref={resultContentRef}>
                 <div className="result-card-stack">
                   <p className="result-category">{resultPresentation.title}</p>
