@@ -411,48 +411,48 @@ function WheelGameScreen({
   const [resultFontSize, setResultFontSize] = useState(64);
 
   const settleWheelTransformAfterPaint = useCallback((phase: "zoomIn" | "zoomOut") => {
-    const layout = wheelLayoutRef.current;
-    const group = layout?.querySelector<HTMLElement>(".wheel-transform-group");
-    if (!layout || !group || wheelTransitionSettleRef.current === phase) return;
+  const layout = wheelLayoutRef.current;
+  const group = layout?.querySelector<HTMLElement>(".wheel-transform-group");
+  if (!layout || !group || wheelTransitionSettleRef.current === phase) return;
 
-    wheelTransitionSettleRef.current = phase;
-    const expectedScale = phase === "zoomIn" ? 1.4716981132 : 1;
-    const anchorProperty =
-      phase === "zoomIn" ? "--wheel-center-result-y" : "--wheel-center-normal-y";
+  wheelTransitionSettleRef.current = phase;
+  const expectedScale = phase === "zoomIn" ? 1.4716981132 : 1;
+  const anchorProperty =
+    phase === "zoomIn" ? "--wheel-center-result-y" : "--wheel-center-normal-y";
 
-    const checkSettled = () => {
-      if (!group.isConnected || layout.dataset.wheelPhase !== phase) {
-        wheelTransitionSettleRef.current = null;
-        return;
-      }
+  const checkSettled = () => {
+    if (!group.isConnected || layout.dataset.wheelPhase !== phase) {
+      wheelTransitionSettleRef.current = null;
+      return;
+    }
 
-      const style = getComputedStyle(group);
-      const actualTop = Number.parseFloat(style.top);
-      const expectedTop = Number.parseFloat(style.getPropertyValue(anchorProperty));
-      const matrix = new DOMMatrixReadOnly(style.transform);
-      const actualScale = Math.hypot(matrix.a, matrix.b);
-      const activeTransitions = group.getAnimations().filter((animation) => {
-        const property = (animation as CSSTransition).transitionProperty;
-        return (
-          (property === "top" || property === "transform") && animation.playState !== "finished"
-        );
-      });
+    const style = getComputedStyle(group);
+    const actualTop = Number.parseFloat(style.top);
+    const expectedTop = Number.parseFloat(style.getPropertyValue(anchorProperty));
+    const matrix = new DOMMatrixReadOnly(style.transform);
+    const actualScale = Math.hypot(matrix.a, matrix.b);
+    const activeTransitions = group.getAnimations().filter((animation) => {
+      const property = (animation as CSSTransition).transitionProperty;
+      return (
+        (property === "top" || property === "transform") && animation.playState !== "finished"
+      );
+    });
 
-      const positionSettled =
-        Number.isFinite(expectedTop) && Math.abs(actualTop - expectedTop) <= 0.5;
-      const scaleSettled = Math.abs(actualScale - expectedScale) <= 0.001;
+    const positionSettled =
+      Number.isFinite(expectedTop) && Math.abs(actualTop - expectedTop) <= 0.5;
+    const scaleSettled = Math.abs(actualScale - expectedScale) <= 0.001;
 
-      if (activeTransitions.length === 0 && positionSettled && scaleSettled) {
-        wheelTransformTransitionRef.current = null;
-        wheelTransitionSettleRef.current = null;
-        dispatch({ type: "ANIMATION_END", expectedPhase: phase });
-        return;
-      }
-
-      window.requestAnimationFrame(checkSettled);
-    };
+    if (activeTransitions.length === 0 && positionSettled && scaleSettled) {
+      wheelTransformTransitionRef.current = null;
+      wheelTransitionSettleRef.current = null;
+      dispatch({ type: "ANIMATION_END", expectedPhase: phase });
+      return;
+    }
 
     window.requestAnimationFrame(checkSettled);
+  };
+
+  window.requestAnimationFrame(checkSettled);
   }, []);
   useEffect(() => {
     const layout = wheelLayoutRef.current;
