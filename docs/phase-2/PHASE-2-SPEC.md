@@ -578,16 +578,17 @@ This revision supersedes conflicting winner/result presentation details in Secti
 
 ---
 
-## 19. Owner-confirmed grouped zoom, 53% / 78% scale, and sequential return — 2026-12-17
+## 19. Owner-confirmed grouped zoom, viewport Y positions, and sequential return — 2026-12-17
 
 This revision supersedes conflicting zoom scale, center-control grouping, winner-icon placement, result-frame/hint, and zoom-out timing details in Sections 16–18. It keeps the 50% viewport center, persistent Wonglao header, 72 original prompts, category order, draw history, random selection, and the single center-control interaction unchanged.
 
 ### 19.1 One shared transform group
 
-- Use exactly one transform group for the wheel, pointer, center button, and separate winner-icon overlay. The group remains centered at 50vw / 50dvh.
+- Use exactly one transform group for the wheel, pointer, center button, and separate winner-icon overlay. The horizontal centre remains at 50vw; the vertical centre is anchored to the Visual Viewport.
 - The persistent header and result frame remain outside the transform group and must never scale, blur, shift, or rotate with the wheel.
-- Use one shared normal scale of **53%** before a spin and after zoom-out, and **78%** while revealing/displaying the winner. Both normal states use the same scale token.
-- Size the stable virtual wheel canvas so the normal 53% scale keeps the complete wheel usable on the 390px mobile viewport. Only the transform group moves/scales.
+- The values **53%** and **78%** are the wheel centre's vertical position (Y) relative to the Visual Viewport, not scale values. Before spin and after zoom-out use Y=53%; reveal/result uses Y=78%.
+- Normal transform scale is **1.0**. Reveal/result transform scale is **1.4716981132**. Position and scale are independent properties.
+- The complete visible outer rim in the normal state is **76vw**, subject to the approved 420px desktop and 304px short-viewport caps. The group canvas compensates for the SVG outer-rim/viewBox ratio.
 - The center button finishes at approximately **96px** in the result state. Counter-scale the button and its mark/label so the displayed button remains 96px and the logo / **หมุนอีกครั้ง** text remain sharp.
 
 ### 19.2 Winner icon overlay and stable wheel icon coordinates
@@ -606,8 +607,8 @@ This revision supersedes conflicting zoom scale, center-control grouping, winner
 
 ### 19.4 Strictly sequential zoom-out and touch lock
 
-- On a background tap, first fade the complete result content and in-frame hint to zero opacity while the wheel remains at 78%.
-- Only after that fade completes may the transform group move/shrink from **78% to 53%**. The result fade and wheel scale transitions must never overlap.
+- On a background tap, first fade the complete result content and in-frame hint to zero opacity while the wheel remains at Y=78% and scale1.4717. Keep the separate winner overlay bright during this frame fade.
+- Only after that fade completes may the transform group move from Y=78% to Y=53% and scale from1.4717 to1.0. The result fade and wheel position/scale transitions must never overlap.
 - Lock all game-surface input during both the fade and zoom-out phases. Ignore repeated taps and do not start another spin until the normal state has returned.
 - Restore the normal in-wheel winner icon, pointer, and idle instruction only after the 53% transform has completed and the game returns to idle.
 - Reduced-motion mode must still complete both state transitions without leaving the game locked.
