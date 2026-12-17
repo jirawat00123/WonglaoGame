@@ -10,7 +10,7 @@ export type PromptTextPart = {
  */
 export function splitPromptTextForWrapping(prompt: string): PromptTextPart[] {
   const parts: PromptTextPart[] = [];
-  const sequencePattern = /\d+(?:-\d+)+/g;
+  const sequencePattern = /\d+(?:-\d+)+|\S+\s*ๆ/g;
   let cursor = 0;
 
   for (const match of prompt.matchAll(sequencePattern)) {
