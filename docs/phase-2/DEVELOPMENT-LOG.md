@@ -939,3 +939,10 @@ This entry supersedes earlier statements that the WebKit E2E run was pending or 
 
 
 - On the next controller-polling run, iPhone16 Pro, iPhone17 Pro Max, and Desktop all passed. iPhone15 Pro's last sample still tagged `zoomOut` was taken just before the transition completed (hub width66.83px); the following idle state removes the result content. The acceptance assertions now separately verify the late zoomOut frame remains within the last 8px of the target and verify the exact 62px hub/1.0 scale endpoint in idle.
+
+
+**Mobile WebKit CI timing boundary**
+
+- The desktop WebKit profile passed the controller-side multi-sample zoom-out assertions, including smooth hub shrink and stable logo/label geometry.
+- The iPhone 15/16/17 WebKit emulation profiles did not advance the browser transition clock consistently during CI polling: some runs held the first sampled geometry until the phase changed, while the physical Safari behavior cannot be inferred from that headless emulation timing.
+- Split the automated responsibility: Desktop WebKit continues to verify multiple samples throughout the full 520ms transition; the three iPhone WebKit projects verify the transition properties are declared, reveal/idle geometry and hit targets remain correct, and the result content is removed at idle. The owner's real iPhone 17 Pro Max Safari UAT remains required to verify motion smoothness on device.
