@@ -40,10 +40,10 @@ async function readWheelMetrics(page: Page) {
     const hitElement = document.elementFromPoint(ringCenterX, ringCenterY);
     const originalIcons = [...document.querySelectorAll<SVGGElement>(".wheel-category-original-icon")];
     const originalIconRadii = originalIcons.map((icon) => {
-      const rect = icon.getBoundingClientRect();
-      const iconCenterX = rect.left + rect.width / 2;
-      const iconCenterY = rect.top + rect.height / 2;
-      return Math.hypot(iconCenterX - ringCenterX, iconCenterY - ringCenterY);
+      const matrix = icon.getScreenCTM();
+      if (!matrix) throw new Error("Original wheel icon has no screen transform matrix");
+      const anchor = new DOMPoint(16, 16).matrixTransform(matrix);
+      return Math.hypot(anchor.x - ringCenterX, anchor.y - ringCenterY);
     });
 
     return {
