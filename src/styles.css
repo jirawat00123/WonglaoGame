@@ -1398,14 +1398,14 @@ body.wheel-screen-active {
 }
 
 .page-shell.page-shell-wheel .wheel-game .wheel-game-layout {
-  --wheel-normal-scale: 0.53;
   --wheel-visible-diameter: min(76vw, 344px, calc(100dvh - 32px));
-  /* 0.512333 = normal scale 0.53 × the SVG outer-rim ratio 348/360. */
-  --wheel-base-diameter: calc(var(--wheel-visible-diameter) / 0.5123333333);
+  /* The SVG outer rim occupies 348/360 of its square viewBox. */
+  --wheel-base-diameter: calc(var(--wheel-visible-diameter) / 0.9666666667);
   --wheel-center-normal-y: 53dvh;
   --wheel-center-result-y: 78dvh;
-  --wheel-scale-normal: var(--wheel-normal-scale);
-  --wheel-scale-result: 0.78;
+  --wheel-scale-normal: 1;
+  /* Preserve the former reveal zoom ratio (0.78 / 0.53), independent of Y position. */
+  --wheel-scale-result: 1.4716981132;
   --result-card-top: calc(max(16px, env(safe-area-inset-top)) + 76px);
   --result-card-bottom-clearance: 148px;
   position: fixed;
