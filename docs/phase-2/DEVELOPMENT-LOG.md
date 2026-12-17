@@ -936,3 +936,6 @@ This entry supersedes earlier statements that the WebKit E2E run was pending or 
 
 
 - Follow-up correction: the polling interval itself now uses the Playwright test runner's Node timer rather than `page.waitForTimeout`, because browser timers are throttled in the same emulated WebKit profiles. DOM measurements still come from the rendered page through Playwright evaluation.
+
+
+- On the next controller-polling run, iPhone16 Pro, iPhone17 Pro Max, and Desktop all passed. iPhone15 Pro's last sample still tagged `zoomOut` was taken just before the transition completed (hub width66.83px); the following idle state removes the result content. The acceptance assertions now separately verify the late zoomOut frame remains within the last 8px of the target and verify the exact 62px hub/1.0 scale endpoint in idle.

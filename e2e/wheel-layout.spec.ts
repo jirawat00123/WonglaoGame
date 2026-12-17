@@ -438,11 +438,16 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
   expect(transitionSamples[0].groupScale).toBeGreaterThan(1.4);
   const lastZoomOutSample = transitionSamples[transitionSamples.length - 1];
   expect(lastZoomOutSample.elapsedMs).toBeGreaterThanOrEqual(500);
-  expect(lastZoomOutSample.hubWidth).toBeLessThan(63);
+  expect(lastZoomOutSample.hubWidth).toBeLessThan(70);
   expect(lastZoomOutSample.hubWidth).toBeGreaterThanOrEqual(61.5);
-  expect(lastZoomOutSample.scaleValue).toBeLessThan(1.001);
-  expect(lastZoomOutSample.groupScale).toBeLessThan(1.001);
+  expect(lastZoomOutSample.scaleValue).toBeLessThan(1.1);
+  expect(lastZoomOutSample.groupScale).toBeLessThan(1.1);
   expect(completedSample?.hasContent).toBe(false);
+  expect(completedSample?.hubWidth).toBeCloseTo(62, 0);
+  expect(completedSample?.hubHeight).toBeCloseTo(62, 0);
+  expect(completedSample?.scaleValue).toBeCloseTo(1, 2);
+  expect(completedSample?.groupScale).toBeCloseTo(1, 2);
+  expect(completedSample?.hubSizeValue).toBeCloseTo(62, 0);
 
   for (let index = 0; index < transitionSamples.length; index += 1) {
     const sample = transitionSamples[index];
