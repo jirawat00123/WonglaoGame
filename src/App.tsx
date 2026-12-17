@@ -151,6 +151,11 @@ function WheelFace({
 }) {
   const isZoomingOut = phase === "zoomOut";
   const showSpotlight = isZoomed && phase !== "spinning" && phase !== "flashing";
+  const hidePointer =
+    phase === "zoomIn" ||
+    phase === "resultZoomed" ||
+    phase === "zoomOut" ||
+    phase === "resultReady";
 
   return (
     <div
@@ -163,7 +168,7 @@ function WheelFace({
     >
       <div
         aria-hidden="true"
-        className={`wheel-pointer${showSpotlight ? " is-hidden" : ""}`}
+        className={`wheel-pointer${hidePointer ? " is-hidden" : ""}`}
       />
       <div
         className={`wheel-rotor${phase === "spinning" ? " is-spinning" : ""}`}
@@ -632,9 +637,8 @@ function WheelGameScreen({
     game.result !== null && (game.phase === "resultZoomed" || game.phase === "resultReady");
 
   return (
-    <>
-      <section
-        aria-labelledby="wheel-game-title"
+    <section
+      aria-labelledby="wheel-game-title"
         className={`wheel-game${isImmersive ? " is-immersive" : ""}`}
         onClick={handleSurfaceClick}
         onKeyDown={(event) => {
@@ -731,8 +735,7 @@ function WheelGameScreen({
             </div>
           )}
         </div>
-      </section>
-    </>
+    </section>
   );
 }
 
