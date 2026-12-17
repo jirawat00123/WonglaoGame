@@ -1407,8 +1407,8 @@ body.wheel-screen-active {
   --wheel-scale-normal: 1;
   /* Preserve the former reveal zoom ratio (0.78 / 0.53), independent of Y position. */
   --wheel-scale-result: 1.4716981132;
-  --result-card-top: calc(max(16px, env(safe-area-inset-top)) + 76px);
-  --result-card-bottom-clearance: 148px;
+  --result-card-top: calc(max(16px, env(safe-area-inset-top)) + 86px);
+  --result-card-bottom-clearance: 12px;
   position: fixed;
   z-index: 1;
   inset: 0;
@@ -1523,14 +1523,14 @@ body.wheel-screen-active {
 .page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-pointer {
   position: absolute;
   z-index: 30;
-  top: -6px;
+  top: -3px;
   left: 50%;
   width: 0;
   height: 0;
   transform: translateX(-50%);
-  border-top: 54px solid var(--color-accent-light);
-  border-right: 30px solid transparent;
-  border-left: 30px solid transparent;
+  border-top: 27px solid var(--color-accent-light);
+  border-right: 15px solid transparent;
+  border-left: 15px solid transparent;
   filter: drop-shadow(0 3px 3px rgb(0 0 0 / 38%));
   opacity: 1;
   visibility: visible;
@@ -1719,7 +1719,7 @@ body.wheel-screen-active {
 .page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-instruction {
   position: absolute;
   z-index: 25;
-  top: calc(53dvh + (var(--wheel-visible-diameter) / 2) + 20px);
+  top: min(calc(53dvh + (var(--wheel-visible-diameter) / 2) + 20px), calc(100dvh - 44px));
   left: 50%;
   width: min(calc(100vw - 32px), 420px);
   min-height: 28px;
@@ -1747,7 +1747,13 @@ body.wheel-screen-active {
   left: 50%;
   display: flex;
   width: min(calc(100vw - 48px), 430px);
-  height: max(0px, calc(50dvh - var(--result-card-top) - var(--result-card-bottom-clearance)));
+  height: max(
+    0px,
+    calc(
+      var(--wheel-center-result-y) - (var(--wheel-visible-diameter) * var(--wheel-scale-result) / 2) -
+        var(--result-card-top) - var(--result-card-bottom-clearance)
+    )
+  );
   min-width: 0;
   min-height: 0;
   flex-direction: column;
@@ -1808,13 +1814,13 @@ body.wheel-screen-active {
   flex-direction: column;
   align-items: stretch;
   margin: 0;
-  padding: 9px 12px 8px;
+  padding: 12px 14px 10px;
   border: 2px solid rgb(255 204 116 / 94%);
   border-radius: 18px;
   background: rgb(40 34 29 / 88%);
   box-shadow: 0 14px 34px rgb(12 9 7 / 62%);
   text-align: center;
-  overflow: visible;
+  overflow: hidden;
   overflow-wrap: anywhere;
   backdrop-filter: blur(2px);
 }
@@ -1828,9 +1834,9 @@ body.wheel-screen-active {
   flex: 1 1 auto;
   flex-direction: column;
   align-items: stretch;
-  justify-content: center;
-  gap: 4px;
-  overflow: visible;
+  justify-content: flex-start;
+  gap: 6px;
+  overflow: hidden;
 }
 
 .page-shell.page-shell-wheel .wheel-game .result-card-stack {
@@ -1841,8 +1847,8 @@ body.wheel-screen-active {
   flex: 0 1 auto;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 4px;
+  justify-content: flex-start;
+  gap: 8px;
 }
 
 .page-shell.page-shell-wheel .wheel-game .wheel-result-card .result-category {
@@ -1851,16 +1857,16 @@ body.wheel-screen-active {
   color: #f7c977;
   font-size: 16px;
   font-weight: 850;
-  line-height: 1.1;
+  line-height: 1.25;
 }
 
 .page-shell.page-shell-wheel .wheel-game .wheel-result-card .result-condition {
   flex: 0 0 auto;
   margin: 0;
   color: #f3e8d8;
-  font-size: 16px;
+  font-size: 24px;
   font-weight: 720;
-  line-height: 1.1;
+  line-height: 1.28;
   overflow-wrap: anywhere;
 }
 
@@ -1875,7 +1881,7 @@ body.wheel-screen-active {
   color: #fff8e9;
   font-size: 64px;
   font-weight: 900;
-  line-height: 1;
+  line-height: 1.28;
   letter-spacing: -0.045em;
   text-align: center;
   text-shadow: 0 1px 4px rgb(0 0 0 / 58%);
@@ -1922,20 +1928,16 @@ body.wheel-screen-active {
 @media (max-height: 700px) {
   .page-shell.page-shell-wheel .wheel-game .wheel-game-layout {
     --wheel-visible-diameter: min(76vw, 304px, calc(100dvh - 32px));
-    --result-card-top: calc(max(16px, env(safe-area-inset-top)) + 68px);
-    --result-card-bottom-clearance: 136px;
+    --result-card-top: calc(max(16px, env(safe-area-inset-top)) + 84px);
+    --result-card-bottom-clearance: 10px;
   }
 
   .page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-instruction {
-    top: calc(53dvh + (var(--wheel-visible-diameter) / 2) + 16px);
+    top: min(calc(53dvh + (var(--wheel-visible-diameter) / 2) + 16px), calc(100dvh - 44px));
   }
 
   .page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-result-card {
-    padding: 6px 10px 5px;
-  }
-
-  .page-shell.page-shell-wheel .wheel-game .wheel-game-layout .result-card-stack {
-    gap: 2px;
+    padding: 10px 12px 8px;
   }
 }
 

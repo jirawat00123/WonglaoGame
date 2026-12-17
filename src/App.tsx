@@ -399,8 +399,9 @@ function WheelGameScreen({
 }) {
   const [game, dispatch] = useReducer(wheelGameReducer, initialWheelGameState);
   const wheelLayoutRef = useRef<HTMLDivElement>(null);
-  const resultCardRef = useRef<HTMLDivElement>(null);
+  const resultCardRef = useRef<HTMLElement>(null);
   const resultContentRef = useRef<HTMLDivElement>(null);
+  const resultConditionRef = useRef<HTMLParagraphElement>(null);
   const resultPromptRef = useRef<HTMLParagraphElement>(null);
   const wheelTransformTransitionRef = useRef<{
     phase: "zoomIn" | "zoomOut";
@@ -409,6 +410,7 @@ function WheelGameScreen({
   } | null>(null);
   const wheelTransitionSettleRef = useRef<"zoomIn" | "zoomOut" | null>(null);
   const [resultFontSize, setResultFontSize] = useState(64);
+  const [conditionFontSize, setConditionFontSize] = useState(24);
 
   const settleWheelTransformAfterPaint = useCallback((phase: "zoomIn" | "zoomOut") => {
     const layout = wheelLayoutRef.current;
@@ -462,14 +464,15 @@ function WheelGameScreen({
       const viewport = window.visualViewport;
       const viewportHeight = viewport?.height ?? window.innerHeight;
       const viewportOffsetTop = viewport?.offsetTop ?? 0;
+      const layoutTop = layout.getBoundingClientRect().top;
 
       layout.style.setProperty(
         "--wheel-center-normal-y",
-        `${viewportOffsetTop + viewportHeight * 0.53}px`,
+        `${viewportOffsetTop + viewportHeight * 0.53 - layoutTop}px`,
       );
       layout.style.setProperty(
         "--wheel-center-result-y",
-        `${viewportOffsetTop + viewportHeight * 0.78}px`,
+        `${viewportOffsetTop + viewportHeight * 0.78 - layoutTop}px`,
       );
     };
 
@@ -523,9 +526,19 @@ function WheelGameScreen({
     [onAnimatingChange],
   );
 
+  const renderResult =
+    game.result !== null &&
+    (game.phase === "zoomIn" ||
+      game.phase === "resultZoomed" ||
+      game.phase === "fadeOut" ||
+      game.phase === "resultReady");
+
   useLayoutEffect(() => {
+    if (!renderResult) return;
+
     const card = resultCardRef.current;
     const content = resultContentRef.current;
+    const conditionEl = resultConditionRef.current;
     const prompt = resultPromptRef.current;
     const result = game.result;
     if (!card || !content || !prompt || !resultAction || !result) return;
@@ -537,6 +550,7 @@ function WheelGameScreen({
       if (disposed) return;
 
       let nextFontSize = 64;
+      let nextConditionFontSize = 24;
       const overflowsAvailableFrame = () =>
         card.scrollHeight > card.clientHeight + 1 ||
         card.scrollWidth > card.clientWidth + 1 ||
@@ -546,9 +560,24 @@ function WheelGameScreen({
         prompt.scrollWidth > prompt.clientWidth + 1;
 
       prompt.style.fontSize = `${nextFontSize}px`;
+      if (conditionEl) {
+        conditionEl.style.fontSize = `${nextConditionFontSize}px`;
+      }
+
       while (nextFontSize > 32 && overflowsAvailableFrame()) {
         nextFontSize = Math.max(32, nextFontSize - 2);
         prompt.style.fontSize = `${nextFontSize}px`;
+      }
+
+      if (conditionEl) {
+        while (nextConditionFontSize > 22 && overflowsAvailableFrame()) {
+          nextConditionFontSize = Math.max(22, nextConditionFontSize - 1);
+          conditionEl.style.fontSize = `${nextConditionFontSize}px`;
+        }
+        conditionEl.dataset.fitFontSize = String(nextConditionFontSize);
+        setConditionFontSize((previous) =>
+          previous === nextConditionFontSize ? previous : nextConditionFontSize,
+        );
       }
 
       const fits = !overflowsAvailableFrame();
@@ -564,13 +593,17 @@ function WheelGameScreen({
         "|" +
         nextFontSize +
         "|" +
+        nextConditionFontSize +
+        "|" +
         fits;
       if (report !== lastReport) {
         console.info(
           "[WonglaoGame result-fit] " +
             result.card.id +
-            ": " +
+            ": prompt=" +
             nextFontSize +
+            "px condition=" +
+            nextConditionFontSize +
             "px at " +
             window.innerWidth +
             "x" +
@@ -607,6 +640,8 @@ function WheelGameScreen({
     observer?.observe(card);
     observer?.observe(content);
     observer?.observe(prompt);
+    if (conditionEl) observer?.observe(conditionEl);
+    fitPrompt();
     scheduleFit();
     window.addEventListener("resize", scheduleFit);
     void document.fonts.ready.then(scheduleFit);
@@ -617,7 +652,13 @@ function WheelGameScreen({
       window.cancelAnimationFrame(animationFrame);
       window.removeEventListener("resize", scheduleFit);
     };
-  }, [game.result, resultAction, resultPresentation?.condition, resultPresentation?.title]);
+  }, [
+    game.result,
+    renderResult,
+    resultAction,
+    resultPresentation?.condition,
+    resultPresentation?.title,
+  ]);
 
   useEffect(() => {
     const fallbackDelay: Partial<Record<WheelPhase, number>> = {
@@ -766,12 +807,6 @@ function WheelGameScreen({
         ? "แตะกลางวงล้อเพื่อสุ่มต่อ · แตะที่อื่นเพื่อซูมออก"
         : "แตะกลางวงล้อเพื่อสุ่มต่อ";
 
-  const renderResult =
-    game.result !== null &&
-    (game.phase === "zoomIn" ||
-      game.phase === "resultZoomed" ||
-      game.phase === "fadeOut" ||
-      game.phase === "resultReady");
   const showResult =
     game.result !== null && (game.phase === "resultZoomed" || game.phase === "resultReady");
 
@@ -890,18 +925,24 @@ function WheelGameScreen({
                 dispatch({ type: "ANIMATION_END", expectedPhase: "fadeOut" });
               }
             }}
-            ref={resultCardRef}
           >
             <section
               aria-label="การ์ดผลลัพธ์"
               className="wheel-result-card"
               data-testid="wheel-result-card"
+              ref={resultCardRef}
             >
               <div className="result-card-content" ref={resultContentRef}>
                 <div className="result-card-stack">
                   <p className="result-category">{resultPresentation.title}</p>
                   {resultPresentation.condition && (
-                    <p className="result-condition">{resultPresentation.condition}</p>
+                    <p
+                      className="result-condition"
+                      ref={resultConditionRef}
+                      style={{ fontSize: `${conditionFontSize}px` }}
+                    >
+                      {resultPresentation.condition}
+                    </p>
                   )}
                   <p
                     className="result-prompt"
