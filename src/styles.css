@@ -1397,7 +1397,6 @@ body.wheel-screen-active {
   display: none;
 }
 
-
 .page-shell.page-shell-wheel .wheel-game .wheel-game-layout {
   --wheel-normal-scale: 0.53;
   --wheel-base-diameter: min(
@@ -1464,23 +1463,51 @@ body.wheel-screen-active {
   transition: none;
 }
 
-.page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-stage.is-spotlight .wheel-segment:not(.is-winner) {
+
+.page-shell.page-shell-wheel .wheel-game .wheel-segment path {
+  stroke-linejoin: round;
+}
+
+.page-shell.page-shell-wheel .wheel-game .wheel-segment.is-winner path {
+  stroke: #fff0c8;
+  stroke-width: 5px;
+  filter: drop-shadow(0 0 8px rgb(255 224 170 / 70%));
+}
+
+.page-shell.page-shell-wheel
+  .wheel-game
+  .wheel-game-layout
+  .wheel-stage.is-spotlight
+  .wheel-segment:not(.is-winner) {
   opacity: 0.3;
   transition: opacity 240ms ease;
 }
 
-.page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-stage.is-spotlight .wheel-segment.is-winner {
+.page-shell.page-shell-wheel
+  .wheel-game
+  .wheel-game-layout
+  .wheel-stage.is-spotlight
+  .wheel-segment.is-winner {
   opacity: 1;
 }
 
-.page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-stage.is-spotlight .wheel-segment.is-winner path {
+.page-shell.page-shell-wheel
+  .wheel-game
+  .wheel-game-layout
+  .wheel-stage.is-spotlight
+  .wheel-segment.is-winner
+  path {
   stroke: #fff0c4;
   stroke-width: 5px;
   stroke-opacity: 1;
   filter: drop-shadow(0 0 8px rgb(255 220 151 / 92%));
 }
 
-.page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-stage.is-spotlight .wheel-winner-outline {
+.page-shell.page-shell-wheel
+  .wheel-game
+  .wheel-game-layout
+  .wheel-stage.is-spotlight
+  .wheel-winner-outline {
   fill: none;
   stroke: #fff0ba;
   stroke-width: 5px;
@@ -1531,17 +1558,6 @@ body.wheel-screen-active {
   height: 100%;
   overflow: visible;
 }
-
-.page-shell.page-shell-wheel .wheel-game .wheel-segment path {
-  stroke-linejoin: round;
-}
-
-.page-shell.page-shell-wheel .wheel-game .wheel-segment.is-winner path {
-  stroke: #fff0c8;
-  stroke-width: 5px;
-  filter: drop-shadow(0 0 8px rgb(255 224 170 / 70%));
-}
-
 .page-shell.page-shell-wheel .wheel-game .wheel-segment.is-flashing {
   animation: wheel-winner-flash 200ms ease-in-out 3;
 }
@@ -1576,9 +1592,7 @@ body.wheel-screen-active {
   width: 100%;
   height: 100%;
   color: #fff8e7;
-  filter:
-    drop-shadow(0 0 5px rgb(255 230 177 / 100%))
-    drop-shadow(0 0 12px rgb(246 171 75 / 92%));
+  filter: drop-shadow(0 0 5px rgb(255 230 177 / 100%)) drop-shadow(0 0 12px rgb(246 171 75 / 92%));
 }
 
 .page-shell.page-shell-wheel .wheel-game .wheel-center-anchor {
@@ -1617,15 +1631,6 @@ body.wheel-screen-active {
     box-shadow 180ms ease;
 }
 
-.page-shell.page-shell-wheel .wheel-game .wheel-center-control:disabled {
-  cursor: default;
-}
-
-.page-shell.page-shell-wheel .wheel-game .wheel-center-control:disabled::before {
-  animation: none;
-  opacity: 0;
-}
-
 .page-shell.page-shell-wheel .wheel-game .wheel-center-control::before {
   position: absolute;
   inset: 2px;
@@ -1635,6 +1640,15 @@ body.wheel-screen-active {
   content: "";
   pointer-events: none;
   animation: wheel-center-breathe 1.9s ease-in-out infinite;
+}
+
+.page-shell.page-shell-wheel .wheel-game .wheel-center-control:disabled {
+  cursor: default;
+}
+
+.page-shell.page-shell-wheel .wheel-game .wheel-center-control:disabled::before {
+  animation: none;
+  opacity: 0;
 }
 
 .page-shell.page-shell-wheel .wheel-game .wheel-center-control:active {

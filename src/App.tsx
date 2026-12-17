@@ -685,8 +685,12 @@ function WheelGameScreen({
         >
           <WheelFace
             isZoomed={game.isZoomed || game.phase === "zoomOut"}
-            onFlashAnimationEnd={() => dispatch({ type: "ANIMATION_END", expectedPhase: "flashing" })}
-            onSpinTransitionEnd={() => dispatch({ type: "ANIMATION_END", expectedPhase: "spinning" })}
+            onFlashAnimationEnd={() =>
+              dispatch({ type: "ANIMATION_END", expectedPhase: "flashing" })
+            }
+            onSpinTransitionEnd={() =>
+              dispatch({ type: "ANIMATION_END", expectedPhase: "spinning" })
+            }
             phase={game.phase}
             rotation={game.rotation}
             winnerIndex={game.winnerIndex}
