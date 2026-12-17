@@ -5,28 +5,15 @@ type WheelMetrics = {
   viewportHeight: number;
   phase: string;
   yRatio: number;
-  rimWidth: number;
   rimGeometryWidth: number;
   rimWidthRatio: number;
-  svgWidth: number;
-  rotorWidth: number;
-  rimScreenScale: number;
   buttonWidth: number;
   buttonHeight: number;
   centerDelta: number;
   centerHitTargetsButton: boolean;
   layoutPointerEvents: string;
   originalIconRadii: number[];
-  groupTransform: string;
-  stageTransform: string;
-  groupWidth: number;
-  stageWidth: number;
-  innerHeight: number;
-  documentClientHeight: number;
-  visualViewportOffsetTop: number;
-  visualViewportScale: number;
-  groupTop: string;
-  groupClassName: string;
+
 };
 
 async function readWheelMetrics(page: Page) {
@@ -41,18 +28,7 @@ async function readWheelMetrics(page: Page) {
     const ring = getElement<SVGCircleElement>('[data-testid="wheel-center-ring"]');
     const rim = getElement<SVGCircleElement>('[data-testid="wheel-outer-rim"]');
     const layout = getElement<HTMLElement>('[data-testid="wheel-game-layout"]');
-    const group = getElement<HTMLElement>('[data-testid="wheel-transform-group"]');
-    const stage = getElement<HTMLElement>(".wheel-stage");
-    const rotor = getElement<HTMLElement>(".wheel-rotor");
-    const svg = getElement<SVGSVGElement>(".wheel-face");
-
     const buttonRect = button.getBoundingClientRect();
-    const ringRect = ring.getBoundingClientRect();
-    const rimRect = rim.getBoundingClientRect();
-    const groupRect = group.getBoundingClientRect();
-    const stageRect = stage.getBoundingClientRect();
-    const rotorRect = rotor.getBoundingClientRect();
-    const svgRect = svg.getBoundingClientRect();
     const rimBox = rim.getBBox();
     const rimMatrix = rim.getScreenCTM();
     if (!rimMatrix) throw new Error("Wheel outer rim has no SVG screen transform matrix");
@@ -84,28 +60,15 @@ async function readWheelMetrics(page: Page) {
       viewportHeight,
       phase: layout.dataset.wheelPhase ?? "",
       yRatio: ringCenterY / viewportHeight,
-      rimWidth: rimRect.width,
       rimGeometryWidth,
       rimWidthRatio: rimGeometryWidth / viewportWidth,
-      svgWidth: svgRect.width,
-      rotorWidth: rotorRect.width,
-      rimScreenScale,
       buttonWidth: buttonRect.width,
       buttonHeight: buttonRect.height,
       centerDelta: Math.hypot(buttonCenterX - ringCenterX, buttonCenterY - ringCenterY),
       centerHitTargetsButton: hitElement === button || button.contains(hitElement),
       layoutPointerEvents: getComputedStyle(layout).pointerEvents,
       originalIconRadii,
-      groupTransform: getComputedStyle(group).transform,
-      stageTransform: getComputedStyle(stage).transform,
-      groupWidth: groupRect.width,
-      stageWidth: stageRect.width,
-      innerHeight: window.innerHeight,
-      documentClientHeight: document.documentElement.clientHeight,
-      visualViewportOffsetTop: window.visualViewport?.offsetTop ?? 0,
-      visualViewportScale: window.visualViewport?.scale ?? 1,
-      groupTop: getComputedStyle(group).top,
-      groupClassName: group.className,
+
     };
   });
 }
@@ -164,6 +127,7 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
 
   await expect(layout).toHaveAttribute("data-wheel-phase", "idle");
   await expect(centerButton).toBeEnabled();
+  expect(await page.evaluate(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches)).toBe(false);
 
   const beforeSpin = await readWheelMetrics(page);
   expectNormalWheel(beforeSpin);
@@ -185,7 +149,6 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
   await expect(centerButton).toBeEnabled();
 
   const revealed = await readWheelMetrics(page);
-  console.log("WebKit reveal geometry", { beforeSpin, revealed });
   expectResultWheel(revealed, beforeSpin.rimGeometryWidth);
   expect(revealed.centerHitTargetsButton).toBe(true);
 
@@ -238,7 +201,6 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
   });
 
   const afterZoomOut = await readWheelMetrics(page);
-  console.log("WebKit wheel after zoom-out", afterZoomOut);
   expectNormalWheel(afterZoomOut);
   expect(afterZoomOut.centerHitTargetsButton).toBe(true);
   expect(afterZoomOut.originalIconRadii).toHaveLength(6);
