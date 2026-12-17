@@ -639,15 +639,20 @@ function WheelGameScreen({
           ".result-category, .result-condition, .result-prompt, .result-hint",
         ),
       );
+      const renderedLines: DOMRect[][] = [];
 
       for (const block of textBlocks) {
-        if (!block.textContent?.trim()) continue;
+        if (!block.textContent?.trim()) {
+          renderedLines.push([]);
+          continue;
+        }
         const range = document.createRange();
         range.selectNodeContents(block);
         const rects = Array.from(range.getClientRects()).filter(
           (rect) => rect.width > 0 && rect.height > 0,
         );
         if (rects.length === 0) return false;
+        renderedLines.push(rects);
         for (const rect of rects) {
           if (
             rect.left < inner.left - 0.75 ||
@@ -660,14 +665,26 @@ function WheelGameScreen({
         }
       }
 
-      return (
-        card.scrollWidth <= card.clientWidth + 1 &&
-        card.scrollHeight <= card.clientHeight + 1 &&
-        content.scrollWidth <= content.clientWidth + 1 &&
-        content.scrollHeight <= content.clientHeight + 1 &&
-        prompt.scrollWidth <= prompt.clientWidth + 1 &&
-        prompt.scrollHeight <= prompt.clientHeight + 1
-      );
+      // Compare actual painted line rectangles rather than Flexbox scroll dimensions.
+      // WebKit can report scroll overflow for a flex child even when every glyph is
+      // inside the frame; true line intersection is the relevant visual failure.
+      for (let index = 0; index < renderedLines.length - 1; index += 1) {
+        const current = renderedLines[index] ?? [];
+        const next = renderedLines[index + 1] ?? [];
+        for (const currentRect of current) {
+          for (const nextRect of next) {
+            const horizontalOverlap =
+              Math.min(currentRect.right, nextRect.right) -
+              Math.max(currentRect.left, nextRect.left);
+            const verticalOverlap =
+              Math.min(currentRect.bottom, nextRect.bottom) -
+              Math.max(currentRect.top, nextRect.top);
+            if (horizontalOverlap > 0.75 && verticalOverlap > 0.75) return false;
+          }
+        }
+      }
+
+      return true;
     };
 
     const fitPrompt = () => {

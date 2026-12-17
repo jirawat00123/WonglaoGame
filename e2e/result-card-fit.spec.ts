@@ -139,15 +139,27 @@ test("all 72 Group cards fit within the iOS result frame at the required viewpor
           blockRects.push(rects);
         }
 
-        let textBlocksOverlap = false;
+        const overlapPairs: string[] = [];
         for (let index = 0; index < blockRects.length - 1; index += 1) {
           const current = blockRects[index] ?? [];
           const next = blockRects[index + 1] ?? [];
-          if (current.length === 0 || next.length === 0) continue;
-          const currentBottom = Math.max(...current.map((rect) => rect.bottom));
-          const nextTop = Math.min(...next.map((rect) => rect.top));
-          if (currentBottom > nextTop + 0.75) textBlocksOverlap = true;
+          for (const currentRect of current) {
+            for (const nextRect of next) {
+              const horizontalOverlap =
+                Math.min(currentRect.right, nextRect.right) -
+                Math.max(currentRect.left, nextRect.left);
+              const verticalOverlap =
+                Math.min(currentRect.bottom, nextRect.bottom) -
+                Math.max(currentRect.top, nextRect.top);
+              if (horizontalOverlap > 0.75 && verticalOverlap > 0.75) {
+                overlapPairs.push(
+                  `${textBlocks[index]?.className} / ${textBlocks[index + 1]?.className}`,
+                );
+              }
+            }
+          }
         }
+        const textBlocksOverlap = overlapPairs.length > 0;
 
         const layoutStyle = getComputedStyle(layoutElement);
         return {
@@ -162,6 +174,7 @@ test("all 72 Group cards fit within the iOS result frame at the required viewpor
           headerGap: frameRect.top - headerRect.bottom,
           textInsideFrame,
           textBlocksOverlap,
+          overlapPairs,
           frameHeight: frameRect.height,
           safeTop: Number(layoutElement.dataset.resultCardSafeTop ?? 0),
           safeBottom: Number(layoutElement.dataset.resultCardSafeBottom ?? 0),
@@ -195,7 +208,7 @@ test("all 72 Group cards fit within the iOS result frame at the required viewpor
         metrics.centerGap < 7.99 ? "less than 8px from center button" : "",
         metrics.headerGap < 7.99 ? "less than 8px from header" : "",
         !metrics.textInsideFrame ? "text outside frame inner bounds" : "",
-        metrics.textBlocksOverlap ? "text blocks overlap" : "",
+        metrics.textBlocksOverlap ? `text blocks overlap: ${metrics.overlapPairs.join(", ")}` : "",
         !exactText ? "rendered text differs from source" : "",
       ].filter(Boolean);
 
