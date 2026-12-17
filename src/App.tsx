@@ -411,8 +411,9 @@ function WheelGameScreen({
   const [resultFontSize, setResultFontSize] = useState(64);
 
   const settleWheelTransformAfterPaint = (phase: "zoomIn" | "zoomOut") => {
-    const group = wheelLayoutRef.current?.querySelector<HTMLElement>(".wheel-transform-group");
-    if (!group || wheelTransitionSettleRef.current === phase) return;
+    const layout = wheelLayoutRef.current;
+    const group = layout?.querySelector<HTMLElement>(".wheel-transform-group");
+    if (!layout || !group || wheelTransitionSettleRef.current === phase) return;
 
     wheelTransitionSettleRef.current = phase;
     const startedAt = performance.now();
@@ -421,7 +422,7 @@ function WheelGameScreen({
       phase === "zoomIn" ? "--wheel-center-result-y" : "--wheel-center-normal-y";
 
     const checkSettled = () => {
-      if (group.dataset.wheelPhase && group.dataset.wheelPhase !== phase) {
+      if (layout.dataset.wheelPhase !== phase) {
         wheelTransitionSettleRef.current = null;
         return;
       }
