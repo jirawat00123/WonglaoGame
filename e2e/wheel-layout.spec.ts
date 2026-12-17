@@ -147,6 +147,12 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
   });
   await expect(resultGroup).toBeVisible();
   await expect(centerButton).toBeEnabled();
+  await expect
+    .poll(
+      () => resultGroup.evaluate((element) => Number.parseFloat(getComputedStyle(element).opacity)),
+      { timeout: 1_000 },
+    )
+    .toBe(1);
 
   const revealed = await readWheelMetrics(page);
   expectResultWheel(revealed, beforeSpin.rimGeometryWidth);
