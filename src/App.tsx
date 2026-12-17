@@ -407,7 +407,8 @@ function WheelGameScreen({
   useLayoutEffect(() => {
     const card = resultCardRef.current;
     const prompt = resultPromptRef.current;
-    if (!card || !prompt || !resultAction || !game.result) return;
+    const result = game.result;
+    if (!card || !prompt || !resultAction || !result) return;
 
     let lastReport = "";
     const fitPrompt = () => {
@@ -426,7 +427,7 @@ function WheelGameScreen({
       setResultFontSize((previous) => (previous === nextFontSize ? previous : nextFontSize));
 
       const report =
-        game.result.card.id +
+        result.card.id +
         "|" +
         window.innerWidth +
         "x" +
@@ -435,7 +436,7 @@ function WheelGameScreen({
         nextFontSize +
         "|" +
         fits;
-      if (game.result.card.id === "w-01" && report !== lastReport) {
+      if (result.card.id === "w-01" && report !== lastReport) {
         console.info(
           "[WonglaoGame result-fit] w-01: " +
             nextFontSize +
@@ -451,7 +452,7 @@ function WheelGameScreen({
       if (!fits && nextFontSize === 32) {
         console.warn(
           "[WonglaoGame result-fit] " +
-            game.result.card.id +
+            result.card.id +
             " still exceeds the result frame at 32px on " +
             window.innerWidth +
             "x" +
