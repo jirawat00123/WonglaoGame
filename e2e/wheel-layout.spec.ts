@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 type WheelMetrics = {
   viewportWidth: number;
@@ -15,7 +15,7 @@ type WheelMetrics = {
   originalIconRadii: number[];
 };
 
-async function readWheelMetrics(page: Parameters<typeof test>[0] extends never ? never : import("@playwright/test").Page) {
+async function readWheelMetrics(page: Page) {
   return page.evaluate((): WheelMetrics => {
     const getElement = <T extends Element>(selector: string): T => {
       const element = document.querySelector<T>(selector);
