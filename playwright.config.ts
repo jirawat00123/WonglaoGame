@@ -17,7 +17,7 @@ export default defineConfig({
   projects: [
     {
       name: "webkit-iphone-15-pro",
-      testMatch: /wheel-layout\\.spec\\.ts/,
+      testMatch: /wheel-layout\.spec\.ts/,
       use: {
         ...devices["iPhone 15 Pro"],
         browserName: "webkit",
@@ -26,7 +26,7 @@ export default defineConfig({
     },
     {
       name: "webkit-iphone-16-pro",
-      testMatch: /wheel-layout\\.spec\\.ts/,
+      testMatch: /wheel-layout\.spec\.ts/,
       use: {
         ...devices["iPhone 16 Pro"],
         browserName: "webkit",
@@ -35,7 +35,7 @@ export default defineConfig({
     },
     {
       name: "webkit-iphone-17-pro-max-440x956",
-      testMatch: /wheel-layout\\.spec\\.ts/,
+      testMatch: /wheel-layout\.spec\.ts/,
       use: {
         ...devices["iPhone 17 Pro Max"],
         browserName: "webkit",
@@ -52,7 +52,7 @@ export default defineConfig({
     },
     {
       name: "webkit-result-fit-390x844",
-      testMatch: /result-card-fit\\.spec\\.ts/,
+      testMatch: /result-card-fit\.spec\.ts/,
       use: {
         browserName: "webkit",
         viewport: { width: 390, height: 844 },
@@ -65,7 +65,7 @@ export default defineConfig({
     },
     {
       name: "webkit-result-fit-440x956",
-      testMatch: /result-card-fit\\.spec\\.ts/,
+      testMatch: /result-card-fit\.spec\.ts/,
       use: {
         browserName: "webkit",
         viewport: { width: 440, height: 956 },
@@ -78,7 +78,7 @@ export default defineConfig({
     },
     {
       name: "webkit-result-fit-360x640",
-      testMatch: /result-card-fit\\.spec\\.ts/,
+      testMatch: /result-card-fit\.spec\.ts/,
       use: {
         browserName: "webkit",
         viewport: { width: 360, height: 640 },
@@ -91,7 +91,7 @@ export default defineConfig({
     },
     {
       name: "webkit-desktop-1366x768",
-      testMatch: /wheel-layout\\.spec\\.ts/,
+      testMatch: /wheel-layout\.spec\.ts/,
       use: {
         browserName: "webkit",
         viewport: {
