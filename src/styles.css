@@ -1399,11 +1399,10 @@ body.wheel-screen-active {
 
 .page-shell.page-shell-wheel .wheel-game .wheel-game-layout {
   --wheel-normal-scale: 0.53;
-  --wheel-base-diameter: min(
-    calc((100vw - 32px) / var(--wheel-normal-scale)),
-    calc((100dvh - 32px) / var(--wheel-normal-scale)),
-    820px
-  );
+  --wheel-visible-diameter: min(76vw, 344px, calc(100dvh - 32px));
+  --wheel-base-diameter: calc(var(--wheel-visible-diameter) / var(--wheel-normal-scale));
+  --wheel-center-normal-y: 53dvh;
+  --wheel-center-result-y: 78dvh;
   --wheel-scale-normal: var(--wheel-normal-scale);
   --wheel-scale-result: 0.78;
   --result-card-top: calc(max(16px, env(safe-area-inset-top)) + 76px);
@@ -1432,23 +1431,27 @@ body.wheel-screen-active {
   --wheel-hub-size: 62px;
   position: absolute;
   z-index: 20;
-  top: 50dvh;
+  top: var(--wheel-center-normal-y);
   left: 50vw;
   width: var(--wheel-base-diameter);
   height: var(--wheel-base-diameter);
   transform: translate(-50%, -50%) scale(var(--wheel-transform-scale));
   transform-origin: center;
-  transition: transform 520ms cubic-bezier(0.2, 0.75, 0.25, 1);
+  transition:
+    top 520ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    transform 520ms cubic-bezier(0.2, 0.75, 0.25, 1);
 }
 
 .page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-transform-group.is-zoomed {
   --wheel-transform-scale: var(--wheel-scale-result);
   --wheel-hub-size: 96px;
+  top: var(--wheel-center-result-y);
 }
 
 .page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-transform-group.is-zooming-out {
   --wheel-transform-scale: var(--wheel-scale-normal);
   --wheel-hub-size: 62px;
+  top: var(--wheel-center-normal-y);
 }
 
 .page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-stage {
@@ -1532,6 +1535,7 @@ body.wheel-screen-active {
   transition:
     opacity 140ms ease,
     visibility 140ms ease;
+  pointer-events: none;
 }
 
 .page-shell.page-shell-wheel .wheel-game .wheel-pointer.is-hidden {
@@ -1574,8 +1578,8 @@ body.wheel-screen-active {
   position: absolute;
   z-index: 45;
   display: grid;
-  width: calc(80px / var(--wheel-transform-scale));
-  height: calc(80px / var(--wheel-transform-scale));
+  width: calc(44px / var(--wheel-transform-scale));
+  height: calc(44px / var(--wheel-transform-scale));
   place-items: center;
   transform: translate(-50%, -50%);
   opacity: 1;
@@ -1594,27 +1598,19 @@ body.wheel-screen-active {
   filter: drop-shadow(0 0 5px rgb(255 230 177 / 100%)) drop-shadow(0 0 12px rgb(246 171 75 / 92%));
 }
 
-.page-shell.page-shell-wheel .wheel-game .wheel-center-anchor {
+.page-shell.page-shell-wheel .wheel-game .wheel-center-control {
   position: absolute;
   z-index: 80;
   top: 50%;
   left: 50%;
+  display: grid;
   width: calc(var(--wheel-hub-size) / var(--wheel-transform-scale));
   height: calc(var(--wheel-hub-size) / var(--wheel-transform-scale));
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-}
-
-.page-shell.page-shell-wheel .wheel-game .wheel-center-control {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  min-height: 0;
+  min-width: calc(52px / var(--wheel-transform-scale));
+  min-height: calc(52px / var(--wheel-transform-scale));
   place-items: center;
   padding: 0;
+  transform: translate(-50%, -50%);
   border: 0;
   border-radius: 50%;
   background: transparent;
@@ -1622,12 +1618,17 @@ body.wheel-screen-active {
   cursor: pointer;
   filter: none;
   pointer-events: auto;
+  touch-action: manipulation;
   backdrop-filter: none;
   box-shadow: none;
   transition:
     background 180ms ease,
     border-color 180ms ease,
     box-shadow 180ms ease;
+}
+
+.page-shell.page-shell-wheel .wheel-game .wheel-center-control > * {
+  pointer-events: none;
 }
 
 .page-shell.page-shell-wheel .wheel-game .wheel-center-control::before {
@@ -1651,7 +1652,7 @@ body.wheel-screen-active {
 }
 
 .page-shell.page-shell-wheel .wheel-game .wheel-center-control:active {
-  transform: scale(0.97);
+  transform: translate(-50%, -50%) scale(0.97);
 }
 
 .page-shell.page-shell-wheel .wheel-game .wheel-center-control:focus-visible {
@@ -1659,7 +1660,7 @@ body.wheel-screen-active {
   outline-offset: 2px;
 }
 
-.page-shell.page-shell-wheel .wheel-game .wheel-center-anchor.has-result .wheel-center-control {
+.page-shell.page-shell-wheel .wheel-game .wheel-center-control.has-result {
   border: 3px solid #f8d995;
   background: radial-gradient(
     circle at 32% 24%,
@@ -1674,10 +1675,7 @@ body.wheel-screen-active {
     inset 0 -4px 8px rgb(111 68 28 / 30%);
 }
 
-.page-shell.page-shell-wheel
-  .wheel-game
-  .wheel-center-anchor.has-result
-  .wheel-center-control::before {
+.page-shell.page-shell-wheel .wheel-game .wheel-center-control.has-result::before {
   display: none;
   animation: none;
   content: none;
@@ -1719,7 +1717,7 @@ body.wheel-screen-active {
 .page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-instruction {
   position: absolute;
   z-index: 25;
-  top: calc(50dvh + 230px);
+  top: calc(53dvh + (var(--wheel-visible-diameter) / 2) + 20px);
   left: 50%;
   width: min(calc(100vw - 32px), 420px);
   min-height: 28px;
@@ -1902,14 +1900,21 @@ body.wheel-screen-active {
   pointer-events: none;
 }
 
+@media (min-width: 760px) {
+  .page-shell.page-shell-wheel .wheel-game .wheel-game-layout {
+    --wheel-visible-diameter: min(calc(100vw - 48px), 420px, calc(100dvh - 32px));
+  }
+}
+
 @media (max-height: 700px) {
   .page-shell.page-shell-wheel .wheel-game .wheel-game-layout {
+    --wheel-visible-diameter: min(76vw, 304px, calc(100dvh - 32px));
     --result-card-top: calc(max(16px, env(safe-area-inset-top)) + 68px);
     --result-card-bottom-clearance: 136px;
   }
 
   .page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-instruction {
-    top: calc(50dvh + 190px);
+    top: calc(53dvh + (var(--wheel-visible-diameter) / 2) + 16px);
   }
 
   .page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-result-card {
