@@ -157,6 +157,28 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
   });
   await expect(resultGroup).toBeVisible();
   await expect(centerButton).toBeEnabled();
+  console.log(
+    "WebKit result style immediately after reveal",
+    await resultGroup.evaluate((element) => {
+      const style = getComputedStyle(element);
+      const root = document.querySelector(".page-shell");
+      return {
+        className: element.className,
+        opacity: style.opacity,
+        visibility: style.visibility,
+        transition: style.transition,
+        animationCount: element.getAnimations().length,
+        matchesVisibleRule: element.matches(
+          ".page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-result-group.is-visible",
+        ),
+        rootClassName: root?.className ?? "",
+        viewport: {
+          width: visualViewport?.width ?? innerWidth,
+          height: visualViewport?.height ?? innerHeight,
+        },
+      };
+    }),
+  );
   await expect
     .poll(
       () => resultGroup.evaluate((element) => Number.parseFloat(getComputedStyle(element).opacity)),
