@@ -398,6 +398,7 @@ function WheelGameScreen({
   onAnimatingChange: (isAnimating: boolean) => void;
 }) {
   const [game, dispatch] = useReducer(wheelGameReducer, initialWheelGameState);
+  const wheelLayoutRef = useRef<HTMLDivElement>(null);
   const resultCardRef = useRef<HTMLDivElement>(null);
   const resultContentRef = useRef<HTMLDivElement>(null);
   const resultPromptRef = useRef<HTMLParagraphElement>(null);
@@ -408,16 +409,19 @@ function WheelGameScreen({
   } | null>(null);
   const [resultFontSize, setResultFontSize] = useState(64);
   useEffect(() => {
+    const layout = wheelLayoutRef.current;
+    if (!layout) return;
+
     const syncWheelViewportAnchors = () => {
       const viewport = window.visualViewport;
       const viewportHeight = viewport?.height ?? window.innerHeight;
       const viewportOffsetTop = viewport?.offsetTop ?? 0;
 
-      document.documentElement.style.setProperty(
+      layout.style.setProperty(
         "--wheel-center-normal-y",
         `${viewportOffsetTop + viewportHeight * 0.53}px`,
       );
-      document.documentElement.style.setProperty(
+      layout.style.setProperty(
         "--wheel-center-result-y",
         `${viewportOffsetTop + viewportHeight * 0.78}px`,
       );
@@ -433,8 +437,8 @@ function WheelGameScreen({
       viewport?.removeEventListener("resize", syncWheelViewportAnchors);
       viewport?.removeEventListener("scroll", syncWheelViewportAnchors);
       window.removeEventListener("resize", syncWheelViewportAnchors);
-      document.documentElement.style.removeProperty("--wheel-center-normal-y");
-      document.documentElement.style.removeProperty("--wheel-center-result-y");
+      layout.style.removeProperty("--wheel-center-normal-y");
+      layout.style.removeProperty("--wheel-center-result-y");
     };
   }, []);
 
@@ -732,6 +736,7 @@ function WheelGameScreen({
 
       <div
         className={`wheel-game-layout${isImmersive ? " is-immersive" : ""}${game.isZoomed ? " is-zoomed" : ""}${game.phase === "zoomOut" ? " is-zooming-out" : ""}${isAnimating ? " is-input-locked" : ""}`}
+        ref={wheelLayoutRef}
         data-testid="wheel-game-layout"
         data-wheel-phase={game.phase}
       >
