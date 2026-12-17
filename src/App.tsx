@@ -25,58 +25,12 @@ function BrandMark() {
 function SiteHeader({
   screen,
   navigationDisabled,
-  onOpenRules,
 }: {
   screen: Screen;
   navigationDisabled: boolean;
-  onOpenRules: () => void;
 }) {
-  if (screen === "wheel-game") {
-    return (
-      <header className="site-header wheel-site-header">
-        <button
-          aria-label="กลับหน้าหลัก"
-          className="wheel-header-back"
-          disabled={navigationDisabled}
-          onClick={() => {
-            window.location.hash = "#home";
-          }}
-          type="button"
-        >
-          <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
-            <path
-              d="M19 12H5m0 0 6-6m-6 6 6 6"
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="1.8"
-            />
-          </svg>
-        </button>
-        <div className="wheel-header-brand">
-          <span aria-hidden="true" className="wheel-header-monogram">
-            1Z
-          </span>
-          <span className="wheel-header-copy">
-            <strong>1ZWonglaoGame</strong>
-            <small>GROUP ROULETTE</small>
-          </span>
-        </div>
-        <button
-          aria-label="ดูกติกาเกม"
-          className="wheel-header-help"
-          disabled={navigationDisabled}
-          onClick={onOpenRules}
-          type="button"
-        >
-          ?
-        </button>
-      </header>
-    );
-  }
-
   return (
-    <header className="site-header">
+    <header className={`site-header${screen === "wheel-game" ? " wheel-site-header" : ""}`}>
       <button
         aria-label="WonglaoGame กลับหน้าหลัก"
         className="brand"
@@ -92,7 +46,7 @@ function SiteHeader({
           <span>GAME</span>
         </span>
       </button>
-      <p className="header-note">ส่งมือถือวนกันไป</p>
+      {screen === "home" && <p className="header-note">ส่งมือถือวนกันไป</p>}
     </header>
   );
 }
@@ -419,18 +373,14 @@ function WheelRulesDialog({ open, onClose }: { open: boolean; onClose: () => voi
 
 function WheelGameScreen({
   onAnimatingChange,
-  rulesOpen,
-  onCloseRules,
 }: {
   onAnimatingChange: (isAnimating: boolean) => void;
-  rulesOpen: boolean;
-  onCloseRules: () => void;
 }) {
   const [game, dispatch] = useReducer(wheelGameReducer, initialWheelGameState);
-  const resultCardRef = useRef<HTMLElement>(null);
+  const resultCardRef = useRef<HTMLDivElement>(null);
   const resultContentRef = useRef<HTMLDivElement>(null);
   const resultPromptRef = useRef<HTMLParagraphElement>(null);
-  const [resultFontSize, setResultFontSize] = useState(80);
+  const [resultFontSize, setResultFontSize] = useState(64);
 
   const isAnimating =
     game.phase === "spinning" ||
@@ -468,7 +418,7 @@ function WheelGameScreen({
     const fitPrompt = () => {
       if (disposed) return;
 
-      let nextFontSize = 80;
+      let nextFontSize = 64;
       const overflowsAvailableFrame = () =>
         content.scrollHeight > content.clientHeight + 1 ||
         content.scrollWidth > content.clientWidth + 1;
@@ -516,7 +466,8 @@ function WheelGameScreen({
             window.innerWidth +
             "x" +
             window.innerHeight +
-            ". Stop and request owner review; no text is clipped or truncated.",
+            ". Stop and request owner review; do not reduce the font or truncate text. Longest action: " +
+            resultAction,
         );
       }
     };
@@ -715,7 +666,7 @@ function WheelGameScreen({
           />
 
           <div
-            className={`wheel-center-anchor${game.isZoomed ? " is-zoomed" : ""}${game.phase === "zoomOut" ? " is-zooming-out" : ""}`}
+            className={`wheel-center-anchor${game.isZoomed ? " is-zoomed" : ""}${game.phase === "zoomOut" ? " is-zooming-out" : ""}${showCenterContent ? " has-result" : ""}`}
           >
             <button
               aria-label={centerLabel}
@@ -743,40 +694,41 @@ function WheelGameScreen({
           )}
 
           {renderResult && game.result && resultPresentation && (
-            <section
+            <div
               aria-live="polite"
-              className={`wheel-result-card is-positioned${showResult ? " is-visible" : " is-hidden"}${game.phase === "zoomOut" ? " is-closing" : ""}`}
+              className={`wheel-result-group${showResult ? " is-visible" : " is-hidden"}${game.phase === "zoomOut" ? " is-closing" : ""}`}
               ref={resultCardRef}
             >
-              <div className="result-card-content" ref={resultContentRef}>
-                <div className="result-card-stack">
-                  <p className="result-category">{resultPresentation.title}</p>
-                  {resultPresentation.condition && (
-                    <p className="result-condition">{resultPresentation.condition}</p>
-                  )}
-                  <p
-                    className="result-prompt"
-                    data-card-id={game.result.card.id}
-                    ref={resultPromptRef}
-                    style={{ fontSize: `${resultFontSize}px` }}
-                  >
-                    {splitPromptTextForWrapping(resultPresentation.action).map((part) => (
-                      <span
-                        className={part.keepTogether ? "result-prompt-nowrap" : undefined}
-                        key={part.key}
-                      >
-                        {part.text}
-                      </span>
-                    ))}
-                  </p>
+              <section aria-label="การ์ดผลลัพธ์" className="wheel-result-card">
+                <div className="result-card-content" ref={resultContentRef}>
+                  <div className="result-card-stack">
+                    <p className="result-category">{resultPresentation.title}</p>
+                    {resultPresentation.condition && (
+                      <p className="result-condition">{resultPresentation.condition}</p>
+                    )}
+                    <p
+                      className="result-prompt"
+                      data-card-id={game.result.card.id}
+                      ref={resultPromptRef}
+                      style={{ fontSize: `${resultFontSize}px` }}
+                    >
+                      {splitPromptTextForWrapping(resultPresentation.action).map((part) => (
+                        <span
+                          className={part.keepTogether ? "result-prompt-nowrap" : undefined}
+                          key={part.key}
+                        >
+                          {part.text}
+                        </span>
+                      ))}
+                    </p>
+                  </div>
                 </div>
-                <p className="result-hint">แตะที่ว่างเพื่อกลับ</p>
-              </div>
-            </section>
+              </section>
+              <p className="result-hint">แตะที่ว่างเพื่อกลับ</p>
+            </div>
           )}
         </div>
       </section>
-      <WheelRulesDialog open={rulesOpen} onClose={onCloseRules} />
     </>
   );
 }
@@ -784,7 +736,6 @@ function WheelGameScreen({
 export default function App() {
   const [screen, setScreen] = useState<Screen>(getScreenFromHash);
   const [wheelAnimating, setWheelAnimating] = useState(false);
-  const [wheelRulesOpen, setWheelRulesOpen] = useState(false);
 
   useEffect(() => {
     const syncScreen = () => setScreen(getScreenFromHash());
@@ -811,18 +762,13 @@ export default function App() {
       <div className={`page-shell${screen === "wheel-game" ? " page-shell-wheel" : ""}`}>
         <SiteHeader
           navigationDisabled={screen === "wheel-game" && wheelAnimating}
-          onOpenRules={() => setWheelRulesOpen(true)}
           screen={screen}
         />
         <main>
           {screen === "home" ? (
             <HomeScreen />
           ) : (
-            <WheelGameScreen
-              onAnimatingChange={setWheelAnimating}
-              onCloseRules={() => setWheelRulesOpen(false)}
-              rulesOpen={wheelRulesOpen}
-            />
+            <WheelGameScreen onAnimatingChange={setWheelAnimating} />
           )}
         </main>
         {screen === "home" && <SiteFooter />}
