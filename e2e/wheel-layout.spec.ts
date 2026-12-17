@@ -115,7 +115,7 @@ test("WebKit wheel center, reveal position, tap target, and sequential return st
   const centerButton = page.getByTestId("wheel-center-control");
   const resultGroup = page.getByTestId("wheel-result-group");
 
-  await expect(page.getByRole("heading", { name: "วงล้อสุ่มหมวดหมู่" })).toBeVisible();
+  await expect(layout).toHaveAttribute("data-wheel-phase", "idle");
   await expect(centerButton).toBeEnabled();
 
   const beforeSpin = await readWheelMetrics(page);
