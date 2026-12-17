@@ -90,12 +90,20 @@ function advanceToZoomedResult(state = initialWheelGameState) {
   return next;
 }
 
-test("wheel interaction: tapping elsewhere fades the result and clears it after zoom-out", () => {
+test("wheel interaction: result fades completely before the wheel zooms back out", () => {
   const zoomed = advanceToZoomedResult();
   assert.equal(zoomed.phase, "resultZoomed");
   assert.equal(zoomed.isZoomed, true);
 
-  const zoomingOut = wheelGameReducer(zoomed, { type: "ZOOM_OUT" });
+  const fading = wheelGameReducer(zoomed, { type: "ZOOM_OUT" });
+  assert.equal(fading.phase, "fadeOut");
+  assert.equal(fading.isZoomed, true);
+  assert.equal(fading.result?.card.id, zoomed.result?.card.id);
+
+  const zoomingOut = wheelGameReducer(fading, {
+    type: "ANIMATION_END",
+    expectedPhase: "fadeOut",
+  });
   assert.equal(zoomingOut.phase, "zoomOut");
   assert.equal(zoomingOut.isZoomed, false);
   assert.equal(zoomingOut.result?.card.id, zoomed.result?.card.id);
@@ -109,6 +117,7 @@ test("wheel interaction: tapping elsewhere fades the result and clears it after 
   assert.equal(idle.result, null);
   assert.equal(idle.rotation, zoomed.rotation);
   assert.equal(idle.drawHistory, zoomed.drawHistory);
+  assert.equal(idle.winnerIndex, zoomed.winnerIndex);
 });
 
 test("wheel interaction: center hub starts the next spin immediately while still zoomed", () => {
@@ -152,6 +161,28 @@ test("wheel interaction: repeated inputs are ignored during animation", () => {
 
   assert.strictEqual(repeatedSpin, spinning);
   assert.strictEqual(prematureZoomOut, spinning);
+
+  const zoomed = advanceToZoomedResult();
+  const fading = wheelGameReducer(zoomed, { type: "ZOOM_OUT" });
+  const repeatedFade = wheelGameReducer(fading, { type: "ZOOM_OUT" });
+  const spinDuringFade = wheelGameReducer(fading, {
+    type: "SPIN",
+    prepared: createPreparedSpin(3, fading.rotation, fading.drawHistory),
+    reducedMotion: false,
+  });
+  const zoomingOut = wheelGameReducer(fading, {
+    type: "ANIMATION_END",
+    expectedPhase: "fadeOut",
+  });
+  const spinDuringZoomOut = wheelGameReducer(zoomingOut, {
+    type: "SPIN",
+    prepared: createPreparedSpin(4, zoomingOut.rotation, zoomingOut.drawHistory),
+    reducedMotion: false,
+  });
+
+  assert.strictEqual(repeatedFade, fading);
+  assert.strictEqual(spinDuringFade, fading);
+  assert.strictEqual(spinDuringZoomOut, zoomingOut);
 });
 
 test("wheel interaction: reduced motion skips spin, flash, and zoom", () => {
@@ -166,7 +197,15 @@ test("wheel interaction: reduced motion skips spin, flash, and zoom", () => {
   assert.equal(result.winnerIndex, 4);
   assert.ok(result.result);
 
-  const zoomingOut = wheelGameReducer(result, { type: "ZOOM_OUT" });
+  const fading = wheelGameReducer(result, { type: "ZOOM_OUT" });
+  assert.equal(fading.phase, "fadeOut");
+  assert.equal(fading.isZoomed, true);
+  assert.equal(fading.result?.card.id, result.result?.card.id);
+
+  const zoomingOut = wheelGameReducer(fading, {
+    type: "ANIMATION_END",
+    expectedPhase: "fadeOut",
+  });
   assert.equal(zoomingOut.phase, "zoomOut");
   assert.equal(zoomingOut.isZoomed, false);
   assert.equal(zoomingOut.result?.card.id, result.result?.card.id);

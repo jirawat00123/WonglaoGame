@@ -1,7 +1,14 @@
 import type { DrawHistory, WheelRound } from "./wheelEngine";
 
 export type WheelPhase =
-  "idle" | "spinning" | "flashing" | "zoomIn" | "resultZoomed" | "zoomOut" | "resultReady";
+  | "idle"
+  | "spinning"
+  | "flashing"
+  | "zoomIn"
+  | "resultZoomed"
+  | "fadeOut"
+  | "zoomOut"
+  | "resultReady";
 
 export type PreparedSpin = {
   winnerIndex: number;
@@ -36,7 +43,7 @@ export const initialWheelGameState: WheelGameState = {
 /**
  * The center hub is the only game input.
  * A spin from the zoomed result state keeps the wheel enlarged and starts
- * immediately; tapping elsewhere fades the card with the zoom-out, then returns to idle.
+ * immediately. Tapping elsewhere fades the result first, then zooms the wheel out.
  */
 export function wheelGameReducer(state: WheelGameState, action: WheelGameAction): WheelGameState {
   switch (action.type) {
@@ -55,7 +62,7 @@ export function wheelGameReducer(state: WheelGameState, action: WheelGameAction)
       if ((state.phase !== "resultZoomed" && state.phase !== "resultReady") || !state.isZoomed) {
         return state;
       }
-      return { ...state, phase: "zoomOut", isZoomed: false };
+      return { ...state, phase: "fadeOut", isZoomed: true };
     }
     case "ANIMATION_END": {
       if (state.phase !== action.expectedPhase) return state;
@@ -73,6 +80,10 @@ export function wheelGameReducer(state: WheelGameState, action: WheelGameAction)
 
       if (state.phase === "zoomIn") {
         return { ...state, phase: "resultZoomed", isZoomed: true };
+      }
+
+      if (state.phase === "fadeOut") {
+        return { ...state, phase: "zoomOut", isZoomed: false };
       }
 
       if (state.phase === "zoomOut") {

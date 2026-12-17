@@ -138,7 +138,6 @@ function WheelFace({
   winnerIndex,
   isZoomed,
   onSpinTransitionEnd,
-  onStageTransitionEnd,
   onFlashAnimationEnd,
 }: {
   rotation: number;
@@ -146,26 +145,18 @@ function WheelFace({
   winnerIndex: number;
   isZoomed: boolean;
   onSpinTransitionEnd: () => void;
-  onStageTransitionEnd: () => void;
   onFlashAnimationEnd: () => void;
 }) {
-  const isZoomingOut = phase === "zoomOut";
   const showSpotlight = isZoomed && phase !== "spinning" && phase !== "flashing";
   const hidePointer =
     phase === "zoomIn" ||
     phase === "resultZoomed" ||
+    phase === "fadeOut" ||
     phase === "zoomOut" ||
     phase === "resultReady";
 
   return (
-    <div
-      className={`wheel-stage${isZoomed ? " is-zoomed" : ""}${showSpotlight ? " is-spotlight" : ""}${isZoomingOut ? " is-zooming-out" : ""}`}
-      onTransitionEnd={(event) => {
-        if (event.target === event.currentTarget && event.propertyName === "transform") {
-          onStageTransitionEnd();
-        }
-      }}
-    >
+    <div className={`wheel-stage${showSpotlight ? " is-spotlight" : ""}`}>
       <div aria-hidden="true" className={`wheel-pointer${hidePointer ? " is-hidden" : ""}`} />
       <div
         className={`wheel-rotor${phase === "spinning" ? " is-spinning" : ""}`}
@@ -197,7 +188,7 @@ function WheelFace({
             const step = 360 / wheelCategories.length;
             const centerAngle = -90 + index * step;
             const isWinner = winnerIndex === index && phase !== "spinning";
-            const iconPosition = polarPoint(centerAngle, isWinner ? 42 : 108);
+            const iconPosition = polarPoint(centerAngle, 108);
 
             return (
               <g
@@ -242,14 +233,6 @@ function WheelFace({
                 className="wheel-winner-outline"
                 d={wheelSegmentPath(winnerIndex, wheelCategories.length)}
               />
-              {wheelCategories[winnerIndex] && (
-                <g
-                  className="wheel-winner-icon"
-                  transform={`translate(${polarPoint(-90 + winnerIndex * (360 / wheelCategories.length), 42).x - 16} ${polarPoint(-90 + winnerIndex * (360 / wheelCategories.length), 42).y - 16}) rotate(${-90 + winnerIndex * (360 / wheelCategories.length) + 90} 16 16)`}
-                >
-                  <WheelCategoryIcon category={wheelCategories[winnerIndex]} />
-                </g>
-              )}
               <circle className="wheel-rim-arc" cx="180" cy="180" r="173" />
             </>
           )}
@@ -406,6 +389,7 @@ function WheelGameScreen({
     game.phase === "spinning" ||
     game.phase === "flashing" ||
     game.phase === "zoomIn" ||
+    game.phase === "fadeOut" ||
     game.phase === "zoomOut";
   const isImmersive = game.isZoomed || game.phase === "zoomOut" || game.phase === "resultReady";
   const showCenterContent =
@@ -413,6 +397,17 @@ function WheelGameScreen({
     (game.isZoomed || game.phase === "zoomOut" || game.phase === "resultReady");
   const resultPresentation = game.result ? getWheelResultPresentation(game.result.card) : null;
   const resultAction = resultPresentation?.action;
+  const winnerCategory = wheelCategories[game.winnerIndex];
+  const winnerIconOffset = polarPoint(
+    -90 + game.winnerIndex * (360 / wheelCategories.length) + game.rotation,
+    64,
+  );
+  const showWinnerIcon =
+    game.result !== null &&
+    winnerCategory !== undefined &&
+    game.isZoomed &&
+    game.phase !== "spinning" &&
+    game.phase !== "flashing";
 
   useEffect(() => {
     onAnimatingChange(isAnimating);
@@ -526,14 +521,18 @@ function WheelGameScreen({
       spinning: 5_200,
       flashing: 720,
       zoomIn: 520,
+      fadeOut: 240,
       zoomOut: 520,
     };
     const delay = fallbackDelay[game.phase];
     if (delay === undefined) return;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const effectiveDelay =
+      reducedMotion && (game.phase === "fadeOut" || game.phase === "zoomOut") ? 0 : delay;
 
     const timer = window.setTimeout(
       () => dispatch({ type: "ANIMATION_END", expectedPhase: game.phase }),
-      delay,
+      effectiveDelay,
     );
     return () => window.clearTimeout(timer);
   }, [game.phase]);
@@ -652,7 +651,7 @@ function WheelGameScreen({
     game.result !== null &&
     (game.phase === "zoomIn" ||
       game.phase === "resultZoomed" ||
-      game.phase === "zoomOut" ||
+      game.phase === "fadeOut" ||
       game.phase === "resultReady");
   const showResult =
     game.result !== null && (game.phase === "resultZoomed" || game.phase === "resultReady");
@@ -673,42 +672,58 @@ function WheelGameScreen({
       </header>
 
       <div
-        className={`wheel-game-layout${isImmersive ? " is-immersive" : ""}${game.isZoomed ? " is-zoomed" : ""}${game.phase === "zoomOut" ? " is-zooming-out" : ""}`}
+        className={`wheel-game-layout${isImmersive ? " is-immersive" : ""}${game.isZoomed ? " is-zoomed" : ""}${game.phase === "zoomOut" ? " is-zooming-out" : ""}${isAnimating ? " is-input-locked" : ""}`}
       >
-        <WheelFace
-          isZoomed={game.isZoomed || game.phase === "zoomOut"}
-          onFlashAnimationEnd={() => dispatch({ type: "ANIMATION_END", expectedPhase: "flashing" })}
-          onSpinTransitionEnd={() => dispatch({ type: "ANIMATION_END", expectedPhase: "spinning" })}
-          onStageTransitionEnd={() => {
+        <div
+          className={`wheel-transform-group${game.isZoomed ? " is-zoomed" : ""}${game.phase === "zoomOut" ? " is-zooming-out" : ""}`}
+          onTransitionEnd={(event) => {
+            if (event.target !== event.currentTarget || event.propertyName !== "transform") return;
             if (game.phase === "zoomIn" || game.phase === "zoomOut") {
               dispatch({ type: "ANIMATION_END", expectedPhase: game.phase });
             }
           }}
-          phase={game.phase}
-          rotation={game.rotation}
-          winnerIndex={game.winnerIndex}
-        />
-
-        <div
-          className={`wheel-center-anchor${game.isZoomed ? " is-zoomed" : ""}${game.phase === "zoomOut" ? " is-zooming-out" : ""}${showCenterContent ? " has-result" : ""}`}
         >
-          <button
-            aria-label={centerLabel}
-            className="wheel-center-control"
-            disabled={!canSpin}
-            onClick={(event) => {
-              event.stopPropagation();
-              handleSpin();
-            }}
-            type="button"
-          >
-            {showCenterContent && (
-              <span aria-hidden="true" className="wheel-center-content">
-                <BrandMark />
-                <span>หมุนอีกครั้ง</span>
-              </span>
-            )}
-          </button>
+          <WheelFace
+            isZoomed={game.isZoomed || game.phase === "zoomOut"}
+            onFlashAnimationEnd={() => dispatch({ type: "ANIMATION_END", expectedPhase: "flashing" })}
+            onSpinTransitionEnd={() => dispatch({ type: "ANIMATION_END", expectedPhase: "spinning" })}
+            phase={game.phase}
+            rotation={game.rotation}
+            winnerIndex={game.winnerIndex}
+          />
+
+          {showWinnerIcon && winnerCategory && (
+            <div
+              aria-hidden="true"
+              className={`wheel-winner-icon-layer${game.phase === "fadeOut" ? " is-fading" : ""}`}
+              style={{
+                left: `${50 + ((winnerIconOffset.x - 180) / 360) * 100}%`,
+                top: `${50 + ((winnerIconOffset.y - 180) / 360) * 100}%`,
+              }}
+            >
+              <WheelCategoryIcon category={winnerCategory} />
+            </div>
+          )}
+
+          <div className={`wheel-center-anchor${showCenterContent ? " has-result" : ""}`}>
+            <button
+              aria-label={centerLabel}
+              className="wheel-center-control"
+              disabled={!canSpin}
+              onClick={(event) => {
+                event.stopPropagation();
+                handleSpin();
+              }}
+              type="button"
+            >
+              {showCenterContent && (
+                <span aria-hidden="true" className="wheel-center-content">
+                  <BrandMark />
+                  <span>หมุนอีกครั้ง</span>
+                </span>
+              )}
+            </button>
+          </div>
         </div>
 
         {!game.isZoomed && game.phase !== "zoomOut" && (
@@ -720,7 +735,16 @@ function WheelGameScreen({
         {renderResult && game.result && resultPresentation && (
           <div
             aria-live="polite"
-            className={`wheel-result-group${showResult ? " is-visible" : " is-hidden"}${game.phase === "zoomOut" ? " is-closing" : ""}`}
+            className={`wheel-result-group${showResult ? " is-visible" : game.phase === "fadeOut" ? " is-fading" : " is-hidden"}`}
+            onTransitionEnd={(event) => {
+              if (
+                event.target === event.currentTarget &&
+                event.propertyName === "opacity" &&
+                game.phase === "fadeOut"
+              ) {
+                dispatch({ type: "ANIMATION_END", expectedPhase: "fadeOut" });
+              }
+            }}
             ref={resultCardRef}
           >
             <section aria-label="การ์ดผลลัพธ์" className="wheel-result-card">
@@ -747,11 +771,9 @@ function WheelGameScreen({
                   </p>
                 </div>
               </div>
+              <p className="result-hint">แตะที่ว่างเพื่อกลับ</p>
             </section>
           </div>
-        )}
-        {renderResult && game.result && (
-          <p className={`result-hint${showResult ? " is-visible" : ""}`}>แตะที่ว่างเพื่อกลับ</p>
         )}
       </div>
     </section>

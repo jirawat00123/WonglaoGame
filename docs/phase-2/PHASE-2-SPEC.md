@@ -575,3 +575,55 @@ This revision supersedes conflicting winner/result presentation details in Secti
 - [ ] Thai **ๆ** remains attached to its preceding word on all wrapped result text; numeric hyphen groups remain together.
 - [ ] The original 72 prompts, category order, random selection, draw history, and single-center-control reroll behavior remain unchanged.
 - [ ] Owner UAT is performed on iPhone 17 Pro Max (390px screenshot width) and Desktop. CI success alone is not visual acceptance.
+
+---
+
+## 19. Owner-confirmed grouped zoom, 53% / 78% scale, and sequential return — 2026-12-17
+
+This revision supersedes conflicting zoom scale, center-control grouping, winner-icon placement, result-frame/hint, and zoom-out timing details in Sections 16–18. It keeps the 50% viewport center, persistent Wonglao header, 72 original prompts, category order, draw history, random selection, and the single center-control interaction unchanged.
+
+### 19.1 One shared transform group
+
+- Use exactly one transform group for the wheel, pointer, center button, and separate winner-icon overlay. The group remains centered at 50vw / 50dvh.
+- The persistent header and result frame remain outside the transform group and must never scale, blur, shift, or rotate with the wheel.
+- Use one shared normal scale of **53%** before a spin and after zoom-out, and **78%** while revealing/displaying the winner. Both normal states use the same scale token.
+- Size the stable virtual wheel canvas so the normal 53% scale keeps the complete wheel usable on the 390px mobile viewport. Only the transform group moves/scales.
+- The center button finishes at approximately **96px** in the result state. Counter-scale the button and its mark/label so the displayed button remains 96px and the logo / **หมุนอีกครั้ง** text remain sharp.
+
+### 19.2 Winner icon overlay and stable wheel icon coordinates
+
+- Keep every original category icon at the same equal-radius position, centered in its own wheel segment. Do not move the selected in-wheel icon toward the hub or mutate its normal coordinate.
+- During winner reveal, display a second copy of the selected icon as a temporary overlay in the exposed winning wedge between the result frame and the center button.
+- The temporary copy follows the wheel's final rotation and the shared transform group. It is removed after zoom-out; it must not alter the original wheel icon.
+- After zoom-out, the selected icon in the wheel must be centered in its segment exactly like the other five icons. Compare the idle wheel before the spin with the wheel after zoom-out.
+
+### 19.3 One readable result frame
+
+- Use one bordered result frame containing, in this order: category/title → condition (only when a genuinely distinct condition exists) → complete action → **แตะที่ว่างเพื่อกลับ**.
+- Keep the hint as a small final line in normal document flow inside the same frame. Do not absolutely position it or let it overlap the action.
+- Use a dark frame background at approximately **88% opacity** (approved range 85–90%) so text remains readable while a little of the winner light is visible behind it.
+- Keep the exposed winner wedge between the lower frame edge and center button bright, sharply outlined, and clear.
+
+### 19.4 Strictly sequential zoom-out and touch lock
+
+- On a background tap, first fade the complete result content and in-frame hint to zero opacity while the wheel remains at 78%.
+- Only after that fade completes may the transform group move/shrink from **78% to 53%**. The result fade and wheel scale transitions must never overlap.
+- Lock all game-surface input during both the fade and zoom-out phases. Ignore repeated taps and do not start another spin until the normal state has returned.
+- Restore the normal in-wheel winner icon, pointer, and idle instruction only after the 53% transform has completed and the game returns to idle.
+- Reduced-motion mode must still complete both state transitions without leaving the game locked.
+
+### 19.5 Acceptance checklist
+
+- [ ] Before spin and after zoom-out, the transform group uses the same 53% scale.
+- [ ] Winner reveal/result uses 78%; the header and result frame remain outside the transform group.
+- [ ] Wheel, pointer, center button, and temporary winner icon share one centered transform group.
+- [ ] Center button displays at approximately 96px, with a sharp Wonglao mark and reroll label.
+- [ ] Temporary winner icon appears in the exposed wedge between frame and hub.
+- [ ] The six original wheel icons remain at equal-radius centered positions; compare before-spin and after-zoom-out screenshots.
+- [ ] Category/title, optional condition, action, and return hint are all inside one frame in the required order.
+- [ ] Frame opacity is 85–90%; exposed winner light remains clear below it.
+- [ ] Result text and hint fully fade before the wheel begins shrinking from 78% to 53%.
+- [ ] Taps are ignored throughout fade and zoom-out; reroll returns only when the normal state is restored.
+- [ ] Pointer, original winner icon, and idle instruction are restored after the zoom-out transition completes.
+- [ ] Existing 72 cards, prompts, category order, randomization, draw history, and one-button reroll behavior are unchanged.
+- [ ] Unit tests, Biome, and TypeScript/Vite build pass. Owner visual UAT remains required on iPhone 390px and Desktop.

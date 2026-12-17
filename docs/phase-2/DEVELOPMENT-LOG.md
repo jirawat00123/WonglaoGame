@@ -714,3 +714,34 @@ The owner also explicitly rejected the w-01 condition/action split because “�
 - main remains 155cd6313af7ca4bb49f735c960a00c694ecbbca.
 - No Pull Request was opened and no merge was performed.
 - Owner UAT on iPhone 17 Pro Max and Desktop remains outstanding.
+
+---
+
+### Owner-confirmed grouped zoom and sequential result return — 2026-12-17
+
+**Owner-approved decisions**
+
+1. Use the same 53% scale before spin and after zoom-out; use 78% for winner reveal/result.
+2. Put the wheel, pointer, center control, and separate winner-icon overlay in one transform group. Keep the persistent header and result frame outside it.
+3. Keep the selected category's normal wheel icon at the same equal-radius coordinate as every other icon. Render a second, temporary winner icon in the exposed wedge between the frame and center button.
+4. Put category/title, an optional genuinely distinct condition, full action, and the return hint in one frame. The hint is a small final line in normal flow.
+5. Use a dark frame at about 88% opacity (approved range 85–90%) and preserve a bright, clear winner wedge outside the frame.
+6. Fade the complete result and hint first while the group remains at 78%. Only after the fade, animate the shared group back to 53%. Lock game input through both phases.
+
+**Implementation on feature/phase-2-sequential-zoom-scale-53-78**
+
+- Created the feature branch from feature/phase-2-winner-spotlight-uat-fix at 414d6ac53c9163b4963cced1f5ac0f3134beeebd. The source branch descends directly from feature/phase-2-centered-wheel-uat-fix and includes its later 13 commits.
+- Added one shared wheel transform group containing the wheel, pointer, center button, and temporary winner icon overlay. The shared normal scale token is 0.53; the result scale is 0.78. The group remains anchored at 50vw / 50dvh.
+- Kept the center button at 62px in the normal wheel and 96px in the result. Its dimensions, brand mark, and reroll label are counter-scaled so their displayed size does not inherit the group enlargement.
+- Restored all six normal wheel icons to their original equal-radius 108-unit positions. Removed the old in-SVG winner-icon relocation and added a temporary separate overlay positioned from the selected segment's final rotation.
+- Moved **แตะที่ว่างเพื่อกลับ** into the bordered result frame after the action. The frame background is 88% opaque.
+- Added a reducer fadeOut phase. The frame and overlay fade while the transform stays at 78%; only after fadeOut ends does zoomOut begin and scale the group to 53%. The shared layout ignores input during both phases.
+- Added reducer regressions for the two-step exit, preserving winner index/rotation/draw history, and rejecting repeated input during fade and zoom-out.
+- Preserved all 72 prompts, the source card content, category order, random selection, draw history, and the one-center-control reroll behavior.
+
+**Verification and remaining UAT**
+
+- Updated PHASE-2-SPEC.md with the owner-confirmed Section 19 acceptance requirements.
+- Code and documentation have been prepared for commit; CI verification is pending.
+- The screenshot comparison of the normal wheel before spin versus after zoom-out, plus iPhone 390px and Desktop visual UAT, must still be performed by the owner. No visual pass is claimed.
+- main remains at 155cd6313af7ca4bb49f735c960a00c694ecbbca. No PR or merge is created by this change.
