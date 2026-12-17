@@ -208,3 +208,24 @@ test("prompt wrapping leaves ordinary hyphens and non-numeric text unchanged", (
 
   assert.deepEqual(parts, [{ key: "text-0", text: prompt, keepTogether: false }]);
 });
+
+test("the six Group categories retain all 72 cards and identify each longest prompt", () => {
+  assert.equal(wheelCategories.length, 6);
+  assert.equal(wheelCategories.reduce((sum, category) => sum + category.cards.length, 0), 72);
+
+  const longestByCategory = wheelCategories.map((category) => {
+    const longest = category.cards.reduce((current, candidate) =>
+      candidate.prompt.length > current.prompt.length ? candidate : current,
+    );
+    return { category: category.id, id: longest.id, length: [...longest.prompt].length };
+  });
+
+  assert.deepEqual(longestByCategory, [
+    { category: "questions", id: "q-12", length: 65 },
+    { category: "dare", id: "d-01", length: 58 },
+    { category: "guess", id: "g-07", length: 77 },
+    { category: "vote", id: "v-01", length: 69 },
+    { category: "challenge", id: "c-03", length: 73 },
+    { category: "wildcard", id: "w-01", length: 95 },
+  ]);
+});

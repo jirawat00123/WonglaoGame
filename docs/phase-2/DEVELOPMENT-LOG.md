@@ -350,3 +350,73 @@ A new complete CI run is required on the resulting branch HEAD.
 **CI Run 49764744874:** Unit Tests 10/10 passed. Biome confirmed imports, deterministic prompt segment keys, and CSS property validity were corrected. The only remaining failures were its preferred single-line formatting for the SVG rim path and the chained drop-shadow declaration.
 
 **Correction:** Applied those exact formatter layouts. No functional behavior or card content changed. The next workflow run is the required final automated gate.
+
+
+---
+
+### Owner UAT report and corrective implementation — 2026-12-17
+
+**Owner-approved decisions**
+
+1. Keep the wheel geometric center at the exact same screen coordinate in full-wheel, spin/flash, zoom-in/result, and zoom-out states. Zoom only by scaling around the same center; zoom-out must return to the exact original coordinate.
+2. Use layout choice C: the center hub is the only game control, remains clearly visible/tappable during result display, and is layered above the result frame. The result frame occupies only the area above the hub; the instruction sits outside the frame below the hub.
+3. Lock the game route to the available 100dvh content area on mobile and Desktop. Keep the header/logo visible. Prevent page scroll and scroll chaining on the game route only. Hide visible scrollbars on every page while preserving Home scrolling.
+4. Main prompt uses adaptive sizing from 80px down to 32px. Start near 80px for short text and reduce with length/available space.
+5. Do not add inner scrolling, pagination, ellipses, clipping, or truncation. If the longest card still cannot fit at 32px on a 390px viewport, stop and ask the owner before changing the minimum or layout.
+6. Frame must stay within the viewport area above the hub and leave the under-hub instruction and safe-area inset available. No additional controls are allowed.
+7. The helper/return message stays outside the frame and below the hub; it is not placed over the prompt.
+8. Use both a visible winner wedge and a thin, restrained amber glow around the full 360-degree rim. Readability takes priority over the effect.
+
+**Defects consolidated from the owner report**
+
+- The wheel shifted between zoom and zoom-out, then appeared to slide back to center.
+- The result frame covered the center hub and prevented immediate reroll.
+- The game screen scrolled, its scrollbar appeared, and the app header/logo moved out of view.
+- Main prompt text exceeded its 64–80px guideline and did not scale down consistently with content length.
+- Long prompts overflowed the frame and bottom of the viewport.
+- The result frame height pushed the hub and bottom area out of view.
+- The condition/helper lines were not visible.
+- The winner wedge was obscured/faint, and the rim arc showed only small side segments.
+
+**Root causes identified**
+
+1. The old immersive transform changed both translation and scale; zoomed and zoom-out states used different vertical offsets.
+2. The center button was nested inside a transformed wheel stacking context, while the result frame had a higher stacking level.
+3. The game used document-flow min-heights and vertical pan behavior; only the zoomed state was fixed, so header and body could still scroll.
+4. The prompt fitter compared against a fixed 34vh value rather than the actual result-frame and prompt dimensions.
+5. The frame was positioned independently of the hub, had no reserved bottom boundary, and contained the return hint.
+6. The spotlight and rim were drawn as a partial upper arc; there was no complete 360-degree rim circle.
+
+**Corrections implemented on the dedicated feature branch**
+
+- Anchored both the SVG wheel and a separate center-control layer to the same wheel-center position and diameter values. Zoom changes scale only; translation remains the same center alignment.
+- Rendered the center button outside the wheel transform/stacking context and above the result frame.
+- Changed the site shell to a 100dvh flex viewport for the game route, with a fixed header region and non-scrolling main region. Added a route-scoped document/body scroll lock and overscroll-behavior: none.
+- Hid scrollbars globally using scrollbar styling only; no global overflow lock was applied to Home.
+- Bounded the result frame between the top of the game area and a clearance above the scaled hub. Moved the return hint outside the frame and below the center hub; the zoomed-out helper remains below the full wheel.
+- Replaced the viewport-height-only fitter with a ResizeObserver/useLayoutEffect measurement against the actual result frame and prompt. It searches from 80px to 32px and emits a development-console report for card w-01; if 32px still overflows, it warns without clipping the text.
+- Changed the rim highlight to a thin, muted amber circle around all 360 degrees. Kept the wedge and opaque high-contrast result surface.
+
+**Protected scope**
+
+- src/data/wheelContent.ts unchanged (72 cards, 6 Group categories; SHA f378d3ffe630cc2753dbee46e95842a4f99f04a2).
+- wheelEngine.ts and wheelInteraction.ts unchanged.
+- No Duo content, new controls, category changes, icon changes, or randomization changes.
+- main remains untouched; no PR or merge is created.
+
+**Longest current prompts (character counts)**
+
+- Questions: q-12 — 65 characters.
+- Dare: d-01 — 58 characters.
+- Guess: g-07 — 77 characters.
+- Vote: v-01 — 69 characters.
+- Challenge: c-03 — 73 characters.
+- Wildcard: w-01 — 95 characters (longest overall).
+
+The actual rendered font size for w-01 depends on the browser Thai font metrics and physical viewport height. The runtime logs its exact measured px size and fit status at 390px. If the diagnostic says NEEDS OWNER REVIEW at 32px, do not alter the floor or introduce scrolling; return to the owner for a design decision.
+
+**Verification status**
+
+- Regression coverage is added for exactly six categories, 72 cards, and the longest prompt IDs/character counts.
+- Unit tests, Biome, TypeScript/Vite build, and GitHub Actions must pass on this branch before device UAT.
+- Physical iPhone Safari and Desktop viewport UAT remain owner-device checks. A successful CI run is not evidence of physical-device visual acceptance.

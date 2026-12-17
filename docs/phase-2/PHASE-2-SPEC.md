@@ -341,3 +341,62 @@ This revision addresses the owner's eight reported display defects without chang
 - [ ] Under-wheel instruction is clearly readable in the idle and zoomed-out wheel views.
 - [ ] The original 72 prompts, card selection, and full-wheel/idle view are unchanged.
 - [ ] Reduced Motion, reroll, and zoom-out interaction tests pass.
+
+
+---
+
+## 15. Owner-approved UAT corrective revision — fixed game viewport and anchored result composition — 2026-12-17
+
+This revision supersedes earlier wheel-screen placement, result-frame, and scroll guidance wherever it conflicts with the explicit owner decisions below. Group-only scope, the six existing categories, 72 card prompts, randomization, wheel icons, and the one-center-control interaction remain protected.
+
+### 15.1 Stable wheel center through every state
+
+- The wheel geometric center must occupy exactly the same screen coordinate in the full-wheel, spin/flash, zoomed-result, and zoom-out states.
+- Zoom is a scale-only change around that fixed center. It must not translate the wheel horizontally or vertically.
+- The zoom-out end state must return to the exact original full-wheel center coordinate.
+- The center-hub control must share the same anchor coordinate and scale as the visible SVG hub; it is rendered in a separate higher stacking layer so the result frame cannot cover it.
+
+### 15.2 Result frame, hub, and instruction hierarchy
+
+- The existing center hub remains the only game control.
+- The hub must stay clearly visible and tappable throughout result display. Its stacking layer is above the result frame.
+- Position the result frame only in the available area above the center hub; its bottom edge must leave clearance for the largest zoomed hub.
+- Put the instruction outside the result frame and below the center hub. In the zoomed result state it reads **แตะที่ว่างเพื่อกลับ** and remains visible; after zoom-out the normal helper appears below the full wheel.
+- Keep the full result text readable. The frame must adapt to available height and must not cover the hub or the under-hub instruction.
+
+### 15.3 Viewport and scrolling
+
+- On the game screen, both mobile and Desktop use the available 100dvh content area below the persistent site header. The game itself must not scroll.
+- Lock document/body scrolling only while the game route is active; release that lock on Home.
+- Use hidden overflow and overscroll-behavior: none on the game viewport to prevent scroll chaining.
+- Keep the header and Home logo visible and tappable throughout game states.
+- Hide visible scrollbars site-wide without disabling Home page scrolling. The Home page remains normally scrollable.
+
+### 15.4 Adaptive prompt text and overflow policy
+
+- Main prompt starts at 80px and automatically reduces as needed, in 2px steps, down to 32px.
+- Fit calculation must use the actual result-frame and prompt dimensions after layout, not a fixed viewport-height estimate.
+- Do not scroll inside the frame, split the result into pages, use ellipses, clip, or truncate any text.
+- If a card still cannot fit at 32px on a 390px-wide viewport, do not invent another layout or lower the minimum. Report the card ID and ask the owner before changing the design.
+- Keep the original prompt exactly as stored. Digit groups joined by hyphens remain unbroken.
+- Keep a development diagnostic for the longest prompt so its actual font size and fit status can be read at the target viewport.
+
+### 15.5 Winner light
+
+- Retain the broad, visible amber/cream light wedge over the winning segment.
+- Add a thin, restrained amber glow around the complete 360-degree wheel rim during winner reveal.
+- Avoid neon, violet, or blue. Keep the dark opaque result surface and cream text as the strongest visual priority.
+
+### 15.6 Acceptance checklist
+
+- [ ] Wheel center coordinate stays fixed through full wheel, spin/flash, zoom-in/result, and zoom-out; zoom-out returns exactly to the original coordinate.
+- [ ] Center hub remains above the frame and can start the next spin immediately.
+- [ ] Result frame stays above the hub and leaves it fully visible.
+- [ ] Under-hub instruction is outside the frame and stays visible.
+- [ ] Game screen fits the viewport on mobile and Desktop with no scrolling or visible scrollbar.
+- [ ] Home retains normal scrolling, with scrollbars hidden visually.
+- [ ] Header/logo remains visible throughout the game.
+- [ ] Main prompt fits from 80px down to 32px using the actual frame dimensions.
+- [ ] No prompt is clipped, truncated, ellipsized, or placed in an inner scroll area.
+- [ ] At 390px, verify the longest prompt in each of the six categories; ask the owner before any change if 32px still cannot fit.
+- [ ] Winner wedge remains readable and a subtle 360-degree amber rim glow is visible.

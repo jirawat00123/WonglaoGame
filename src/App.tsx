@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 import { upcomingGames } from "./data/gameCatalog";
 import { type WheelCategory, wheelCategories } from "./data/wheelContent";
 import { splitPromptTextForWrapping } from "./game/resultText";
@@ -137,9 +137,6 @@ function WheelFace({
   phase,
   winnerIndex,
   isZoomed,
-  canSpin,
-  centerLabel,
-  onSpin,
   onSpinTransitionEnd,
   onStageTransitionEnd,
   onFlashAnimationEnd,
@@ -148,9 +145,6 @@ function WheelFace({
   phase: WheelPhase;
   winnerIndex: number;
   isZoomed: boolean;
-  canSpin: boolean;
-  centerLabel: string;
-  onSpin: () => void;
   onSpinTransitionEnd: () => void;
   onStageTransitionEnd: () => void;
   onFlashAnimationEnd: () => void;
@@ -236,7 +230,7 @@ function WheelFace({
                 d={wheelSegmentPath(winnerIndex, wheelCategories.length)}
                 fill="url(#wheel-winning-light)"
               />
-              <path className="wheel-rim-arc" d="M 7 180 A 173 173 0 0 1 353 180" />
+              <circle className="wheel-rim-arc" cx="180" cy="180" r="173" />
             </>
           )}
           <circle cx="180" cy="180" r="31" fill="#2b2119" stroke="#e6bd80" strokeWidth="3" />
@@ -244,23 +238,6 @@ function WheelFace({
           <circle cx="180" cy="180" r="22" fill="none" stroke="#e6bd80" strokeOpacity=".45" />
         </svg>
       </div>
-      <button
-        aria-label={centerLabel}
-        className="wheel-center-control"
-        disabled={!canSpin}
-        onClick={(event) => {
-          event.stopPropagation();
-          onSpin();
-        }}
-        type="button"
-      >
-        {isZoomed && (
-          <span aria-hidden="true" className="wheel-center-content">
-            <BrandMark />
-            <span>หมุนอีกครั้ง</span>
-          </span>
-        )}
-      </button>
     </div>
   );
 }
@@ -400,6 +377,7 @@ function WheelGameScreen({
   onAnimatingChange: (isAnimating: boolean) => void;
 }) {
   const [game, dispatch] = useReducer(wheelGameReducer, initialWheelGameState);
+  const resultCardRef = useRef<HTMLElement>(null);
   const resultPromptRef = useRef<HTMLParagraphElement>(null);
   const [resultFontSize, setResultFontSize] = useState(80);
 
@@ -408,7 +386,11 @@ function WheelGameScreen({
     game.phase === "flashing" ||
     game.phase === "zoomIn" ||
     game.phase === "zoomOut";
-  const isImmersive = game.isZoomed || game.phase === "zoomOut";
+  const isImmersive =
+    game.isZoomed || game.phase === "zoomOut" || game.phase === "resultReady";
+  const showCenterContent =
+    game.result !== null &&
+    (game.isZoomed || game.phase === "zoomOut" || game.phase === "resultReady");
   const resultPresentation = game.result ? getWheelResultPresentation(game.result.card) : null;
   const resultAction = resultPresentation?.action;
 
@@ -423,27 +405,61 @@ function WheelGameScreen({
     [onAnimatingChange],
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    const card = resultCardRef.current;
     const prompt = resultPromptRef.current;
-    if (!prompt || !resultAction) return;
+    if (!card || !prompt || !resultAction || !game.result) return;
 
+    let lastReport = "";
     const fitPrompt = () => {
-      const maxPromptHeight = Math.max(144, window.innerHeight * 0.34);
       let nextFontSize = 80;
-      prompt.style.fontSize = `${nextFontSize}px`;
+      const overflowsAvailableFrame = () =>
+        card.scrollHeight > card.clientHeight + 1 ||
+        prompt.scrollHeight > prompt.clientHeight + 1;
 
-      while (nextFontSize > 32 && prompt.scrollHeight > maxPromptHeight) {
+      prompt.style.fontSize = `${nextFontSize}px`;
+      while (nextFontSize > 32 && overflowsAvailableFrame()) {
         nextFontSize = Math.max(32, nextFontSize - 2);
         prompt.style.fontSize = `${nextFontSize}px`;
       }
 
+      const fits = !overflowsAvailableFrame();
+      prompt.dataset.fitFontSize = String(nextFontSize);
       setResultFontSize((previous) => (previous === nextFontSize ? previous : nextFontSize));
+
+      const report =
+        game.result.card.id + "|" + window.innerWidth + "x" + window.innerHeight + "|" +
+        nextFontSize + "|" + fits;
+      if (game.result.card.id === "w-01" && report !== lastReport) {
+        console.info(
+          "[WonglaoGame result-fit] w-01: " + nextFontSize + "px at " +
+          window.innerWidth + "x" + window.innerHeight + "; " +
+          (fits ? "fits" : "NEEDS OWNER REVIEW"),
+        );
+        lastReport = report;
+      }
+      if (!fits && nextFontSize === 32) {
+        console.warn(
+          "[WonglaoGame result-fit] " + game.result.card.id +
+          " still exceeds the result frame at 32px on " +
+          window.innerWidth + "x" + window.innerHeight +
+          ". Text remains visible; layout needs owner review.",
+        );
+      }
     };
 
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fitPrompt);
+    observer?.observe(card);
+    observer?.observe(prompt);
     fitPrompt();
     window.addEventListener("resize", fitPrompt);
-    return () => window.removeEventListener("resize", fitPrompt);
-  }, [resultAction]);
+    void document.fonts.ready.then(fitPrompt);
+
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", fitPrompt);
+    };
+  }, [game.result, resultAction]);
 
   useEffect(() => {
     const fallbackDelay: Partial<Record<WheelPhase, number>> = {
@@ -597,14 +613,11 @@ function WheelGameScreen({
       </header>
 
       <div
-        className={`wheel-game-layout${isImmersive ? " is-immersive" : ""}${game.phase === "zoomOut" ? " is-zooming-out" : ""}`}
+        className={`wheel-game-layout${isImmersive ? " is-immersive" : ""}${game.isZoomed ? " is-zoomed" : ""}${game.phase === "zoomOut" ? " is-zooming-out" : ""}`}
       >
         <WheelFace
-          canSpin={canSpin}
-          centerLabel={centerLabel}
           isZoomed={game.isZoomed}
           onFlashAnimationEnd={() => dispatch({ type: "ANIMATION_END", expectedPhase: "flashing" })}
-          onSpin={handleSpin}
           onSpinTransitionEnd={() => dispatch({ type: "ANIMATION_END", expectedPhase: "spinning" })}
           onStageTransitionEnd={() => {
             if (game.phase === "zoomIn" || game.phase === "zoomOut") {
@@ -616,14 +629,37 @@ function WheelGameScreen({
           winnerIndex={game.winnerIndex}
         />
 
-        <p aria-live="polite" className={`wheel-instruction${isAnimating ? " is-status" : ""}`}>
-          {instructionText}
-        </p>
+        <div className={`wheel-center-anchor${game.isZoomed ? " is-zoomed" : ""}${game.phase === "zoomOut" ? " is-zooming-out" : ""}`}>
+          <button
+            aria-label={centerLabel}
+            className="wheel-center-control"
+            disabled={!canSpin}
+            onClick={(event) => {
+              event.stopPropagation();
+              handleSpin();
+            }}
+            type="button"
+          >
+            {showCenterContent && (
+              <span aria-hidden="true" className="wheel-center-content">
+                <BrandMark />
+                <span>หมุนอีกครั้ง</span>
+              </span>
+            )}
+          </button>
+        </div>
+
+        {!game.isZoomed && game.phase !== "zoomOut" && (
+          <p aria-live="polite" className={`wheel-instruction${isAnimating ? " is-status" : ""}`}>
+            {instructionText}
+          </p>
+        )}
 
         {renderResult && game.result && resultPresentation && (
           <section
             aria-live="polite"
-            className={`wheel-result-card${isImmersive ? " is-immersive" : ""}${showResult ? " is-visible" : " is-hidden"}`}
+            className={`wheel-result-card is-positioned${showResult ? " is-visible" : " is-hidden"}`}
+            ref={resultCardRef}
           >
             <p className="result-category">{game.result.category.label}</p>
             {resultPresentation.condition && (
@@ -631,8 +667,9 @@ function WheelGameScreen({
             )}
             <p
               className="result-prompt"
+              data-card-id={game.result.card.id}
               ref={resultPromptRef}
-              style={isImmersive ? { fontSize: `${resultFontSize}px` } : undefined}
+              style={{ fontSize: `${resultFontSize}px` }}
             >
               {splitPromptTextForWrapping(resultPresentation.action).map((part) => (
                 <span
@@ -643,8 +680,11 @@ function WheelGameScreen({
                 </span>
               ))}
             </p>
-            {isImmersive && <p className="result-hint">แตะที่ว่างเพื่อกลับ</p>}
           </section>
+        )}
+
+        {showResult && game.isZoomed && (
+          <p className="result-hint">แตะที่ว่างเพื่อกลับ</p>
         )}
       </div>
     </section>
@@ -661,6 +701,18 @@ export default function App() {
 
     return () => window.removeEventListener("hashchange", syncScreen);
   }, []);
+
+  useEffect(() => {
+    if (screen !== "wheel-game") return;
+
+    document.documentElement.classList.add("wheel-screen-active");
+    document.body.classList.add("wheel-screen-active");
+
+    return () => {
+      document.documentElement.classList.remove("wheel-screen-active");
+      document.body.classList.remove("wheel-screen-active");
+    };
+  }, [screen]);
 
   return (
     <div className="app-frame">
