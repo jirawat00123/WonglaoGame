@@ -63,7 +63,7 @@ async function readWheelMetrics(page: Page) {
   });
 }
 
-async function readWinnerClearances(page: Parameters<typeof test>[0] extends never ? never : import("@playwright/test").Page) {
+async function readWinnerClearances(page: Page) {
   return page.evaluate(() => {
     const overlay = document.querySelector<HTMLElement>('[data-testid="wheel-winner-icon-overlay"]');
     const button = document.querySelector<HTMLButtonElement>('[data-testid="wheel-center-control"]');
