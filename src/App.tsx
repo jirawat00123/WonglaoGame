@@ -439,7 +439,8 @@ function WheelGameScreen({
         );
       });
 
-      const positionSettled = Number.isFinite(expectedTop) && Math.abs(actualTop - expectedTop) <= 0.5;
+      const positionSettled =
+        Number.isFinite(expectedTop) && Math.abs(actualTop - expectedTop) <= 0.5;
       const scaleSettled = Math.abs(actualScale - expectedScale) <= 0.001;
 
       if (activeTransitions.length === 0 && positionSettled && scaleSettled) {
@@ -662,7 +663,7 @@ function WheelGameScreen({
       dispatch({ type: "ANIMATION_END", expectedPhase: phase });
     }, effectiveDelay);
     return () => window.clearTimeout(timer);
-  }, [game.phase]);
+  }, [game.phase, settleWheelTransformAfterPaint]);
 
   useEffect(() => {
     const isStandaloneApp =
