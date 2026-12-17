@@ -20,6 +20,7 @@ export default defineConfig({
       use: {
         ...devices["iPhone 15 Pro"],
         browserName: "webkit",
+        reducedMotion: "no-preference",
       },
     },
     {
@@ -27,6 +28,7 @@ export default defineConfig({
       use: {
         ...devices["iPhone 16 Pro"],
         browserName: "webkit",
+        reducedMotion: "no-preference",
       },
     },
     {
@@ -34,6 +36,7 @@ export default defineConfig({
       use: {
         ...devices["iPhone 17 Pro Max"],
         browserName: "webkit",
+        reducedMotion: "no-preference",
         screen: {
           width: 440,
           height: 956,
