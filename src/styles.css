@@ -1430,19 +1430,13 @@ body.wheel-screen-active {
   will-change: transform;
 }
 
-.page-shell.page-shell-wheel
-  .wheel-game
-  .wheel-game-layout
-  .wheel-stage.is-zoomed {
+.page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-stage.is-zoomed {
   z-index: 10;
   margin: 0;
   transform: translate(-50%, -50%) scale(2.35);
 }
 
-.page-shell.page-shell-wheel
-  .wheel-game
-  .wheel-game-layout
-  .wheel-stage.is-zooming-out {
+.page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-stage.is-zooming-out {
   z-index: 10;
   margin: 0;
   transform: translate(-50%, -50%) scale(1);
@@ -1566,10 +1560,7 @@ body.wheel-screen-active {
     box-shadow 180ms ease;
 }
 
-.page-shell.page-shell-wheel
-  .wheel-game
-  .wheel-game-layout
-  .wheel-center-control:active {
+.page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-center-control:active {
   transform: translate(-50%, -50%) scale(0.97);
 }
 
@@ -1687,31 +1678,19 @@ body.wheel-screen-active {
   pointer-events: none;
 }
 
-.page-shell.page-shell-wheel
-  .wheel-game
-  .wheel-game-layout
-  .wheel-result-group.is-hidden {
+.page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-result-group.is-hidden {
   opacity: 0;
   transform: translateX(-50%) translateY(8px);
 }
 
-.page-shell.page-shell-wheel
-  .wheel-game
-  .wheel-game-layout
-  .wheel-result-group.is-visible {
+.page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-result-group.is-visible {
   opacity: 1;
   transform: translateX(-50%);
   pointer-events: auto;
 }
 
-.page-shell.page-shell-wheel
-  .wheel-game
-  .wheel-game-layout.is-zooming-out
-  .wheel-result-group,
-.page-shell.page-shell-wheel
-  .wheel-game
-  .wheel-game-layout
-  .wheel-result-group.is-closing {
+.page-shell.page-shell-wheel .wheel-game .wheel-game-layout.is-zooming-out .wheel-result-group,
+.page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-result-group.is-closing {
   opacity: 0;
   transform: translateX(-50%) translateY(10px);
   transition-duration: 220ms;
@@ -1766,10 +1745,7 @@ body.wheel-screen-active {
   gap: 4px;
 }
 
-.page-shell.page-shell-wheel
-  .wheel-game
-  .wheel-result-card
-  .result-category {
+.page-shell.page-shell-wheel .wheel-game .wheel-result-card .result-category {
   flex: 0 0 auto;
   margin: 0;
   color: #f7c977;
@@ -1779,10 +1755,7 @@ body.wheel-screen-active {
   text-shadow: 0 1px 4px rgb(0 0 0 / 62%);
 }
 
-.page-shell.page-shell-wheel
-  .wheel-game
-  .wheel-result-card
-  .result-condition {
+.page-shell.page-shell-wheel .wheel-game .wheel-result-card .result-condition {
   flex: 0 0 auto;
   margin: 0;
   color: #f3e8d8;
@@ -1792,10 +1765,7 @@ body.wheel-screen-active {
   overflow-wrap: anywhere;
 }
 
-.page-shell.page-shell-wheel
-  .wheel-game
-  .wheel-result-card
-  .result-prompt {
+.page-shell.page-shell-wheel .wheel-game .wheel-result-card .result-prompt {
   display: block;
   width: 100%;
   min-width: 0;
@@ -1820,10 +1790,7 @@ body.wheel-screen-active {
   white-space: nowrap;
 }
 
-.page-shell.page-shell-wheel
-  .wheel-game
-  .wheel-game-layout
-  .result-hint {
+.page-shell.page-shell-wheel .wheel-game .wheel-game-layout .result-hint {
   position: absolute;
   z-index: 70;
   top: calc(50dvh + 58px);
@@ -1850,10 +1817,7 @@ body.wheel-screen-active {
   pointer-events: none;
 }
 
-.page-shell.page-shell-wheel
-  .wheel-game
-  .wheel-game-layout
-  .result-hint.is-visible {
+.page-shell.page-shell-wheel .wheel-game .wheel-game-layout .result-hint.is-visible {
   transform: translateX(-50%) translateY(0);
   opacity: 1;
 }
@@ -1890,30 +1854,18 @@ body.wheel-screen-active {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .page-shell.page-shell-wheel
-  .wheel-game
-  .wheel-game-layout
-  .wheel-stage,
-  .page-shell.page-shell-wheel
-  .wheel-game
-  .wheel-game-layout
-  .wheel-result-group,
+  .page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-stage,
+  .page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-result-group,
   .page-shell.page-shell-wheel .wheel-game .wheel-game-layout .result-hint,
   .page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-center-control {
     transition: none;
   }
 
-  .page-shell.page-shell-wheel
-  .wheel-game
-  .wheel-game-layout
-  .wheel-stage.is-zoomed {
+  .page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-stage.is-zoomed {
     transform: translate(-50%, -50%) scale(2.35);
   }
 
-  .page-shell.page-shell-wheel
-  .wheel-game
-  .wheel-game-layout
-  .wheel-stage.is-zooming-out {
+  .page-shell.page-shell-wheel .wheel-game .wheel-game-layout .wheel-stage.is-zooming-out {
     transform: translate(-50%, -50%) scale(1);
   }
 }
