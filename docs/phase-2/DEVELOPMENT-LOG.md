@@ -602,3 +602,55 @@ The actual rendered font size for w-01 depends on the browser Thai font metrics 
 - TypeScript/Vite production build: passed.
 - main remains unchanged at `155cd6313af7ca4bb49f735c960a00c694ecbbca`. No pull request or merge was created.
 - Remaining acceptance work: physical-device iPhone and Desktop UAT of the winner/result layout and zoom-out interaction.
+
+
+---
+
+### Owner UAT defect report and centered-wheel correction — 2026-12-17
+
+**Owner-confirmed constraints**
+
+The owner reported nine visual defects and confirmed the following locked requirements before implementation:
+
+1. The wheel header must show only the existing Wonglao brand mark/wordmark **Wonglao / GAME**. The wheel-screen tagline stays hidden. No back arrow, Rules button, 1Z tile, `1ZWonglaoGame` label, or `GROUP ROULETTE` subtitle is allowed. The logo returns Home; Rules remain on Home.
+2. The center of the wheel is fixed at 50% of the real viewport height (and 50% width) in idle, spin, flash, zoom-in, result, reroll, and zoom-out states.
+3. Result layers are ordered inside the frame as title → optional condition → action. The return hint **แตะที่ว่างเพื่อกลับ** is a separate row below and outside the frame.
+4. The result frame is content-sized, with no fixed 800px height, excess empty area, clipping, ellipses, truncation, or inner scroll.
+5. The main action font is 64px maximum and 32px minimum. At 32px, adjust spacing/layout before requesting the owner's decision. Never reduce below 32px or alter the card wording. Any unresolved overflow must report the card ID, title, condition (or none), and full action.
+6. The center hub remains visible and tappable in the stable result state, with an approximately 92px diameter and one readable **หมุนอีกครั้ง** label. It must not scale with the oversized wheel or overlap the result frame. Avoid duplicate text shadows.
+7. Pointer visible while spinning, including a reroll started from a zoomed result; hidden during reveal/result/zoom-out; visible again when normal wheel state returns.
+8. Category/title remains a separate, smaller text block above the main action, with clear spacing.
+9. Main UAT viewport is iPhone 390px. Desktop keeps a centered result frame with maximum width 430px. The older reference image is not a blocker; 50% viewport center is the measurable target.
+
+**Root-cause analysis**
+
+- The wheel-specific `SiteHeader` variant had diverged from the previously locked Section 12 header and introduced extra Back/Rules controls plus the 1Z and GROUP ROULETTE branding. Its header button/tile CSS included the off-palette dark values `#211d27` and `#24202a`.
+- Wheel placement was calculated from the app's content area below the header, with multiple legacy 62–65% center variables and downward translate transforms. It therefore did not use the actual viewport center and changed its visual center during zoom.
+- The zoomed center anchor inherited the wheel's 2.35 scale. This made the center control grow along with the wheel instead of staying a compact, independent viewport-centered hub.
+- The current JSX result card used `is-positioned`, while earlier reveal rules targeted `is-immersive`. Later CSS also used fixed top/bottom geometry and absolute hint positioning, creating an oversized frame and allowing the prompt/hint to occupy conflicting areas.
+- The old reveal styling started the main action at 80px, not the owner-confirmed 64px maximum.
+- The pointer had no state-based visibility rule, so it remained visible in the winner composition.
+
+**Implementation on `feature/phase-2-centered-wheel-uat-fix`**
+
+- Reused the Home brand header component on the wheel screen. The Home tagline is conditional on Home only; wheel screen contains only Wonglao / GAME and keeps logo navigation disabled during active animation. Removed the wheel-screen Back/Rules/1Z/GROUP header and its rules-dialog state. The Home Rules dialog remains intact.
+- Replaced content-area wheel positioning with a viewport-fixed wheel layout. Wheel and anchor use `50dvh` / `50vw` and zoom around that same fixed center; removed the previous bottom-shift transform. Desktop wheel diameter remains bounded to 420px.
+- Decoupled the center anchor from wheel scaling. The result-state control is a 92px whisky-amber circle; the existing single button and one label remain. Result-state text shadows are removed to prevent the duplicate/blurred appearance.
+- Moved the result hint outside the bordered result frame. The frame contains only title, optional condition, and action; each is a distinct block. The result group is width-limited to 430px and height-limited by the free space above the center hub; the frame itself grows from its content rather than using a fixed height.
+- Updated action fitting to start at 64px and step down to 32px. At 32px overflow, the console warning now includes card ID, title, optional condition, and full action so no decision is made by silently shrinking or truncating text.
+- Pointer visibility is derived from the wheel phase: visible during spin/flash (including reroll while zoomed), hidden during zoom-in/result/zoom-out, and visible again after idle.
+- Existing card data, 72 source prompts, category ordering, draw history, randomization, and one-center-control game interaction were not changed.
+- Formalized the latest owner-confirmed visual constraints in Section 17 of `PHASE-2-SPEC.md`, which explicitly supersedes conflicting Section 16 header/result-hint details.
+
+**CI issues encountered and corrective actions**
+
+- Runs 89–94 repeatedly reported Biome issues while the revised header/result JSX and CSS were being integrated. The actionable findings were: an unnecessary JSX Fragment after removing the wheel Rules dialog; a selector with specificity `(0,2,0)` below an earlier `(0,3,0)` rule; and formatter-required JSX/CSS line layout. The Fragment was removed, the result-card selector was raised to `(0,4,0)`, and the JSX/CSS formatting was corrected.
+- Run 95 passed Unit Tests (12/12) but Biome detected that the overflow warning also used `resultPresentation.title` and `resultPresentation.condition` inside `useLayoutEffect` without listing them as effect dependencies. Added both values to the dependency list in commit `b4f404b401eb41de8a5d56b0bd501efd1e66320f`.
+- CI verification for that dependency correction is pending at the time of this log entry. Do not treat any of Runs 89–95 as a successful final verification.
+- Owner-device visual UAT has not been performed by the developer. The owner must still verify iPhone 390px and Desktop layout, animation, hub interaction, and text fit.
+
+**Repository protection**
+
+- Base commit: `ab2aa92f8807043bce4e47dd7f7efcee5207573b`.
+- Work is confined to `feature/phase-2-centered-wheel-uat-fix`. `main` remains `155cd6313af7ca4bb49f735c960a00c694ecbbca`.
+- No Pull Request was opened and no merge was performed.
