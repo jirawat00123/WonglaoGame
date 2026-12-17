@@ -159,7 +159,7 @@ function WheelFace({
 
   return (
     <div
-      className={`wheel-stage${isZoomed ? " is-zoomed" : ""}${isZoomingOut ? " is-zooming-out" : ""}`}
+      className={`wheel-stage${isZoomed ? " is-zoomed" : ""}${showSpotlight ? " is-spotlight" : ""}${isZoomingOut ? " is-zooming-out" : ""}`}
       onTransitionEnd={(event) => {
         if (event.target === event.currentTarget && event.propertyName === "transform") {
           onStageTransitionEnd();
@@ -186,17 +186,18 @@ function WheelFace({
               id="wheel-winning-light"
               r="166"
             >
-              <stop offset="0%" stopColor="#fff1d2" stopOpacity=".88" />
-              <stop offset="38%" stopColor="#ffd27d" stopOpacity=".68" />
-              <stop offset="100%" stopColor="#d88d3c" stopOpacity=".34" />
+              <stop offset="0%" stopColor="#fff1d2" stopOpacity=".22" />
+              <stop offset="28%" stopColor="#ffe0a0" stopOpacity=".44" />
+              <stop offset="62%" stopColor="#ffd078" stopOpacity=".76" />
+              <stop offset="100%" stopColor="#e99b3c" stopOpacity=".92" />
             </radialGradient>
           </defs>
           <circle cx="180" cy="180" r="174" fill="#241c16" stroke="#d89b4a" strokeWidth="3" />
           {wheelCategories.map((category, index) => {
             const step = 360 / wheelCategories.length;
             const centerAngle = -90 + index * step;
-            const iconPosition = polarPoint(centerAngle, 108);
             const isWinner = winnerIndex === index && phase !== "spinning";
+            const iconPosition = polarPoint(centerAngle, isWinner ? 42 : 108);
 
             return (
               <g
@@ -220,11 +221,13 @@ function WheelFace({
                   strokeOpacity=".72"
                   strokeWidth="2"
                 />
-                <g
-                  transform={`translate(${iconPosition.x - 16} ${iconPosition.y - 16}) rotate(${centerAngle + 90} 16 16)`}
-                >
-                  <WheelCategoryIcon category={category} />
-                </g>
+                {!(isWinner && showSpotlight) && (
+                  <g
+                    transform={`translate(${iconPosition.x - 16} ${iconPosition.y - 16}) rotate(${centerAngle + 90} 16 16)`}
+                  >
+                    <WheelCategoryIcon category={category} />
+                  </g>
+                )}
               </g>
             );
           })}
@@ -235,6 +238,18 @@ function WheelFace({
                 d={wheelSegmentPath(winnerIndex, wheelCategories.length)}
                 fill="url(#wheel-winning-light)"
               />
+              <path
+                className="wheel-winner-outline"
+                d={wheelSegmentPath(winnerIndex, wheelCategories.length)}
+              />
+              {wheelCategories[winnerIndex] && (
+                <g
+                  className="wheel-winner-icon"
+                  transform={`translate(${polarPoint(-90 + winnerIndex * (360 / wheelCategories.length), 42).x - 16} ${polarPoint(-90 + winnerIndex * (360 / wheelCategories.length), 42).y - 16}) rotate(${-90 + winnerIndex * (360 / wheelCategories.length) + 90} 16 16)`}
+                >
+                  <WheelCategoryIcon category={wheelCategories[winnerIndex]} />
+                </g>
+              )}
               <circle className="wheel-rim-arc" cx="180" cy="180" r="173" />
             </>
           )}
@@ -425,8 +440,12 @@ function WheelGameScreen({
 
       let nextFontSize = 64;
       const overflowsAvailableFrame = () =>
+        card.scrollHeight > card.clientHeight + 1 ||
+        card.scrollWidth > card.clientWidth + 1 ||
         content.scrollHeight > content.clientHeight + 1 ||
-        content.scrollWidth > content.clientWidth + 1;
+        content.scrollWidth > content.clientWidth + 1 ||
+        prompt.scrollHeight > prompt.clientHeight + 1 ||
+        prompt.scrollWidth > prompt.clientWidth + 1;
 
       prompt.style.fontSize = `${nextFontSize}px`;
       while (nextFontSize > 32 && overflowsAvailableFrame()) {
@@ -685,7 +704,7 @@ function WheelGameScreen({
           >
             {showCenterContent && (
               <span aria-hidden="true" className="wheel-center-content">
-                <span className="wheel-hub-monogram">1Z</span>
+                <BrandMark />
                 <span>หมุนอีกครั้ง</span>
               </span>
             )}
@@ -729,8 +748,10 @@ function WheelGameScreen({
                 </div>
               </div>
             </section>
-            <p className="result-hint">แตะที่ว่างเพื่อกลับ</p>
           </div>
+        )}
+        {renderResult && game.result && (
+          <p className={`result-hint${showResult ? " is-visible" : ""}`}>แตะที่ว่างเพื่อกลับ</p>
         )}
       </div>
     </section>
